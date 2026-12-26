@@ -141,6 +141,12 @@ const I18N = {
     "param.compThr": "ПОРОГ",
     "param.compRatio": "РАТИО",
     "btn.extFx": "ВНЕШ. FX",
+    "fx.reverb": "РЕВЕРБ",
+    "fx.delay": "ДИЛЕЙ",
+    "fx.drive": "ДРАЙВ",
+    "fx.comp": "КОМПРЕССОР",
+    "fx.shift": "Shift — точные значения",
+    "fx.tip": "Цвет → форма → объём; цифры — по Shift",
     "a11y.extFx": "Внешний вход через эффекты",
     "title.extFx": "Внешний вход (микрофон/линейный) → эффекты → выход; используйте наушники",
     "msg.extFxOn": "EXT FX: вход → эффекты (наушники)",
@@ -409,8 +415,13 @@ const I18N = {
     "param.revSize": "SIZE",
     "param.compThr": "THRESH",
     "param.compRatio": "RATIO",
-    "btn.extFx": "EXT FX",
-    "a11y.extFx": "External input through effects",
+        "btn.extFx": "EXT FX",
+    "fx.reverb": "REVERB",
+    "fx.delay": "DELAY",
+    "fx.drive": "DRIVE",
+    "fx.comp": "COMPRESSOR",
+    "fx.shift": "Shift — exact values",
+    "fx.tip": "Colour → shape → amount; digits on Shift", "a11y.extFx": "External input through effects",
     "title.extFx": "External input (mic/line) → effects → output; use headphones",
     "msg.extFxOn": "EXT FX: input → effects (headphones)",
     "msg.extFxOff": "EXT FX off",
@@ -1362,7 +1373,7 @@ function draw(){
   else if(state.mode===2) drawDaw();
   else drawUsbKbd();
   drawStatusBar();
-  if(shiftOverlay) drawShiftOverlay();
+  if(shiftOverlay && !(state.mode===0 && state.page===3)) drawShiftOverlay();
   if(state.test.active) drawTestOverlay();
   if(Date.now()-lastCtx>400){ lastCtx=Date.now(); renderContextBar(); }
   if(msg && Date.now()-msgT<1600){ ctx.fillStyle=T.accent; ctx.font="700 12px Inter"; ctx.fillText(msg,W-220,462); }
@@ -1392,7 +1403,105 @@ function drawStatusBar(){
   ctx.fillStyle=T.muted; ctx.font="600 11px Inter"; ctx.fillText(t("status.faders",{m:state.faderMode}),306,466);
   if(state.mic.on){ state.mic.level=micLevel(); const w=70, x=W-90, y=458; ctx.fillStyle=T.line; ctx.fillRect(x,y,w,8); ctx.fillStyle=state.mic.beat?T.orange:T.accent; ctx.fillRect(x,y,w*clamp(state.mic.level*3,0,1),8); ctx.fillStyle=T.muted; ctx.font="600 9px Inter"; ctx.fillText(t("status.mic"),x+2,y-2); }
 }
+
+/* ---------- FX page: цвет → форма → объём → (цифры по Shift) ---------- */
+function drawFxPage(){
+  const p=state.parts[state.selPart].pages[3];
+  const shift=shiftOverlay;
+  // компактный L1: 4 партии (цвет/имя/уровень)
+  for(let i=0;i<4;i++){
+    const part=state.parts[i], x=12+i*196, y=88, w=188, h=28, c=partColor(i);
+    ctx.fillStyle=T.card; roundRect(x,y,w,h,6); ctx.fill();
+    ctx.fillStyle=c; roundRect(x+4,y+5,4,h-10,2); ctx.fill();
+    ctx.fillStyle=part.mute?T.muted:c; ctx.font="700 12px Inter"; ctx.fillText((i+1)+" · "+part.name,x+14,y+18);
+    ctx.fillStyle=T.line; ctx.fillRect(x+w-92,y+12,76,5); ctx.fillStyle=c; ctx.fillRect(x+w-92,y+12,76*clamp(part.level,0,1),5);
+  }
+  // 4 визуальных блока: реверб, дилей, драйв, компрессор
+  const tiles=[
+    {x:12,y:124,w:186,h:172,key:"fx.reverb",col:T.blue,letters:"А · МИКС   Б · РАЗМЕР"},
+    {x:206,y:124,w:186,h:172,key:"fx.delay",col:T.orange,letters:"В · МИКС   Г · ОС   Д · ВРЕМЯ"},
+    {x:400,y:124,w:186,h:172,key:"fx.drive",col:T.red,letters:"Е · ДРАЙВ"},
+    {x:594,y:124,w:186,h:172,key:"fx.comp",col:T.green,letters:"Ж · ПОРОГ   З · РАТИО"},
+  ];
+  // тема-кружки (как на других страницах)
+  Object.keys(THEMES).forEach((n,i)=>{ const x=W-74+i*18, y=22; ctx.beginPath(); ctx.arc(x,y,7,0,Math.PI*2); ctx.fillStyle=THEMES[n].bg; ctx.fill(); ctx.strokeStyle=n===state.theme?T.accent:T.line; ctx.lineWidth=n===state.theme?2:1; ctx.stroke(); });
+  // фон и заголовки четырёх блоков
+  tiles.forEach(tile=>{
+    ctx.fillStyle=T.card; roundRect(tile.x,tile.y,tile.w,tile.h,10); ctx.fill();
+    ctx.strokeStyle=T.line; ctx.lineWidth=1; roundRect(tile.x,tile.y,tile.w,tile.h,10); ctx.stroke();
+    ctx.fillStyle=tile.col; ctx.font="700 13px Inter"; ctx.fillText(t(tile.key),tile.x+12,tile.y+20);
+    ctx.fillStyle=T.muted; ctx.font="600 10px Inter"; ctx.fillText(tile.letters,tile.x+12,tile.y+34);
+  });
+  // 1) REVERB — «пространство»: концентрические дуги; размер = size, яркость = mix
+  {
+    const tile=tiles[0], cx=tile.x+tile.w/2, cy=tile.y+98, size=p[5]/100, mix=p[4]/100;
+    ctx.save();
+    for(let k=5;k>=1;k--){
+      const r=14+size*44*(k/5)*0.95;
+      ctx.beginPath(); ctx.arc(cx,cy,r,Math.PI*0.15,Math.PI*1.85); ctx.strokeStyle=tile.col; ctx.globalAlpha=0.18+0.65*mix*(k/5); ctx.lineWidth=2.2; ctx.stroke();
+    }
+    ctx.globalAlpha=0.5+0.5*mix; ctx.beginPath(); ctx.arc(cx,cy,5+7*mix,0,Math.PI*2); ctx.fillStyle=tile.col; ctx.fill();
+    ctx.globalAlpha=1; if(!shift){ ctx.fillStyle=T.muted; ctx.font="600 11px Inter"; ctx.fillText("size 0.6–4 s",cx-42,cy+size*44+22); }
+    ctx.restore();
+    if(shift){ ctx.fillStyle=T.text; ctx.font="700 15px Inter"; ctx.fillText(Math.round(p[4])+"%  ·  "+Math.round(p[5])+"%",tile.x+12,tile.y+tile.h-14); }
+  }
+  // 2) DELAY — эхо-полосы: время = шаг, ОС = число повторов, микс = яркость
+  {
+    const tile=tiles[1], baseY=tile.y+110, mix=p[0]/100, fb=p[1]/100, tm=p[2]/800;
+    const n=3+Math.round(fb*4), gap=16+tm*22;
+    for(let k=0;k<n;k++){
+      const x=tile.x+16+k*gap, h=34+30*mix, alpha=0.25+0.7*mix*(1-k/(n+1));
+      ctx.globalAlpha=alpha; ctx.fillStyle=tile.col; roundRect(x,baseY-h/2+6,10,h,4); ctx.fill();
+    }
+    ctx.globalAlpha=1; if(!shift){ ctx.fillStyle=T.muted; ctx.font="600 11px Inter"; ctx.fillText("20–1000 ms",tile.x+12,baseY+46); }
+    if(shift){ ctx.fillStyle=T.text; ctx.font="700 15px Inter"; ctx.fillText(Math.round(p[0])+"% · "+Math.round(p[1])+"% · "+Math.round(p[2])+" ms",tile.x+12,tile.y+tile.h-14); }
+  }
+  // 3) DRIVE — форма волны: tanh-искажение от drive
+  {
+    const tile=tiles[2], cx=tile.x+tile.w/2, cy=tile.y+104, w=tile.w-36, amp=34, d=p[3]/100;
+    ctx.beginPath(); for(let i=0;i<=64;i++){ const xn=i/64, x=tile.x+18+xn*w, s=Math.sin(xn*Math.PI*4), y=cy-Math.tanh(s*(1+d*7))/Math.tanh(1+d*7)*amp; i?ctx.lineTo(x,y):ctx.moveTo(x,y); } ctx.strokeStyle=tile.col; ctx.lineWidth=2.5; ctx.stroke();
+    ctx.globalAlpha=0.25; ctx.beginPath(); for(let i=0;i<=64;i++){ const xn=i/64, x=tile.x+18+xn*w, y=cy-Math.sin(xn*Math.PI*4)*amp; i?ctx.lineTo(x,y):ctx.moveTo(x,y); } ctx.strokeStyle=tile.col; ctx.lineWidth=1; ctx.stroke(); ctx.globalAlpha=1;
+    if(!shift){ ctx.fillStyle=T.muted; ctx.font="600 11px Inter"; ctx.fillText("saturation",tile.x+12,cy+amp+22); }
+    if(shift){ ctx.fillStyle=T.text; ctx.font="700 15px Inter"; ctx.fillText(Math.round(p[3])+"%",tile.x+12,tile.y+tile.h-14); }
+  }
+  // 4) COMPRESSOR — «сжатие»: входная полоса и сжатая выходная
+  {
+    const tile=tiles[3], cx=tile.x+tile.w/2, cy=tile.y+100, lvl=0.28+0.72*((p[6]+60)/60), ratio=p[7];
+    const inW=120*lvl, outW=inW*(0.35+0.65/ratio);
+    ctx.fillStyle=T.line; roundRect(tile.x+22,cy-14,120,9,4); ctx.fill();
+    ctx.fillStyle=tile.col; roundRect(tile.x+22,cy-14,inW,9,4); ctx.fill();
+    ctx.fillStyle=T.line; roundRect(tile.x+22,cy+15,120,9,4); ctx.fill();
+    ctx.fillStyle=T.accent; roundRect(tile.x+22,cy+15,outW,9,4); ctx.fill();
+    ctx.fillStyle=T.muted; ctx.font="600 10px Inter"; ctx.fillText("in",tile.x+24,cy-20); ctx.fillText("out",tile.x+24,cy+38);
+    ctx.fillStyle=tile.col; ctx.beginPath(); ctx.moveTo(tile.x+150,cy-9); ctx.lineTo(tile.x+162,cy-9); ctx.lineTo(tile.x+156,cy+15); ctx.closePath(); ctx.fill();
+    if(shift){ ctx.fillStyle=T.text; ctx.font="700 15px Inter"; ctx.fillText(Math.round(p[6])+" dB · "+Math.round(p[7])+":1",tile.x+12,tile.y+tile.h-14); }
+  }
+  // 8 энкодеров слева (А–З): дуга + подпись; цифры — только Shift
+  for(let i=0;i<8;i++){
+    const x=12+i*97, y=306, w=91, h=44, frac=clamp((p[i]-pmin(3,i))/(pmax(3,i)-pmin(3,i)),0,1);
+    ctx.fillStyle=T.card; roundRect(x,y,w,h,6); ctx.fill();
+    const cx=x+16, cy=y+22, r=11;
+    ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.strokeStyle=T.line; ctx.lineWidth=4; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx,cy,r,Math.PI*0.75,Math.PI*0.75+Math.PI*1.5*frac); ctx.strokeStyle=T.accent; ctx.lineWidth=4; ctx.stroke();
+    ctx.fillStyle=T.muted; ctx.font="600 10px Inter"; ctx.fillText(LETTERS_L[i],x+32,y+13);
+    ctx.fillStyle=T.text; ctx.font="600 11px Inter"; ctx.fillText(t(PAGE_PARAM_KEYS[3][i]).slice(0,11),x+32,y+26);
+    if(shift){ ctx.fillStyle=T.accent; ctx.font="700 11px Inter"; ctx.fillText(fmtParam(3,i,p[i]),x+32,y+38); }
+  }
+  // 8 макросов справа (И–П): цветные ячейки; цифры — по Shift
+  for(let i=0;i<8;i++){
+    const x=12+(i+0)*97, y=356, w=91, h=42, m=MACRO[i], v=m.get(), frac=clamp((v-m.min)/(m.max-m.min),0,1);
+    ctx.fillStyle=T.card; roundRect(x,y,w,h,6); ctx.fill();
+    ctx.fillStyle=T.line; ctx.fillRect(x+6,y+h-9,w-12,3); ctx.fillStyle=T.accent; ctx.fillRect(x+6,y+h-9,(w-12)*frac,3);
+    ctx.fillStyle=T.muted; ctx.font="600 10px Inter"; ctx.fillText(LETTERS_R[i],x+6,y+12);
+    ctx.fillStyle=T.text; ctx.font="600 11px Inter"; ctx.fillText(t("macro."+m.key),x+6,y+24);
+    if(shift){ ctx.fillStyle=T.accent; ctx.font="700 11px Inter"; ctx.fillText(String(Math.round(v)),x+w-34,y+12); }
+  }
+  // подсказка и табы
+  ctx.fillStyle=T.muted; ctx.font="600 11px Inter"; ctx.fillText(t("fx.tip"),13,403); ctx.fillStyle=T.muted; ctx.font="600 10px Inter"; ctx.textAlign="right"; ctx.fillText(t("fx.shift"),790,403); ctx.textAlign="left";
+  PAGES.forEach((pg,i)=>{ const x=12+i*84,y=414; ctx.fillStyle=i===state.page?T.accent:T.line; roundRect(x,y,78,18,4); ctx.fill(); ctx.fillStyle=i===state.page?"#04140b":T.muted; ctx.font="700 11px Inter"; ctx.textAlign="center"; ctx.fillText(t(pg),x+39,y+13); ctx.textAlign="left"; });
+}
 function drawSynth(){
+  if(state.page===3){ drawFxPage(); return; }  // FX — отдельная визуальная страница (цвет→форма→объём→цифры)
   // 4 партии × 16 шагов (компактно), затем 16 параметров зеркально ручкам панели:
   // левые 4 колонки = А–З (страница), правые 4 = И–П (макросы).
   const top=96, rowH=56;
