@@ -81,3 +81,7 @@ MIDI fake, mic fake, export smoke).
 - Аудио-latency браузера 10–30 мс — для идей ок, не для live-сцены.
 - Плагин: ABI/лицензии/подпись (macOS notarization, Windows signing).
 - Не распылять силы до v1.0-rc — **этот документ = бэклог, не работа сейчас**.
+
+## См. также: Bukifon Mobile (телефон)
+
+Отдельная ветка — iPhone-приложение с знакомым интерфейсом и внешними MIDI/аудио-устройствами через USB-хаб: [docs/103](103-mobile-app.md), BACKLOG B-114…B-122.
