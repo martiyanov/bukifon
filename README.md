@@ -1,6 +1,6 @@
 # Букифон (Bukifon) — открытая платформа: сэмплер + синтезатор + модули
 
-**Версия: 0.57.0** · сайт: **https://bukifon.ru/** (канон, HTTPS), `bukifon.com` → 301, зеркало: https://martiyanov.github.io/bukifon/ (см. [`VERSION`](VERSION), [`CHANGELOG.md`](CHANGELOG.md))
+**Версия: 0.58.0** · сайт: **https://bukifon.ru/** (канон, HTTPS), `bukifon.com` → 301, зеркало: https://martiyanov.github.io/bukifon/ (см. [`VERSION`](VERSION), [`CHANGELOG.md`](CHANGELOG.md))
 
 **Букифон** — настольный музыкальный инструмент-платформа, который собирается из
 доступных компонентов, печатается на 3D-принтере, расширяется модулями и полностью
@@ -32,7 +32,7 @@ BLE HID, передача проектов). То есть Букифон — е
 аналоговый картридж на шине 26-pin или сменная панельная дека (18 пэдов / 42 клавиши).
 Подробнее — [spec/00-vision.md §12](spec/00-vision.md).
 
-## Текущее состояние (v0.57.0)
+## Текущее состояние (v0.58.0)
 
 | Блок | Состояние |
 |---|---|
@@ -166,10 +166,12 @@ BLE HID, передача проектов). То есть Букифон — е
 | [docs/91-software-modules.md](docs/91-software-modules.md) | софтовые модули/машины: `.bkm`, USB/SD/Wi-Fi, sandbox, каталог |
 | [docs/87-v1.0-rc-notes-draft.md](docs/87-v1.0-rc-notes-draft.md) | черновик release notes v1.0-rc (критерии, проверки) |
 | [docs/88-vds-deploy.md](docs/88-vds-deploy.md) | деплой сайта на VDS (bukifon.ru/.com): DNS, TLS, скрипт |
+| [docs/90-final-report.md](docs/90-final-report.md) | итоговый отчёт: состояние, блокеры, проверки |
+| [docs/92-gpt-brief.md](docs/92-gpt-brief.md) · [docs/93-architecture.md](docs/93-architecture.md) | бриф для ChatGPT · архитектура системы |
+| [docs/95-project-structure.md](docs/95-project-structure.md) · [CONTRIBUTING.md](CONTRIBUTING.md) | структура/процессы · как участвовать |
+| [STATUS.md](STATUS.md) · [BACKLOG.md](BACKLOG.md) · [ARCHITECTURE.md](ARCHITECTURE.md) | статус · бэклог B-01…B-55 · краткая архитектура |
+| [docs/reviews/chatgpt-review-2026-12-26.md](docs/reviews/chatgpt-review-2026-12-26.md) | внешнее ревью бэклога и порядка работ (ChatGPT) |
 | [docs/en/README.md](docs/en/README.md) · [quick-start](docs/en/quick-start.md) | English docs index / quick start |
-| [docs/72-assembly-workshops.md](docs/72-assembly-workshops.md) | где собрать: мастерские Москвы/СПб/НН, RFQ, цены |
-| [docs/73-morning-report.md](docs/73-morning-report.md) | утренний отчёт: состояние, блокеры, план, риски |
-| [docs/74-usability-test-harness.md](docs/74-usability-test-harness.md) | blind UX-тест: 8 задач, таймер, JSON (`/demo/?test=1`) |
 | [docs/75-release-readiness.md](docs/75-release-readiness.md) | ворота G1–G12 до v1.0-rc, статусы, stop/go |
 | [docs/76-known-limitations.md](docs/76-known-limitations.md) | честные ограничения v1.0-rc (до покупки) |
 | [docs/77-quick-start.md](docs/77-quick-start.md) | быстрый старт: идея за 10 минут |
@@ -185,6 +187,11 @@ BLE HID, передача проектов). То есть Букифон — е
 | [docs/91-software-modules.md](docs/91-software-modules.md) | софтовые модули/машины: `.bkm`, USB/SD/Wi-Fi, sandbox, каталог |
 | [docs/87-v1.0-rc-notes-draft.md](docs/87-v1.0-rc-notes-draft.md) | черновик release notes v1.0-rc (критерии, проверки) |
 | [docs/88-vds-deploy.md](docs/88-vds-deploy.md) | деплой сайта на VDS (bukifon.ru/.com): DNS, TLS, скрипт |
+| [docs/90-final-report.md](docs/90-final-report.md) | итоговый отчёт: состояние, блокеры, проверки |
+| [docs/92-gpt-brief.md](docs/92-gpt-brief.md) · [docs/93-architecture.md](docs/93-architecture.md) | бриф для ChatGPT · архитектура системы |
+| [docs/95-project-structure.md](docs/95-project-structure.md) · [CONTRIBUTING.md](CONTRIBUTING.md) | структура/процессы · как участвовать |
+| [STATUS.md](STATUS.md) · [BACKLOG.md](BACKLOG.md) · [ARCHITECTURE.md](ARCHITECTURE.md) | статус · бэклог B-01…B-55 · краткая архитектура |
+| [docs/reviews/chatgpt-review-2026-12-26.md](docs/reviews/chatgpt-review-2026-12-26.md) | внешнее ревью бэклога и порядка работ (ChatGPT) |
 | [docs/en/README.md](docs/en/README.md) · [quick-start](docs/en/quick-start.md) | English docs index / quick start |
 | [docs/53-pwr-log.md](docs/51-pwr-log.md) | журнал 13 измерений PWR и go/no-go |
 | [docs/33-bom-s3.md](docs/33-bom-s3.md) | product BOM S3-base: COGS 1/10/25, опции, маржа |

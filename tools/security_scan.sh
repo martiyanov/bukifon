@@ -17,7 +17,7 @@ if git grep -nE "/Users/[A-Za-z0-9._-]+/|/home/[A-Za-z0-9._-]+/" -- . ':!tools/s
 else echo "чисто"; fi
 
 say "3. EXIF/GPS в изображениях"
-${PYTHON:-python3} - <<'PY' || fail=1
+${PYTHON:-$([ -x /tmp/msvenv/bin/python ] && echo /tmp/msvenv/bin/python || echo python3)} - <<'PY' || fail=1
 import glob, sys
 from PIL import Image
 bad=[]

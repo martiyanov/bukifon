@@ -151,16 +151,16 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px}
 </section>
 
 <section id="status">
-  <h2>Status (v0.57.0)</h2>
+  <h2>Status (v0.58.0) · 2026-12-26</h2>
   <ul>
-    <li>✅ <strong>Site & demo</strong>: <a href="https://bukifon.ru/">bukifon.ru</a> (RU/EN), <a href="demo/?lang=en">/demo/</a> — mobile-friendly, browser MIDI/mic;</li>
-    <li>✅ <strong>firmware</strong>: <strong>407/407 tests</strong>, 7 tabs, 12 tracks (4+8 MIDI), GEN, project v2, <strong>factory self-test 21</strong>, Module SDK v0.2, RU/EN UI with Cyrillic;</li>
-    <li>✅ <strong>P4</strong>: ESP-IDF v5.5 builds <code>bukifon_p4.bin</code> <strong>369,552 B</strong> (factory 1 MiB, 65 % free), partitions/NVS, bring-up app;</li>
-    <li>✅ <strong>boards rev.3</strong> (PRE-FREEZE): CORE-2 ERC 0/0, PANEL-2 0/6w, PWR-2 0/0; microphone datasheet-checked;</li>
-    <li>✅ <strong>PCB rev.1</strong>: 4 KiCad scaffolds (CORE-2 200×108 6L, PANEL-2 2×180×190 4L, PWR-2 90×70 2oz), netlist/footprints, <strong>DRC 0/0</strong>, fab dry-run <strong>PASS</strong>; routing after PWR 13/13 + MCU freeze;</li>
-    <li>✅ <strong>cases</strong>: A 301 g, B 275.5, <strong>B-light 228.9 g / 11.0 h</strong>, C 313.2; 11 rear cutouts (MIDI TRS, DC, EXP, mic, LINE, PHONES, AUDIO IN, CV5/6), SD, USB-C; 1:1 paper kit;</li>
-    <li>✅ <strong>BOM/COGS</strong>: <strong>$241/$215/$196</strong> (1/10/25), P4 Standard $299, Full Bundle $399; ≈<strong>$800</strong> to order;</li>
-    <li>⏳ <strong>Remaining</strong>: order benches/print/repo; then PWR 13/13 → P1 → MCU freeze → routing → PCB rev.1 → 3–5 prototypes → RC DoD + 5-person UX test.</li>
+    <li><strong>In short:</strong> software, docs and design are ready; <strong>v1.0-rc is not released</strong> — bench orders, case printing and repo recreation are pending. Realistic RC horizon: 8–16 weeks (external review, 2026-12-26).</li>
+    <li>✅ <strong>site & demo</strong>: <a href="https://bukifon.ru/">bukifon.ru</a> (HTTPS, canonical; .com → 301), RU/EN, <a href="demo/?lang=en">/demo/</a>; <a href="https://github.com/martiyanov/bukifon/blob/main/STATUS.md">STATUS</a>, <a href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">BACKLOG</a>, <a href="https://github.com/martiyanov/bukifon/blob/main/ARCHITECTURE.md">ARCHITECTURE</a>;</li>
+    <li>✅ <strong>firmware</strong>: 407/407 tests, 7 tabs, 12 tracks (4+8 MIDI), GEN, project v2, self-test 21, Module SDK v0.2, RU/EN UI; P4 bin 369,552 B (65 % free);</li>
+    <li>✅ <strong>boards rev.3</strong> PRE-FREEZE: CORE-2 ERC 0/0, PANEL-2 0/6w, PWR-2 0/0; <strong>PCB rev.1</strong> — 4 scaffolds, DRC 0/0, netlist/footprints, fab dry-run PASS (not for order: 328 simplified pads, GND not poured);</li>
+    <li>✅ <strong>cases</strong>: A 301 g, B 275.5, <strong>B-light 228.9 g / 11.0 h</strong>, C 313.2; PANEL-2 ∥ panel (0.00°, 12 mm); Lapka-42 keys (0.006 mm); 11 cutouts; paper kit A3/4×A4;</li>
+    <li>✅ <strong>BOM/COGS</strong>: $241/$215/$196, price $299 / Full $399; ≈$800 to order; review recommends pilot $399–449, target $349, $299 after cost-down;</li>
+    <li>⏳ <strong>Next</strong>: order benches → print body_L → PWR 13/13 → P1 P4 vs H743 → MCU freeze → routing → EVT0 → EVT1 → RC DoD + 5-person UX test → <strong>v1.0.0-rc.1</strong>;</li>
+    <li>⏳ <strong>Frozen until hardware</strong>: PWA app, DAW plugin, .bkm software modules (docs/86, docs/91; review: 85–90 % effort on hardware).</li>
   </ul>
 </section>
 
