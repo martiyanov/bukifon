@@ -1007,29 +1007,38 @@ function onMidi(msg){
 /* ---------- keyboard ---------- */
 const QWERTY=["KeyA","KeyW","KeyS","KeyE","KeyD","KeyF","KeyT","KeyG","KeyY","KeyH","KeyU","KeyJ","KeyK","KeyO","KeyL","KeyP","Semicolon"];
 const pressed=new Map(), keyEls=new Map();
+// Lapka-42: точные позиции/углы клавиш из spec/panel-spec-v0.4.json (как в 3D-модели).
+// Координаты — локальные для половины 180×190 мм: x от левого края платы, y от задней кромки.
+const LAPKA_KEYS = {
+  left: [{id:"L_K01",x:75.01,y:100.12,a:13.0}, {id:"L_K02",x:94.37,y:110.67,a:18.0}, {id:"L_K03",x:111.49,y:116.23,a:18.0}, {id:"L_K04",x:52.99,y:101.13,a:8.0}, {id:"L_K05",x:71.19,y:116.69,a:13.0}, {id:"L_K06",x:89.12,y:126.84,a:18.0}, {id:"L_K07",x:106.24,y:132.40,a:18.0}, {id:"L_K08",x:30.78,y:111.03,a:3.0}, {id:"L_K09",x:50.63,y:117.96,a:8.0}, {id:"L_K10",x:12.80,y:110.09,a:3.0}, {id:"L_K11",x:67.37,y:133.25,a:13.0}, {id:"L_K12",x:83.86,y:143.01,a:18.0}, {id:"L_K13",x:100.98,y:148.57,a:18.0}, {id:"L_K14",x:29.89,y:128.00,a:3.0}, {id:"L_K15",x:48.26,y:134.79,a:8.0}, {id:"L_K16",x:11.91,y:127.06,a:3.0}, {id:"L_K17",x:29.00,y:144.98,a:3.0}, {id:"L_K18",x:85.93,y:165.76,a:18.0}, {id:"L_K19",x:11.02,y:144.04,a:3.0}, {id:"L_K20",x:103.80,y:173.35,a:28.0}, {id:"L_K21",x:120.08,y:183.92,a:38.0}],
+  right: [{id:"R_K01",x:104.99,y:100.12,a:-13.0}, {id:"R_K02",x:85.63,y:110.67,a:-18.0}, {id:"R_K03",x:68.51,y:116.23,a:-18.0}, {id:"R_K04",x:127.01,y:101.13,a:-8.0}, {id:"R_K05",x:108.81,y:116.69,a:-13.0}, {id:"R_K06",x:90.88,y:126.84,a:-18.0}, {id:"R_K07",x:73.76,y:132.40,a:-18.0}, {id:"R_K08",x:149.22,y:111.03,a:-3.0}, {id:"R_K09",x:129.37,y:117.96,a:-8.0}, {id:"R_K10",x:167.20,y:110.09,a:-3.0}, {id:"R_K11",x:112.63,y:133.25,a:-13.0}, {id:"R_K12",x:96.14,y:143.01,a:-18.0}, {id:"R_K13",x:79.02,y:148.57,a:-18.0}, {id:"R_K14",x:150.11,y:128.00,a:-3.0}, {id:"R_K15",x:131.74,y:134.79,a:-8.0}, {id:"R_K16",x:168.09,y:127.06,a:-3.0}, {id:"R_K17",x:151.00,y:144.98,a:-3.0}, {id:"R_K18",x:94.07,y:165.76,a:-18.0}, {id:"R_K19",x:168.98,y:144.04,a:-3.0}, {id:"R_K20",x:76.20,y:173.35,a:-28.0}, {id:"R_K21",x:59.92,y:183.92,a:-38.0}]
+};
 function buildKeys(){
-  // Два кластера 3×7 = 42 клавиши, как на реальной панели Lapka-42: левый −18°, правый +18°.
-  const CLUSTERS = {
-    keysLeft:  { rot:-18, base:48, rows:[["Й","Ц","У","К","Е","Н","Г"],["Ф","Ы","В","А","П","Р","О"],["Я","Ч","С","М","И","Т","Ь"]] },
-    keysRight: { rot:18,  base:69, rows:[["Ш","Щ","З","Х","Ъ","Ж","Э"],["Л","Д","Ж","Э","Ю","Б","⇧"],["Ё",",",".","/","⏎","⏫","⌫"]] },
+  // Два кластера Lapka-42: не ровная сетка, а точная раскладка ±18° из spec (L_K01…L_K21 / R_K01…R_K21).
+  // Раньше здесь были ровные ряды 3×7, повёрнутые целиком — это не совпадало с 3D-моделью.
+  const LABELS = {
+    left: ["Й","Ц","У","К","Е","Н","Г","Ф","Ы","В","А","П","Р","О","Я","Ч","С","М","И","Т","Ь"],
+    right: ["Ш","Щ","З","Х","Ъ","Ж","Э","Л","Д","Ж","Э","Ю","Б","⇧","Ё",",",".","/","⏎","⏫","⌫"],
   };
-  for (const side of ["keysLeft","keysRight"]){
-    const cfg=CLUSTERS[side], host=$(side);
-    host.innerHTML=""; host.className="cluster"+(side==="keysRight"?" right":" left");
-    host.style.setProperty("--rot",cfg.rot+"deg");
-    let idx=0;
-    cfg.rows.forEach((row,ri)=>{
-      const r=document.createElement("div"); r.className="krow";
-      row.forEach((label,ci)=>{
-        const midi=cfg.base+idx; idx++;
-        const b=document.createElement("button"); b.className="glabel";
-        b.innerHTML=`<b>${label}</b><i>${noteName(midi)}</i>`;
-        b.dataset.midi=midi;
-        const ka=t("a11y.key",{l:label,note:noteName(midi)}); b.setAttribute("aria-label",ka); b.title=ka;
-        bindKey(b,midi); r.appendChild(b); keyEls.set(midi,b);
-      });
-      host.appendChild(r);
+  for (const side of ["left","right"]){
+    const host=$(side==="left"?"keysLeft":"keysRight");
+    host.innerHTML=""; host.className="keys lapka " + side;
+    const pad=document.createElement("div"); pad.className="lapka-pad"; pad.dataset.half=side;
+    pad.title = "Lapka-42 — раскладка как на 3D-модели / 3D layout";
+    const base = side==="left" ? 48 : 69;
+    LAPKA_KEYS[side].forEach((k,i)=>{
+      const midi=base+i, label=LABELS[side][i];
+      const b=document.createElement("button"); b.className="glabel";
+      b.innerHTML=`<b>${label}</b><i>${noteName(midi)}</i>`;
+      b.dataset.midi=midi; b.dataset.keyId=k.id; b.dataset.x=k.x; b.dataset.y=k.y; b.dataset.a=k.a;
+      // Позиция по центру клавиши; угол — как в spec/3D (положительный = по часовой на виде сверху).
+      b.style.left=(k.x/180*100).toFixed(3)+"%";
+      b.style.top=(k.y/190*100).toFixed(3)+"%";
+      b.style.setProperty("--a", k.a+"deg");
+      const ka=t("a11y.key",{l:label,note:noteName(midi)}); b.setAttribute("aria-label",ka); b.title=ka;
+      bindKey(b,midi); pad.appendChild(b); keyEls.set(midi,b);
     });
+    host.appendChild(pad);
   }
 }
 function bindKey(b,midi){
