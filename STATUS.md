@@ -83,6 +83,19 @@
 - GitHub Pages-зеркало — v0.64.0. `букифон.рф` — парковка (без vhost/TLS), `martiyanov.com` — хаб.
 - Открыто: App Store/iOS (docs/103 §9), mobile/Buki Phone (docs/103/104), язык/стек (docs/105).
 
+## 2g. Пакет решения «первый звук» (26.12.2026, после ревью ChatGPT)
+
+- [docs/107-first-sound-decision.md](docs/107-first-sound-decision.md): **три развилки** — A (полный стенд ~$800),
+  **B (минимальный первый звук ~$128–200)**, C (0 / 30 дней проверок). BOM, бюджет до EVT0, acceptance,
+  реестр измерений [docs/measurements-registry.csv](docs/measurements-registry.csv).
+- **Оценка до EVT0:** ~$3,6–4,6k без respin; с одним respin ~$6,2–8k; pre-compliance +$1–2k (не смета,
+  цены docs/54/97 — проверить; доставка/пошлины/наличие — неизвестно). Полный путь до EVT0 **не $800**;
+  $800 — только стенды P1/PWR/LCD/печать.
+- **Первая работающая модель = P1-аудиостенд** (P4 EV + PCM5102A/PCM1808 + TFT + Corne/ввод; звук,
+  audio-in→FX→out, UI, latency/CPU/xrun, 30–60 мин); **не PWR и не EVT0**.
+- **Бэклог:** B-143 ✅ (пакет), B-144 (решение A/B/C), B-145 (заказ минимального P1), B-146 (parked-эпики),
+  B-147 (go/no-go +30 дней). **Ничего не заказано; ждёт решения владельца.**
+
 ## 2f. Ревью 26.12.2026 — статус и дальнейшее развитие (ChatGPT, единый диалог)
 
 Полный ответ: [docs/reviews/chatgpt-review-2026-12-26-status-next.md](docs/reviews/chatgpt-review-2026-12-26-status-next.md).

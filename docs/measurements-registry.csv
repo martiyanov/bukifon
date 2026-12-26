@@ -1,0 +1,11 @@
+id,date,platform,board,firmware_commit,scenario,metric,value,unit,threshold,pass,fail_reason,instrument,method,evidence,notes
+FS-001,TBD,P4,ESP32-P4-Function-EV-Board,TBD,first_sound,latency_in_to_out,,ms,<=10 (goal),,,oscilloscope/loopback,TBD (impulse/noise),TBD,"first real sound; measure, do not claim"
+FS-002,TBD,P4,ESP32-P4-Function-EV-Board,TBD,first_sound,p99_block,,us,<=500,,,firmware log,TBD (docs/05 workload),TBD,
+FS-003,TBD,P4,ESP32-P4-Function-EV-Board,TBD,first_sound,max_block,,us,<=650,,,firmware log,TBD,TBD,
+FS-004,TBD,P4,ESP32-P4-Function-EV-Board,TBD,first_sound,overruns,,count,0,,,firmware log,TBD,TBD,
+FS-005,TBD,P4,ESP32-P4-Function-EV-Board,TBD,first_sound,soak_xruns_30min,,count,0,,,firmware log,30-60 min continuous,TBD,
+FS-006,TBD,P4,ESP32-P4-Function-EV-Board,TBD,first_sound,audio_out_observed,,boolean,true,,,scope/headphones,TBD,TBD,
+FS-007,TBD,P4,ESP32-P4-Function-EV-Board,TBD,first_sound,audio_in_fx_out,,boolean,true,,,loopback/scope,reverb/comp/drive/delay,TBD,
+FS-008,TBD,P4,ESP32-P4-Function-EV-Board,TBD,first_sound,fx_control_from_ui,,boolean,true,,,UI800 TFT/encoder,TBD,TBD,
+FS-009,TBD,P4,ESP32-P4-Function-EV-Board,TBD,first_sound,temperature,,C,record,,,thermocouple,TBD,TBD,
+FS-010,TBD,P4,ESP32-P4-Function-EV-Board,TBD,first_sound,power_5v_current,,mA,record,,,DMM/TBD,TBD,TBD,
