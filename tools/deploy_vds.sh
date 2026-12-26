@@ -45,7 +45,7 @@ if [ "${1:-}" = "--tls" ]; then
 fi
 
 echo "== check"
-for u in "https://bukifon.37-46-18-40.sslip.io/" "https://bukifon.37-46-18-40.sslip.io/demo/"; do
+for u in "https://bukifon.ru/" "https://bukifon.ru/en/" "https://bukifon.ru/demo/"; do
   echo "$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "$u") $u"
 done
 echo "готово"
