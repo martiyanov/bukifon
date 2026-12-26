@@ -56,6 +56,12 @@ const I18N = {
     "block.encodersPage": "ЭНКОДЕРЫ А–З · ПАРАМЕТРЫ СТРАНИЦЫ",
     "block.encodersMacro": "ЭНКОДЕРЫ И–П · МАКРОСЫ (выбранные партии)",
     "hint.screen": "Экран 800×480 · 4 темы · табы страниц кликабельны · HOME = MAIN · Shift = подсказка слоя",
+    "led.label": "LED",
+    "led.seq": "ШАГ",
+    "led.scale": "ГАММА",
+    "led.off": "ВЫКЛ",
+    "led.legend": "Подсветка клавиш: цвет = партия · яркая группа = текущий шаг · ГАММА = ноты гаммы · нажатая — белая. В железе сейчас 17 LED (кольца энкодеров + статус); для клавиш нужны 42 per-key LED — проект B-161/162.",
+    "a11y.led": "Режим подсветки клавиш",
     "btn.play": "ИГРА",
     "btn.stop": "СТОП",
     "btn.rec": "ЗАП",
@@ -331,6 +337,12 @@ const I18N = {
     "block.encodersPage": "ENCODERS А–З · PAGE PARAMETERS",
     "block.encodersMacro": "ENCODERS И–П · MACROS (selected parts)",
     "hint.screen": "800×480 screen · 4 themes · page tabs clickable · HOME = MAIN · Shift = layer hints",
+    "led.label": "LED",
+    "led.seq": "STEP",
+    "led.scale": "SCALE",
+    "led.off": "OFF",
+    "led.legend": "Key lighting: colour = part · bright group = current step · SCALE = scale notes · pressed key = white. Hardware now has 17 LEDs (encoder rings + status); keys need 42 per-key LEDs — project B-161/162.",
+    "a11y.led": "Key lighting mode",
     "btn.play": "PLAY",
     "btn.stop": "STOP",
     "btn.rec": "REC",
@@ -621,7 +633,7 @@ const EXT_MIN=[1,0,1,1,0,0,50,0], EXT_MAX=[16,127,127,16,127,127,75,1];
 const JACKS = ["CV OUT 1","CV OUT 2","CV OUT 3","CV OUT 4","CV IN 1","CV IN 2","GATE OUT","GATE IN","CLK OUT","CLK IN"];
 const CC_BASE = [[74,71,73,91,73,75,76,72],[20,21,22,23,24,25,26,27],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]];
 
-const state = { mode:0, page:0, theme:"night", faderMode:"TRACK", selParts:new Set([0]), modOn:true, seed:7, extSel:0, extStep:0, extTracks:[], extClock:false, extFx:false, mic:{on:false,gain:1,level:0,beat:false}, test:{active:false,idx:0,t0:0,results:[],done:false}, bpm:120, playing:false, step:0, selPart:0, volume:0.7, delayMix:0.25, cables:new Set(), parts:[], capture:false, pads:[], recording:false, recStarted:0 };
+const state = { mode:0, page:0, theme:"night", faderMode:"TRACK", ledMode:"seq", selParts:new Set([0]), modOn:true, seed:7, extSel:0, extStep:0, extTracks:[], extClock:false, extFx:false, mic:{on:false,gain:1,level:0,beat:false}, test:{active:false,idx:0,t0:0,results:[],done:false}, bpm:120, playing:false, step:0, selPart:0, volume:0.7, delayMix:0.25, cables:new Set(), parts:[], capture:false, pads:[], recording:false, recStarted:0 };
 function defaultPart(i) {
   return {
     name: PART_NAMES[i], active: i < 2, mute:false, level: 0.85, sceneX: 0,
@@ -1031,6 +1043,7 @@ function buildKeys(){
       const b=document.createElement("button"); b.className="glabel";
       b.innerHTML=`<b>${label}</b><i>${noteName(midi)}</i>`;
       b.dataset.midi=midi; b.dataset.keyId=k.id; b.dataset.x=k.x; b.dataset.y=k.y; b.dataset.a=k.a;
+      b.dataset.gx=(k.x + (side==='left' ? 10 : 190)).toFixed(2);  // мировая X для 16 групп шагов
       // Позиция по центру клавиши; угол — как в spec/3D (положительный = по часовой на виде сверху).
       b.style.left=(k.x/180*100).toFixed(3)+"%";
       b.style.top=(k.y/190*100).toFixed(3)+"%";
@@ -1040,6 +1053,53 @@ function buildKeys(){
     });
     host.appendChild(pad);
   }
+  buildLedGroups();
+}
+const LED_STEP = new Map();  // midi -> 0..15 (16 групп клавиш по X, как шаги секвенсора)
+function buildLedGroups(){
+  const list=[...keyEls.entries()].map(([midi,el])=>({midi,gx:+el.dataset.gx})).sort((a,b)=>a.gx-b.gx || a.midi-b.midi);
+  LED_STEP.clear(); list.forEach((it,i)=>LED_STEP.set(it.midi, Math.min(15, Math.floor(i*16/list.length))));
+}
+function hexToRgba(hex,a){
+  const h=String(hex||'#4fd1e0').replace('#',''); const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);
+  return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${Math.max(0,Math.min(1,a)).toFixed(3)})`;
+}
+function applyKeyLed(el,color,level,kind){
+  el.dataset.led=kind||'off';
+  if(!color || kind==='off'){ el.style.background=''; el.style.borderColor=''; el.style.boxShadow=''; el.style.color=''; return; }
+  const hot=level>=0.55;
+  el.style.background=`linear-gradient(180deg, ${hexToRgba(color,0.22+0.68*level)}, ${hexToRgba(color,0.06+0.38*level)})`;
+  el.style.borderColor=hexToRgba(color,0.35+0.55*level);
+  el.style.boxShadow=hot?`0 0 ${8+8*level}px ${hexToRgba(color,0.7)}`:'none';
+  el.style.color=hot?'#04140b':'';
+}
+// LED-язык демо-стенда: цвет = партия; яркая группа = текущий шаг; ГАММА = ноты гаммы; нажатая — белая.
+function updateLeds(){
+  if(!keyEls.size) return;
+  const mode=state.ledMode||'seq'; if(mode==='off'){ for(const el of keyEls.values()) applyKeyLed(el,null,0,'off'); return; }
+  const pc=partColor(state.selPart), part=state.parts[state.selPart];
+  const scIdx=Math.max(0,Math.min(NOTE_SCALES.length-1,Math.round(genParams(part)[3])));
+  const sc=NOTE_SCALES[scIdx];
+  for(const [midi,el] of keyEls){
+    let col=null, lvl=0, kind='off';
+    if(mode==='seq'){
+      const g=LED_STEP.get(midi), cur=state.playing && g===state.step;
+      if(cur){ col=(state.step%4===0)?'#f4fff8':pc; lvl=1; kind='hot'; }
+      else { col=pc; lvl=0.16; kind='dim'; }
+    } else if(mode==='scale'){
+      if(scIdx<=0){ col=pc; lvl=0.20; kind='dim'; }
+      else { const deg=((midi-part.root)%12+12)%12, inS=sc.includes(deg);
+        if(inS){ col=(deg===0)?'#f4fff8':pc; lvl=(deg===0)?1:0.8; kind='note'; } else { col=pc; lvl=0.06; kind='off'; } }
+    }
+    applyKeyLed(el,col,lvl,kind);
+  }
+}
+function initLedControls(){
+  const sel=$("ledMode"); if(!sel) return;
+  const opts=[["seq","led.seq"],["scale","led.scale"],["off","led.off"]];
+  sel.innerHTML=opts.map(([v,k])=>`<option value="${v}">${t(k)}</option>`).join('');
+  sel.value=state.ledMode||'seq';
+  sel.addEventListener('change',()=>{ state.ledMode=sel.value; save(); updateLeds(); });
 }
 function bindKey(b,midi){
   b.setAttribute("aria-pressed","false");
@@ -1169,25 +1229,26 @@ function buildKnobs(){
     }
   }
 }
+function ledHue(frac){ return `hsl(${Math.round(190-150*Math.max(0,Math.min(1,frac)))} 90% 58%)`; }
 function paintKnobs(){
   const p=pval(), page=state.page;
   if(state.mode===4){
     knobEls.forEach((k,i)=>{ const v=extVal(i), frac=(v-EXT_MIN[i])/(EXT_MAX[i]-EXT_MIN[i]);
-      k.style.setProperty("--a",(frac*260-130).toFixed(1)+"deg");
+      k.style.setProperty("--a",(frac*260-130).toFixed(1)+"deg"); k.style.setProperty("--led",ledHue(frac));
       const lab=k.parentElement.querySelector("span"); if(lab) lab.textContent=(k.parentElement.dataset.letter?k.parentElement.dataset.letter+" · ":"")+t(EXT_PARAM_KEYS[i]);
     });
-    macroEls.forEach((k,i)=>{ const m=MACRO[i], frac=(m.get()-m.min)/(m.max-m.min); k.style.setProperty("--a",(frac*260-130).toFixed(1)+"deg"); const lab=k.parentElement.querySelector("span"); if(lab) lab.textContent=(k.parentElement.dataset.letter?k.parentElement.dataset.letter+" · ":"")+t("macro."+m.key); });
+    macroEls.forEach((k,i)=>{ const m=MACRO[i], frac=(m.get()-m.min)/(m.max-m.min); k.style.setProperty("--a",(frac*260-130).toFixed(1)+"deg"); k.style.setProperty("--led",ledHue(frac)); const lab=k.parentElement.querySelector("span"); if(lab) lab.textContent=(k.parentElement.dataset.letter?k.parentElement.dataset.letter+" · ":"")+t("macro."+m.key); });
     knobA11y(); return;
   }
   knobEls.forEach((k,i)=>{
     const frac=(p[i]-pmin(page,i))/(pmax(page,i)-pmin(page,i));
-    k.style.setProperty("--a",(frac*260-130).toFixed(1)+"deg");
+    k.style.setProperty("--a",(frac*260-130).toFixed(1)+"deg"); k.style.setProperty("--led",ledHue(frac));
     const lab=k.parentElement.querySelector("span");
     if(lab) lab.textContent=(k.parentElement.dataset.letter?k.parentElement.dataset.letter+" · ":"") + (PAGE_PARAM_KEYS[page][i]?t(PAGE_PARAM_KEYS[page][i]):"");
   });
   macroEls.forEach((k,i)=>{
     const m=MACRO[i], frac=(m.get()-m.min)/(m.max-m.min);
-    k.style.setProperty("--a",(frac*260-130).toFixed(1)+"deg");
+    k.style.setProperty("--a",(frac*260-130).toFixed(1)+"deg"); k.style.setProperty("--led",ledHue(frac));
     const lab=k.parentElement.querySelector("span");
     if(lab) lab.textContent=(k.parentElement.dataset.letter?k.parentElement.dataset.letter+" · ":"") + t("macro."+m.key);
   });
@@ -1843,6 +1904,7 @@ function bindUI(){
   const ab=$("btnAB"); if(ab) ab.addEventListener("click",toggleAB);
   const tu=$("btnTransUp"); if(tu) tu.addEventListener("click",()=>transpose(12));
   fillThemeOptions();
+  initLedControls();
   const themeSel=$("themeSel");
   if(themeSel) themeSel.addEventListener("change",(e)=>setTheme(e.target.value));
   $("bpm").value=state.bpm; $("bpm").addEventListener("change",(e)=>{ state.bpm=clamp(+e.target.value||120,40,220); save(); });
@@ -1863,4 +1925,5 @@ applyLang();
 // если язык пришёл из localStorage (EN) — отразить его и в URL, чтобы ссылкой можно было поделиться
 if (LANG === "en" && !/[?&]lang=/.test(location.search)) syncLangUrl();
 
-(function loop(){ draw(); requestAnimationFrame(loop); })();
+window.__led = { state, stepGroups: LED_STEP, update: updateLeds };
+(function loop(){ draw(); updateLeds(); requestAnimationFrame(loop); })();

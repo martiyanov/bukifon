@@ -54,6 +54,7 @@
       <div class="keys" id="keysRight" role="group" aria-label="Правая половина клавиатуры" data-i18n-aria="a11y.keysRight"></div>
     </div>
 
+    <div class="ledlegend" data-i18n="led.legend">Подсветка клавиш: цвет = партия · яркая группа = текущий шаг · ГАММА = ноты гаммы · нажатая — белая.</div>
     <div class="controls">
       <button id="btnPlay" class="primary" data-i18n="btn.play" data-i18n-label="a11y.play" title="Играть или остановить секвенсор (SPACE)">ИГРА</button>
       <button id="btnStop" data-i18n="btn.stop" data-i18n-label="a11y.stop" title="Остановить секвенсор">СТОП</button>
@@ -73,6 +74,7 @@
       <label><span data-i18n="label.bpm">BPM</span> <input id="bpm" type="number" min="40" max="220" value="120" aria-label="Темп, BPM" data-i18n-aria="a11y.bpm"></label>
       <label><span data-i18n="label.volume">VOL</span> <input id="volume" type="range" min="0" max="100" value="70" aria-label="Громкость" data-i18n-aria="a11y.volume"></label>
       <label><span data-i18n="label.theme">ТЕМА</span> <select id="themeSel" aria-label="Тема экрана" data-i18n-aria="a11y.theme"></select></label>
+      <label><span data-i18n="led.label">LED</span> <select id="ledMode" aria-label="Режим подсветки клавиш" data-i18n-aria="a11y.led"></select></label>
       <label><span data-i18n="label.micGain">УСИЛ MIC</span> <input id="micGain" type="range" min="0" max="200" value="100" aria-label="Усиление микрофона" data-i18n-aria="a11y.micGain"></label>
       <span class="presetgrp">
         <select id="presetSel" aria-label="Слот пресета" data-i18n-aria="a11y.preset"></select>

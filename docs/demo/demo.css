@@ -21,8 +21,8 @@ main{max-width:1480px;margin:14px auto 40px;padding:0 14px}
 .knobgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .knobgrid .k{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0}
 .knobgrid .k::after{content:attr(data-letter);position:absolute;top:-4px;left:50%;transform:translateX(-50%);font-size:9px;color:#5f8d93}
-.knob{position:relative;width:100%;aspect-ratio:1;max-width:52px;border-radius:50%;background:conic-gradient(from 210deg,#17373c,#0c1a1d 70%);border:1px solid #1f474d;cursor:ns-resize;touch-action:none;margin-top:10px}
-.knob::after{content:"";position:absolute;left:50%;top:52%;width:3px;height:38%;background:var(--cyan);transform-origin:50% 0;transform:translate(-50%,0) rotate(var(--a,0deg));border-radius:2px;box-shadow:0 0 8px #4fd1e0aa}
+.knob{--led:#4fd1e0;position:relative;width:100%;aspect-ratio:1;max-width:52px;border-radius:50%;background:conic-gradient(from 210deg,#17373c,#0c1a1d 70%);border:1px solid #1f474d;cursor:ns-resize;touch-action:none;margin-top:10px;box-shadow:0 0 12px color-mix(in srgb,var(--led) 45%,transparent), inset 0 0 12px #000a;transition:box-shadow .12s,border-color .12s}
+.knob::after{content:"";position:absolute;left:50%;top:52%;width:3px;height:38%;background:var(--led);transform-origin:50% 0;transform:translate(-50%,0) rotate(var(--a,0deg));border-radius:2px;box-shadow:0 0 8px var(--led)}
 .knobgrid .k span{display:block;text-align:center;margin-top:5px;font-size:8.5px;letter-spacing:.02em;color:var(--muted);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .knobgrid .k b{display:block;text-align:center;font-size:9px;color:var(--txt);margin-top:1px;font-weight:600}
 .screen-wrap{background:#04090a;border:1px solid #1f474d;border-radius:12px;padding:8px;box-shadow:inset 0 0 40px #000}
@@ -41,7 +41,9 @@ canvas{width:100%;height:auto;display:block;border-radius:6px;background:#0a1a1d
 .lapka-pad::before{content:"Lapka-42 · раскладка как в 3D";position:absolute;left:50%;top:8px;transform:translateX(-50%);font-size:9px;letter-spacing:.1em;color:#4e7b81;pointer-events:none;white-space:nowrap}
 .lapka-pad button.glabel{position:absolute;width:9.72%;height:8.68%;transform:translate(-50%,-50%) rotate(var(--a,0deg));transform-origin:center;border-radius:4px;border:1px solid #16383d;background:linear-gradient(#1b3236,#122427);color:#bfe6ea;cursor:pointer;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;line-height:1;z-index:2;min-width:0;font-weight:400}
 .lapka-pad button.glabel b{font-size:11px;font-weight:700;line-height:1}.lapka-pad button.glabel i{font-size:7px;font-style:normal;line-height:1.1;color:#6f969b}
-.lapka-pad button.glabel.on{background:linear-gradient(#38c172,#1f7a46);color:#04140b;border-color:#5ee69b;box-shadow:0 0 12px #38c17266}
+.lapka-pad button.glabel{transition:background .12s,box-shadow .12s,border-color .12s,color .12s}
+.lapka-pad button.glabel.on{background:linear-gradient(#ffffff,#c8ffe8)!important;color:#04140b!important;border-color:#fff!important;box-shadow:0 0 20px #d9fff0,0 0 6px #fff!important;z-index:7!important}
+.ledlegend{margin:0 auto 10px;text-align:center;font-size:10.5px;color:var(--muted);max-width:1100px}
 .lapka-pad button.glabel:focus-visible{outline:2px solid var(--cyan);outline-offset:1px;z-index:5}
 @media(max-width:1100px){.lapka-pad{margin:0 auto}}
 
