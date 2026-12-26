@@ -71,6 +71,13 @@ v1.0-rc НЕ выпущен — нужны заказы стендов, печа
 
 ## 2b. Инфраструктура (26.12.2026)
 
+> **Обновление 26.12:** `sudo chown` был выполнен на **старом** VDS (`37.46.18.40`, vm939255).
+> `bukifon.ru` указывает на **новый** VDS `179.253.70.107` (vm2273036.vds.chsl.one) — там
+> `/var/www/bukifon` всё ещё `root:root`. Нужна та же команда **на новом хосте**:
+> `ssh openclaw@179.253.70.107 'sudo chown -R openclaw:openclaw /var/www/bukifon'`
+> (файлы v0.62.0 уже загружены в `~/bukifon-site`). Либо сразу:
+> `ssh openclaw@179.253.70.107 'sudo rsync -a --delete ~/bukifon-site/ /var/www/bukifon/ && sudo chmod -R a+rX /var/www/bukifon'`.
+
 - `bukifon.ru`/`bukifon.com` теперь указывают на **новый VDS** (не старый 37.46.18.40).
   На нём уже сайт **v0.57.0**; файлы **v0.58.0** загружены в `~/bukifon-site`, но install
   блокирован: `/var/www/bukifon` принадлежит root, `sudo` требует пароль.
