@@ -39,7 +39,7 @@ TEST(UiMicSnapshotFields) {
   CHECK(snapshot.screen == ui::Screen::Mic);
   CHECK(std::strcmp(snapshot.page, "MIC") == 0);
   CHECK(static_cast<int>(ui::Screen::Mic) == 6);
-  CHECK(static_cast<int>(ui::Screen::kNumScreens) == 7);
+  CHECK(static_cast<int>(ui::Screen::kNumScreens) == 8);
   CHECK(std::strcmp(snapshot.micSource, "MIC") == 0);
   CHECK(!snapshot.micMuted);
   CHECK(snapshot.micBeatbox);

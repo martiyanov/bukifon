@@ -24,6 +24,7 @@ enum class Screen : uint8_t {
   Gen,  // 5th tab: generative functions (PROB/EUCLID/MUTATE/SCALE/ARP/...)
   Ext,  // 6th tab: 8 external MIDI tracks (docs/70)
   Mic,  // 7th tab: mic/voice input, recording, beatbox (docs/71)
+  Fx,   // 8th tab: FX page — colour/shape/amount first, digits on select (v0.64.0)
   kNumScreens
 };
 

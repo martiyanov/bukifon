@@ -75,6 +75,7 @@ const char* screenName(Screen s) {
     case Screen::Gen: return "GEN";
     case Screen::Ext: return "EXT";
     case Screen::Mic: return "MIC";
+    case Screen::Fx: return "FX";
     default: return "?";
   }
 }
@@ -93,15 +94,15 @@ void drawHeader(ICanvas& c, const UiSnapshot& s) {
   const uint16_t statusColor = s.transportRecord ? redColor() : (s.playing ? greenColor() : redColor());
   drawTextRole(c, 620, 2, status, statusColor, UiTextRole::Critical);
   // Page label + 12 px tabs (L2 access, docs/68).
-  static const UiKey pageKeys[7] = {UiKey::PageMain, UiKey::PageSequencer, UiKey::PageMixer,
+  static const UiKey pageKeys[8] = {UiKey::PageMain, UiKey::PageSequencer, UiKey::PageMixer,
                                     UiKey::PageModules, UiKey::PageGen, UiKey::PageExt,
-                                    UiKey::PageMic};
-  static const UiKey tabKeys[7] = {UiKey::Main, UiKey::Seq, UiKey::Mix, UiKey::Mod,
-                                   UiKey::Gen, UiKey::Ext, UiKey::Mic};
+                                    UiKey::PageMic, UiKey::PageFx};
+  static const UiKey tabKeys[8] = {UiKey::Main, UiKey::Seq, UiKey::Mix, UiKey::Mod,
+                                   UiKey::Gen, UiKey::Ext, UiKey::Mic, UiKey::Fx};
   const int screen = static_cast<int>(s.screen);
-  drawTextRole(c, 12, 44, tr(pageKeys[screen >= 0 && screen < 7 ? screen : 0]), mutedColor(),
+  drawTextRole(c, 12, 44, tr(pageKeys[screen >= 0 && screen < 8 ? screen : 0]), mutedColor(),
                UiTextRole::Caption);
-  for (int i = 0; i < 7; ++i) {
+  for (int i = 0; i < 8; ++i) {
     const bool active = screen == i;
     drawTextRole(c, 140 + i * 40, 44, tr(tabKeys[i]), active ? accentColor() : mutedColor(),
                  UiTextRole::Caption);
@@ -460,6 +461,100 @@ void drawMicScreen(ICanvas& c, const UiSnapshot& s) {
   }
 }
 
+// --- FX page (v0.64.0): colour → shape → amount → digits (value on selected encoder) ---
+void drawFxRing(ICanvas& c, int cx, int cy, int r, uint16_t col, int thick = 2) {
+  for (int a = 0; a < 360; a += 4) {
+    const double rad = a * 3.14159265 / 180.0;
+    const int x = cx + static_cast<int>(std::lround(std::cos(rad) * r));
+    const int y = cy + static_cast<int>(std::lround(std::sin(rad) * r));
+    c.fillRect(x, y, thick, thick, col);
+  }
+}
+
+void drawFxScreen(ICanvas& c, const UiSnapshot& s) {
+  // 4 visual tiles: reverb (space), delay (echo bars), drive (wave), compressor (squeeze).
+  const int tx[4] = {10, 206, 402, 598};
+  const uint16_t tileCol[4] = {blueColor(), orangeColor(), redColor(), greenColor()};
+  const UiKey titles[4] = {UiKey::FxRev, UiKey::FxDelay, UiKey::Drive, UiKey::FxCompTitle};
+  for (int i = 0; i < 4; ++i) {
+    drawCard(c, tx[i], 82, 186, 146, cardColor(), lineColor());
+    drawTextRole(c, tx[i] + 8, 86, tr(titles[i]), tileCol[i], UiTextRole::Value);
+  }
+  // Letters under the titles (mirror map: which encoders feed this block).
+  drawTextRole(c, tx[0] + 8, 106, "А Б", mutedColor(), UiTextRole::Caption);
+  drawTextRole(c, tx[1] + 8, 106, "В Г Д", mutedColor(), UiTextRole::Caption);
+  drawTextRole(c, tx[2] + 8, 106, "Е", mutedColor(), UiTextRole::Caption);
+  drawTextRole(c, tx[3] + 8, 106, "Ж З", mutedColor(), UiTextRole::Caption);
+
+  // Reverb: concentric rings; radius = size, ring count/thickness = mix.
+  {
+    const int cx = tx[0] + 93, cy = 172;
+    const int rmax = 22 + static_cast<int>(s.params[1].norm * 26.0f);
+    const int rings = 3 + static_cast<int>(s.params[0].norm * 3.0f);
+    for (int k = rings; k >= 1; --k) drawFxRing(c, cx, cy, rmax * k / rings, blueColor(), 2);
+    c.fillRect(cx - 4, cy - 4, 8, 8, blueColor());
+    // level dot: number of rings reflects mix; size in radius
+    for (int k = 0; k < static_cast<int>(s.params[0].norm * 6.0f); ++k) c.fillRect(tx[0] + 12 + k * 9, 212, 6, 6, blueColor());
+  }
+  // Delay: echo bars; gap = time, count = feedback, height = mix.
+  {
+    const int n = 3 + static_cast<int>(s.params[4].norm * 4.0f);
+    const int gap = 16 + static_cast<int>(s.params[3].norm * 20.0f);
+    const int h = 28 + static_cast<int>(s.params[2].norm * 42.0f);
+    for (int k = 0; k < n; ++k) {
+      const int x = tx[1] + 16 + k * gap;
+      if (x + 12 > tx[1] + 184) break;
+      c.fillRect(x, 168 - h / 2, 12, h, orangeColor());
+    }
+  }
+  // Drive: tanh wave shape; amplitude/steepness = drive.
+  {
+    const int x0 = tx[2] + 18, w = 150, cy = 168;
+    const float d = s.params[5].norm;
+    const float norm = std::tanh(1.0f + d * 7.0f);
+    for (int i = 0; i <= w; i += 2) {
+      const float xn = static_cast<float>(i) / static_cast<float>(w);
+      const float v = std::tanh(std::sin(xn * 12.5663706f) * (1.0f + d * 7.0f)) / norm;
+      const int y = cy - static_cast<int>(v * 30.0f);
+      c.fillRect(x0 + i, y, 2, 3, redColor());
+    }
+  }
+  // Compressor: input bar (threshold) squeezed into output (ratio).
+  {
+    const int bx = tx[3] + 30, by = 160;
+    const float lvl = 0.28f + 0.72f * s.params[6].norm;
+    const float ratio = 1.0f + s.params[7].norm * 19.0f;
+    const int inW = static_cast<int>(120.0f * lvl);
+    const int outW = static_cast<int>(static_cast<float>(inW) * (0.35f + 0.65f / ratio));
+    c.fillRect(bx, by, 126, 9, lineColor());
+    c.fillRect(bx, by, inW, 9, greenColor());
+    c.fillRect(bx, by + 26, 126, 9, lineColor());
+    c.fillRect(bx, by + 26, outW, 9, accentColor());
+    c.fillRect(bx + 132, by + 2, 8, 8, greenColor());
+    c.fillRect(bx + 132, by + 26, 8, 8, accentColor());
+  }
+
+  // 8 FX params (left, А–З) + 8 macros (right, И–П): bars/arcs; digits only on selected.
+  for (int e = 0; e < kNumEncoders; ++e) {
+    const int row = e / 8, col = e % 8;
+    const int x = 10 + col * 98, y = 238 + row * 58;
+    const bool isMacro = col >= 4;
+    const int index = isMacro ? row * 4 + (col - 4) : row * 4 + col;
+    const UiParam& p = isMacro ? s.macros[index] : s.params[index];
+    const bool selected = e == s.selectedEncoder;
+    drawCard(c, x, y, 92, 50, selected ? activeCardColor() : cardColor(),
+             selected ? accentColor() : lineColor());
+    char label[48];
+    std::snprintf(label, sizeof(label), "%s · %s", uiEncoderCellPrefix(e), p.label);
+    drawTextRole(c, x + 4, y + 2, label, selected ? textColor() : mutedColor(), UiTextRole::Caption);
+    if (selected) drawTextRole(c, x + 4, y + 15, p.value, orangeColor(), UiTextRole::Value);
+    drawBar(c, x + 4, y + 39, 84, 7, p.norm, selected ? accentColor() : greenColor());
+    if (!isMacro && s.paramModulated[index]) {
+      drawTextRole(c, x + 76, y + 2, "M", accentColor(), UiTextRole::Caption);
+    }
+  }
+}
+
 void drawHints(ICanvas& c, const UiSnapshot& s) {
   for (int i = 0; i < kNumHints; ++i) {
     const int x = 10 + i * 98;
@@ -760,6 +855,25 @@ void uiSnapshotDemo(UiSnapshot* snapshot, Screen screen) {
     std::snprintf(snapshot->footer, sizeof(snapshot->footer),
                   "MIC | beatbox 90-140 BPM | REC->PAD 30 s | privacy mute+LED");
   }
+  if (screen == Screen::Fx) {
+    const UiKey labelKeys[8] = {UiKey::FxRev, UiKey::FxSize, UiKey::FxDelay, UiKey::FxTime,
+                                UiKey::FxFeedback, UiKey::Drive, UiKey::FxComp, UiKey::FxRatio};
+    const char* values[8] = {"15%", "50%", "25%", "280ms", "30%", "10%", "-18dB", "4:1"};
+    const float norms[8] = {0.15f, 0.50f, 0.25f, 0.333f, 0.30f, 0.10f, 0.70f, 0.158f};
+    for (int i = 0; i < kNumParams; ++i) {
+      std::snprintf(snapshot->params[i].label, sizeof(snapshot->params[i].label), "%s",
+                    tr(labelKeys[i]));
+      std::snprintf(snapshot->params[i].value, sizeof(snapshot->params[i].value), "%s", values[i]);
+      snapshot->params[i].norm = norms[i];
+    }
+    static const char* hints[8] = {"REV", "SIZE", "DLY", "TIME", "FB", "DRV", "THR", "RATIO"};
+    for (int i = 0; i < kNumHints; ++i) {
+      std::snprintf(snapshot->hints[i], sizeof(snapshot->hints[i]), "%s", hints[i]);
+    }
+    std::snprintf(snapshot->selectedLabel, sizeof(snapshot->selectedLabel), "%s", "FX");
+    std::snprintf(snapshot->footer, sizeof(snapshot->footer),
+                  "FX | colour -> shape -> amount | value on selected encoder");
+  }
 }
 
 
@@ -1039,10 +1153,12 @@ void drawUi800(ICanvas& canvas, const UiSnapshot& s) {
     drawExtScreen(canvas, s);
   } else if (s.screen == Screen::Mic) {
     drawMicScreen(canvas, s);
+  } else if (s.screen == Screen::Fx) {
+    drawFxScreen(canvas, s);
   } else {
     drawTracks(canvas, s);
   }
-  if (s.screen != Screen::Gen) drawParamPanel(canvas, s);
+  if (s.screen != Screen::Gen && s.screen != Screen::Fx) drawParamPanel(canvas, s);
   drawHints(canvas, s);
   drawFooter(canvas, s);
 }

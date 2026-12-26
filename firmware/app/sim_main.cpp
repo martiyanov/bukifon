@@ -73,12 +73,12 @@ bool writeScreens(sim::Simulator& simulator, const std::string& outDir) {
     std::printf("ERROR: cannot allocate 800x480 framebuffer\n");
     return false;
   }
-  const ui::Screen screens[7] = {ui::Screen::Main, ui::Screen::Sequencer, ui::Screen::Mixer,
+  const ui::Screen screens[8] = {ui::Screen::Main, ui::Screen::Sequencer, ui::Screen::Mixer,
                                  ui::Screen::Modules, ui::Screen::Gen, ui::Screen::Ext,
-                                 ui::Screen::Mic};
-  const char* names[7] = {"main", "sequencer", "mixer", "modules", "gen", "ext", "mic"};
+                                 ui::Screen::Mic, ui::Screen::Fx};
+  const char* names[8] = {"main", "sequencer", "mixer", "modules", "gen", "ext", "mic", "fx"};
   bool ok = true;
-  for (int i = 0; i < 7; ++i) {
+  for (int i = 0; i < 8; ++i) {
     framebuffer.clear(colors::kBlack);
     const ui::UiSnapshot snapshot = simulator.snapshot(screens[i]);
     ui::drawUi800(framebuffer, snapshot);

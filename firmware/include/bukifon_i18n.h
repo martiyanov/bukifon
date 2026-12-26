@@ -12,8 +12,8 @@ enum class Lang : uint8_t { Ru = 0, En = 1, Count = 2 };
 
 enum class UiKey : uint16_t {
   // Navigation / pages.
-  Main, Seq, Mix, Mod, Gen, Ext, Mic,
-  PageMain, PageSequencer, PageMixer, PageModules, PageGen, PageExt, PageMic,
+  Main, Seq, Mix, Mod, Gen, Ext, Mic, Fx,
+  PageMain, PageSequencer, PageMixer, PageModules, PageGen, PageExt, PageMic, PageFx,
   // Transport / status / context.
   Play, Stop, Rec, Ready, On, Off, Saved, Unsaved, Pass, Fail, Skip, Error,
   Part, Selected, Page, Faders, Pat, Bar, Group, Presets, AbCompare,
@@ -31,6 +31,8 @@ enum class UiKey : uint16_t {
   ShortSrc, ShortGain, ShortThr, ShortMon, ShortBeat, ShortSens, ShortPad, ShortLvl,
   ShortProb, ShortEuclid, ShortMutate, ShortScale, ShortArpRate, ShortArpMode,
   ShortEvolve, ShortSeed,
+  // FX page (v0.64.0): 8 FX params + tile titles.
+  FxRev, FxSize, FxDelay, FxTime, FxFeedback, FxComp, FxThreshold, FxRatio, FxCompTitle,
   // Self-test / generic errors.
   Timeout, HardwareFail, NotFound, Loading,
   kCount

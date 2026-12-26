@@ -7,6 +7,7 @@
 #include <cstdio>
 #include <cstring>
 
+#include "bukifon_i18n.h"
 #include "core/math.hpp"
 
 namespace bukifon {
@@ -441,6 +442,47 @@ void Simulator::fillParamsForScreen(ui::UiSnapshot* snapshot, ui::Screen screen)
     (void)values;
     return;
   }
+  if (screen == ui::Screen::Fx) {
+    // FX page (v0.64.0): order = encoders А–З: reverb mix/size, delay mix/time/fb,
+    // drive, compressor threshold/ratio.  Values are live global params.
+    static const uint8_t ids[kNumParams] = {FxReverbMix, FxReverbSize, FxDelayMix, FxDelayTime,
+                                            FxDelayFb, FxDrive, FxCompThr, FxCompRatio};
+    static const UiKey labelKeys[kNumParams] = {UiKey::FxRev, UiKey::FxSize, UiKey::FxDelay,
+                                                UiKey::FxTime, UiKey::FxFeedback, UiKey::Drive,
+                                                UiKey::FxComp, UiKey::FxRatio};
+    const GlobalParams& globals = engine_.modulatedGlobals();
+    for (int i = 0; i < kNumParams; ++i) {
+      meta = &kGlobalParamMeta[ids[i]];
+      const float v = globals.v[ids[i]];
+      snapshot->params[i].norm = paramToNorm(*meta, v);
+      formatParamValue(*meta, v, snapshot->params[i].value, sizeof(snapshot->params[i].value));
+      // User-facing FX units (same as the demo): %, ms, dB, :1.
+      switch (ids[i]) {
+        case FxReverbMix:
+        case FxReverbSize:
+        case FxDelayMix:
+        case FxDelayFb:
+        case FxDrive:
+          std::snprintf(snapshot->params[i].value, sizeof(snapshot->params[i].value), "%.0f%%", v * 100.0f);
+          break;
+        case FxDelayTime:
+          std::snprintf(snapshot->params[i].value, sizeof(snapshot->params[i].value), "%.0fms", v * 1000.0f);
+          break;
+        case FxCompThr:
+          std::snprintf(snapshot->params[i].value, sizeof(snapshot->params[i].value), "%.0fdB", v);
+          break;
+        case FxCompRatio:
+          std::snprintf(snapshot->params[i].value, sizeof(snapshot->params[i].value), "%.0f:1", v);
+          break;
+        default:
+          break;
+      }
+      copyString(snapshot->params[i].label, sizeof(snapshot->params[i].label), tr(labelKeys[i]));
+    }
+    static const char* hints[8] = {"REV", "SIZE", "DLY", "TIME", "FB", "DRV", "THR", "RATIO"};
+    for (int i = 0; i < kNumHints; ++i) copyString(snapshot->hints[i], sizeof(snapshot->hints[i]), hints[i]);
+    return;
+  }
   // Modules screen: API v0 descriptors are rendered from a static list for the
   // skeleton (the real loader lives in modules/module_host_v0).
   static const char* labels[8] = {"DRIVE", "TONE", "MIX", "STATE", "PARAMS", "API", "BUDGET", "BYPASS"};
@@ -458,10 +500,10 @@ void Simulator::buildSnapshot(ui::UiSnapshot* snapshot, ui::Screen screen) const
   if (!snapshot) return;
   ui::uiSnapshotInit(snapshot);
   snapshot->screen = screen;
-  static const char* pages[] = {"MAIN", "SEQUENCER", "MIXER", "MODULES", "GEN", "EXT", "MIC"};
+  static const char* pages[] = {"MAIN", "SEQUENCER", "MIXER", "MODULES", "GEN", "EXT", "MIC", "FX"};
   const int screenIndex = static_cast<int>(screen);
   copyString(snapshot->page, sizeof(snapshot->page),
-             pages[screenIndex >= 0 && screenIndex < 7 ? screenIndex : 0]);
+             pages[screenIndex >= 0 && screenIndex < 8 ? screenIndex : 0]);
   snapshot->bpm = sequencer_.bpm();
   snapshot->pattern = sequencer_.patternIndex() + 1;
   snapshot->playing = playing();

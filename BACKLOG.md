@@ -196,7 +196,7 @@ B-20/B-21/B-22 — остаются заморожены; B-39 — только 
 - См. [docs/100-external-midi-bus.md](docs/100-external-midi-bus.md), docs/96 (FX).
 
 | B-105 | **C++ FX**: `ReverbFx` (Freeverb), `CompressorFx` (stereo-linked), `Engine::processExternal(inL/inR→out)` + host-тесты; встроено в цепь, 4 новых глобальных параметра | B-56 | agent | 4–6 | ✅ v0.62.0 (413 тестов) |
-| B-106 | **Прошивка: FX-страница UI + внешний input**: маппинг 8 параметров (reverb, revSize, compThr, compRatio, drive, delay×3), **визуальный язык по концепции (демо v0.63.0)**, режим EXT FX (PCM1808→FX→DAC), bypass, латентность | B-105, B-12, B-87 | agent | 3–5 | ⏳ после утверждения |
+| B-106 | **Прошивка: FX-страница UI + внешний input**: 8 параметров (reverb mix/size, delay mix/time/fb, drive, comp thr/ratio) и **визуальный язык по концепции** — ✅ host-часть v0.64.0 (8-я вкладка UI800, цифры у выбранного энкодера, live-симулятор, 417 тестов); ⏳ осталось: режим EXT FX на железе (PCM1808→FX→DAC), bypass, латентность/CPU P4 | B-105, B-12, B-87 | agent | 3–5 | 🟡 host UI ✅, железо ⏳ |
 
 ## 1g. USB-флешка (добавлено 26.12.2026)
 
