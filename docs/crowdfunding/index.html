@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Краудфандинг Букифона — открытый синтезатор, который собираем вместе</title>
+<meta name="description" content="Предзапуск кампании: как и зачем мы собираем средства на стенды, PCB и прототипы открытого синтезатора Букифон. Черновой бюджет, награды, площадки, честные риски. Платежи пока не принимаются.">
+<link rel="canonical" href="https://bukifon.ru/crowdfunding/">
+<link rel="alternate" hreflang="ru" href="https://bukifon.ru/crowdfunding/">
+<link rel="alternate" hreflang="en" href="https://bukifon.ru/en/crowdfunding/">
+<meta property="og:title" content="Букифон: краудфандинг открытого синтезатора">
+<meta property="og:description" content="Стенды → PWR/P1 → PCB → EVT → пилот. Черновой бюджет $6–8k. Предзапуск, не сбор денег.">
+<meta property="og:url" content="https://bukifon.ru/crowdfunding/">
+<meta property="og:image" content="https://bukifon.ru/assets/panel_ru.jpg">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.cfhero{background:linear-gradient(135deg,#1d231f 0%,#1a1a1a 60%);border:1px solid #2e3a31;border-radius:18px;padding:28px 26px;margin:22px 0}
+.pill{display:inline-block;border-radius:999px;padding:4px 12px;font-size:13px;margin:0 6px 8px 0;background:#233024;color:#b9d6b0;border:1px solid #34483a}
+.pill.warn{background:#3a2c1c;color:#f0c27a;border-color:#574326}
+.kpi{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin:14px 0}
+.kpi .card{padding:14px}
+.kpi b{display:block;font-size:24px;color:var(--acc)}
+.small{font-size:13px;color:var(--mut)}
+ul.tight li{margin:4px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <nav><a href="../">← Букифон</a><a href="../#help">Как помочь</a><a href="../#fx">Эффекты</a><a href="../#docs">Документы</a><a href="../en/crowdfunding/" hreflang="en">English</a></nav>
+</div></header>
+<main class="wrap">
+<div class="cfhero">
+  <span class="pill warn">ПРЕДЗАПУСК · платежи пока не принимаются</span><span class="pill">R&amp;D-бюджет $6–8k · не product-кампания</span><span class="pill">open source hardware</span>
+  <h1>Соберём открытый синтезатор вместе</h1>
+  <p class="sub">Букифон — настольный синтезатор, сэмплер и эффектор, который печатается на 3D-принтере,
+  собирается из доступных деталей и живёт в открытом репозитории. Софт, схемы и корпуса уже готовы;
+  осталось превратить их в измеренное железо. Для этого мы готовим краудфандинг-кампанию.</p>
+  <p><a class="cta" href="#budget">Куда пойдут деньги</a>
+     <a class="cta alt" href="#rewards">Награды</a>
+     <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">Бэклог</a></p>
+</div>
+
+<section id="why">
+  <h2>Зачем сбор и почему именно сейчас</h2>
+  <p>Всё, что можно было сделать без физического железа, уже сделано и проверено: 4 корпуса, платы
+  rev.3 (ERC 0/0), каркасы PCB rev.1 (DRC 0/0), 407 тестов прошивки, сайт и демо. Дальше нужны
+  <strong>реальные измерения</strong> — без них нельзя выбрать MCU, развести плату и выпустить
+  v1.0-rc. Сейчас проект остановлен на трёх действиях владельца: заказ стендов (~$800),
+  печать корпуса и пересоздание репозитория.</p>
+  <div class="grid">
+    <div class="card"><h3>1. Измерить</h3><p>PWR-стенд: 13 измерений (ripple, load-step, тепло, BMS).
+    P1-стенд: P4 против H743 на одном workload; 24-часовой soak.</p></div>
+    <div class="card"><h3>2. Развести</h3><p>Реальные футпринты (328 упрощённых → 0), GND-полигоны, трассировка
+    200×108 (P4+C6, USB HS, аудио), SI/PI/RF-ревью, fab-пакет.</p></div>
+    <div class="card"><h3>3. Собрать EVT</h3><p>EVT0 (1–2 платы) → исправления → EVT1 (3–5). Замеры,
+    bring-up, self-test 21/21, 24 ч burn-in, UX-тест 5 людей.</p></div>
+  </div>
+  <p class="small">Мы <strong>не продаём EVT</strong> и не обещаем дату RC: по внешнему ревью (ChatGPT, 26.12.2026)
+  реалистичный горизонт — 8–16 недель при доступных комплектующих.</p>
+</section>
+
+<section id="budget">
+  <h2>Черновой бюджет кампании</h2>
+  <p><strong>Это бюджет R&amp;D-этапа</strong>, а не производственной кампании: суммы — оценка до закупки;
+  после стендов и EVT0 уточним и опубликуем фактические чеки. Цель-минимум — измеренный EVT1.
+  <strong>Product-кампания</strong> (предзаказ устройств) будет отдельно — после EVT1 и RFQ: её цель =
+  fixed costs + N × landed COGS + налоги/комиссии + гарантия + ≥15 % резерва.</p>
+  <table>
+    <tr><th>Статья</th><th>Оценка</th><th>Что даёт</th></tr>
+    <tr><td>Стенды P1 + PWR + LCD</td><td><strong>$800</strong></td><td>PWR 13/13, P1 P4 vs H743, MCU freeze</td></tr>
+    <tr><td>PCB rev.1 (5 шт) + stencil + компоненты</td><td>$2 000–2 500</td><td>первая реальная плата после трассировки</td></tr>
+    <tr><td>EVT0/EVT1: сборка 5 прототипов</td><td>$1 200–1 800</td><td>bring-up, self-test, замеры, UX</td></tr>
+    <tr><td>Pre-compliance: ESD/EMC/RF/USB</td><td>$1 000–2 000</td><td>понимание ограничений до серии</td></tr>
+    <tr><td>Логистика, упаковка, комиссия, резерв</td><td>~12–18 %</td><td>доставка и один respin</td></tr>
+    <tr><td><strong>Итого</strong></td><td><strong>$6 000–8 000</strong></td><td>измеренный EVT1 и готовый план пилота</td></tr>
+  </table>
+  <p class="small">Отдельно: печать B-light 228.9 г (~$42) и пересоздание репозитория (бесплатно) —
+  делаются до кампании. EVT не продаётся; пилот 10–20 — после EVT1.</p>
+</section>
+
+<section id="rewards">
+  <h2>Награды (предварительно)</h2>
+  <p><strong>Физические награды — только после EVT1</strong>: цены и состав зависят от landed COGS, MOQ и
+  налогов. Ниже — ориентиры для обсуждения, не оферта. До EVT0 — только поддержка разработки
+  (credits, dev-diary) и waitlist. STL/схемы и так открыты — не продаём их как «эксклюзив».</p>
+  <table>
+    <tr><th>Уровень</th><th>Ориентир</th><th>Что входит</th></tr>
+    <tr><td>Supporter</td><td>$25</td><td>имя в README/credits, dev-diary, обои/демо-пак</td></tr>
+    <tr><td>Builder</td><td>$60</td><td>то же + paperkit/STL-пак + расширенные заметки по сборке</td></tr>
+    <tr><td>Early kit*</td><td>$349–399</td><td>пилотный комплект S3/P4 — <strong>только после EVT1</strong> (цена по landed COGS)</td></tr>
+    <tr><td>Standard*</td><td>$399–449</td><td>пилотный Букифон P4 — <strong>после EVT1</strong></td></tr>
+    <tr><td>Full / Patron</td><td>$499+ / $1 500</td><td>Full Bundle с картриджами / поддержка проекта + имя на плате (по согласованию)</td></tr>
+  </table>
+  <p class="small">* Ориентиры; не оферта. Ревью: пилот $399–449; цель серийного Base — $349, $299 — только после cost-down.
+  Цена product-кампании = landed COGS + налоги + комиссии + гарантия + резерв; считать после RFQ/MOQ.</p>
+</section>
+
+<section id="platforms">
+  <h2>Где будем собирать</h2>
+  <table>
+    <tr><th>Площадка</th><th>Для чего</th><th>Статус / условие</th></tr>
+    <tr><td><a href="https://planeta.ru/">Planeta.ru</a></td><td>Русскоязычная аудитория, творческие и техно-проекты; рубли</td><td>Предзапуск: нужен аккаунт владельца и карточка проекта; комиссия зависит от % сбора (по правилам площадки — 15 % при 50–99,9 %; уточнить)</td></tr>
+    <tr><td><a href="https://www.kickstarter.com/">Kickstarter</a></td><td>Международная витрина, all-or-nothing</td><td><strong>Не приоритет:</strong> РФ нет в списке стран-создателей; нужна реальная иностранная структура/резидентство и банк; создавать US/EU entity ради кампании рано</td></tr>
+    <tr><td><a href="https://www.crowdsupply.com/project-submission">Crowd Supply</a></td><td>Hardware-фокус, принимают проекты со всего мира, помогают с производством/логистикой</td><td>Заявка после EVT0/EVT1; почти всегда требуют работающий прототип</td></tr>
+    <tr><td><a href="https://www.indiegogo.com/">Indiegogo</a></td><td>Альтернатива Kickstarter для международного запуска</td><td><strong>Неподтверждён</strong> до проверки eligibility/KYC/банка</td></tr>
+    <tr><td><a href="https://github.com/sponsors">GitHub Sponsors</a> / <a href="https://opencollective.com/">Open Collective</a></td><td>Постоянная поддержка open-source без наград</td><td>Можно запустить сразу, если владелец готов; не заменяет кампанию</td></tr>
+    <tr><td><a href="https://boosty.to/">Boosty</a> / Patreon</td><td>Дневник разработки, подписка сообщества</td><td>После запуска кампании</td></tr>
+    <tr><td><a href="https://www.tindie.com/">Tindie</a></td><td>Продажа готовых плат/китов</td><td>После EVT1, не краудфандинг</td></tr>
+  </table>
+  <p class="small"><strong>«Регистрироваться на всех» не стоит</strong> (ревью 26.12): KYC/налоговые хвосты без роста спроса.
+  Последовательность: waitlist → Planeta.ru feasibility → EVT0/EVT1 → заявка Crowd Supply → решение о
+  зарубежной сущности. Kickstarter — не приоритет (РФ нет в списке стран); Indiegogo — неподтверждён до KYC.
+  Аккаунты, KYC, банк и налоги — на владельце; у агента готовы тексты, макеты, бюджет и чек-лист.</p>
+</section>
+
+<section id="timeline">
+  <h2>План кампании</h2>
+  <table>
+    <tr><th>Этап</th><th>Когда</th><th>Результат</th></tr>
+    <tr><td>0. Стенды + body_L + UX-тест</td><td>сейчас</td><td>PWR 13/13, P1, фото/видео, 5 отзывов</td></tr>
+    <tr><td>1. MCU freeze + трассировка</td><td>+2–6 недель</td><td>PCB rev.1, fab-пакет, SI/PI/RF-ревью</td></tr>
+    <tr><td>2. EVT0 → EVT1</td><td>+4–10 недель</td><td>работающий прототип, self-test, замеры</td></tr>
+    <tr><td>3. Предзапуск/страница</td><td>параллельно EVT</td><td>лендинг, видео, награды, площадки</td></tr>
+    <tr><td>4. Кампания</td><td>после EVT1</td><td>30–45 дней, сбор на пилот 10–20</td></tr>
+    <tr><td>5. Пилот и поставка</td><td>после кампании</td><td>сборка, тесты, доставка, отчёт</td></tr>
+  </table>
+</section>
+
+<section id="risks">
+  <h2>Риски и честность</h2>
+  <ul class="tight">
+    <li><strong>Железо:</strong> P4 может не пройти P1 — тогда fallback H743; это меняет плату, но не идею.</li>
+    <li><strong>Сроки:</strong> 8–16 недель до RC — оценка, не гарантия; возможен один respin.</li>
+    <li><strong>Деньги:</strong> кампания стартует только после EVT0, когда есть фото/замеры и понятна смета.</li>
+    <li><strong>Логистика/платежи:</strong> для РФ международные площадки могут быть недоступны — поэтому Planeta.ru + Crowd Supply/юрлицо как варианты.</li>
+    <li><strong>Никаких обещаний без доказательств:</strong> все артефакты и бэклог открыты; прогресс — в CHANGELOG и STATUS.</li>
+  </ul>
+</section>
+
+<section id="help">
+  <h2>Помочь можно уже сейчас — без денег</h2>
+  <div class="grid">
+    <div class="card"><h3>Инженерам</h3><p>Ревью схем, footprint/stackup, SI/PI/RF, DSP/FX, трассировка. Задачи B-44…B-47, B-56… в <a href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">BACKLOG.md</a>.</p></div>
+    <div class="card"><h3>Тестировщикам</h3><p>5 blind UX-сессий: <a href="https://bukifon.ru/demo/?test=1">/demo/?test=1</a> — 8 задач, 20 минут.</p></div>
+    <div class="card"><h3>Дизайнерам и переводчикам</h3><p>Иконки, темы, обложки, EN/DE/中文-переводы; макеты для кампании.</p></div>
+    <div class="card"><h3>Сборщикам и музыкантам</h3><p>Печать корпуса, сборка, демо-треки, честные отзывы, тесты эффектов.</p></div>
+  </div>
+  <p><a class="cta" href="https://github.com/martiyanov/bukifon/issues">Открыть issue / идею</a>
+     <a class="cta alt" href="../#help">Все роли и как начать</a>
+     <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">Бэклог</a></p>
+</section>
+
+<section id="faq">
+  <h2>Короткие ответы</h2>
+  <h3>Деньги уже можно переводить?</h3>
+  <p>Нет. Это предзапуск: мы готовим страницы и бюджет, но не принимаем платежи до запуска кампании.</p>
+  <h3>Почему не Kickstarter сразу?</h3>
+  <p>Kickstarter не открыт для создателей из РФ, и для hardware нужен работающий прототип. Поэтому — Planeta.ru для РФ, Crowd Supply/международные площадки после EVT и юрлица.</p>
+  <h3>Куда уйдут деньги?</h3>
+  <p>Стенды → PCB/компоненты → EVT0/EVT1 → pre-compliance → логистика/резерв. Фактические чеки опубликуем.</p>
+  <h3>Что я получу как бэкер?</h3>
+  <p>Отчёт, доступ к артефактам (они и так открыты), а на уровнях выше — пилотный комплект после EVT1. EVT не продаём.</p>
+</section>
+</main>
+<footer><div class="wrap">
+  <p>Букифон · <a href="../">главная</a> · <a href="https://github.com/martiyanov/bukifon">GitHub</a> · <a href="https://bukifon.ru/">bukifon.ru</a> · v0.59.0 · 26.12.2026</p>
+</div></footer>
+</body>
+</html>

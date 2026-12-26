@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bukifon — open-source modular synthesizer and sampler, 3D-printed</title>
+<title>Bukifon — open synthesizer, sampler and effects unit in development</title>
 <meta name="description" content="Bukifon is an open-source desktop synthesizer and sampler: 42 Lapka-42 keys, 16 encoders, 5″ display, 10 mini-jacks, 2 faders, 380×210×63 mm 3D-printed case. KiCad schematics, C++ firmware, community modules.">
 <meta name="keywords" content="Bukifon, open source synthesizer, open hardware, sampler, DIY synth, 3D printed synth, Lapka-42, Choc keyboard, RP2040, ESP32-P4, KiCad, MIDI, CV, modular synth, music hardware">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -88,14 +88,15 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px}
 </head>
 <body>
 <header><div class="wrap">
-  <nav><a href="#about">About</a><a href="#modes">Modes</a><a href="#hardware">Hardware</a><a href="#status">Status</a><a href="#demo">Demo</a><a href="#design">Design</a><a href="#build">Build</a><a href="#faq">FAQ</a><a href="#limitations">Limitations</a><a href="#kit">Kit</a><a href="#downloads">Download</a><a href="#cases">Cases</a><a href="#bench">Benchmark</a><a href="#modules">Modules</a><a href="#docs">Docs</a><a href="../" hreflang="ru">Русский</a></nav>
+  <nav><a href="#goal">Site goal</a><a href="#about">About</a><a href="#status">Status</a><a href="#demo">Demo</a><a href="#fx">Effects</a><a href="#help">How to help</a><a href="#hardware">Hardware</a><a href="#cases">Cases</a><a href="#crowdfunding">Crowdfunding</a><a href="#downloads">Download</a><a href="#docs">Docs</a><a href="../" hreflang="ru">Русский</a></nav>
   <h1>Bukifon <span style="color:var(--mut);font-weight:400">/ Букифон</span></h1>
-  <p class="sub">An open-source desktop <strong>synthesizer + sampler + module platform</strong>. 3D-printed case, open KiCad schematics, open C++ firmware.<br><strong>A people's instrument:</strong> kits from <strong>≤ $200</strong> (S3) to <strong>≤ $400</strong> (full P4 + cartridges).</p>
-  <span class="badge">v0.49.0</span><span class="badge">CERN-OHL-S-2.0</span><span class="badge">GPL-3.0-or-later</span><span class="badge">8° wedge · 380×210×61.5</span><span class="badge">Wi-Fi + BT</span><span class="badge">USB HID + MIDI + UAC2</span>
+  <p class="sub">An open-source desktop <strong>synthesizer + sampler + effects unit</strong> in active development. 3D-printed case, open KiCad schematics, open C++ firmware.<br><strong>It is an open workshop:</strong> schematics, code, design and cases are ready — what is missing is hardware and your help.</p>
+  <span class="badge">v0.59.0 · in development</span><span class="badge">co-authors wanted</span><span class="badge">CERN-OHL-S-2.0</span><span class="badge">GPL-3.0-or-later</span><span class="badge">8° wedge · 380×210</span><span class="badge">Wi-Fi + BT</span><span class="badge">USB HID + MIDI + UAC2</span>
   <p style="margin-top:20px">
-    <a class="cta" href="https://github.com/martiyanov/bukifon">GitHub</a>
-    <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/docs/12-roadmap.md">Roadmap</a>
-    <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/renders/templates/bukifon_v04_panel_1to1.pdf">1:1 panel template (PDF)</a>
+    <a class="cta" href="demo/?lang=en">Try the demo</a>
+    <a class="cta alt" href="#help">Pick a task and help</a>
+    <a class="cta alt" href="https://github.com/martiyanov/bukifon">GitHub</a>
+    <a class="cta alt" href="crowdfunding/">Crowdfunding (prelaunch)</a>
   </p>
 </div></header>
 
@@ -117,6 +118,38 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px}
     <div class="card"><h3>Sequencer</h3><p>Elektron-style workflow: p-locks, trig conditions, microtiming, sound locks, macros and ctrl-all.</p></div>
     <div class="card"><h3>RF/display</h3><p>ESP32-P4 + ESP32-C6: Wi-Fi 6/BLE 5.3, RGB565/DSI 800×480, 32 MB PSRAM, USB HS.</p></div><div class="card"><h3>Keyboard &amp; DAW</h3><p>Works as a USB keyboard: 42 Lapka-42 keys as a typing layout with layers, 16 encoders as CC controllers, transport. Plus BLE MIDI and BLE HID.</p></div><div class="card"><h3>Modules</h3><p>26-pin bus for analog cartridges (VCO, filters, PT2399), software modules through an SDK, and swappable input decks: 18 pads or 42 keys.</p></div>
   </div>
+</section>
+
+
+<section id="goal">
+  <h2>What this site is for</h2>
+  <p><strong>The site explains the Bukifon idea in a minute, honestly shows that the project is in development,
+  and invites you to help build it.</strong> It is not a shop for a finished product — it is an open workshop.</p>
+  <div class="grid">
+    <div class="card"><h3>1. Understand the idea</h3><p>A desktop synthesizer, sampler and effects unit that is 3D-printed, built from accessible parts and never locked in the cloud. 42 Lapka-42 keys, 16 encoders, a 5″ screen, 10 jacks, a microphone.</p></div>
+    <div class="card"><h3>2. See the status</h3><p>Everything possible without hardware is done and verified; v1.0-rc is not released yet — bench orders, printing and measurements are pending. Status, blockers and backlog are public.</p></div>
+    <div class="card"><h3>3. Join in</h3><p>We need electronics engineers, PCB designers, DSP/firmware developers, designers, testers, translators and builders. <strong>Any help is welcome</strong> — even a 20-minute UX test or one issue.</p></div>
+  </div>
+  <p><a class="cta" href="#help">How to help</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon">GitHub</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">Backlog</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/STATUS.md">Status</a></p>
+</section>
+
+<section id="help">
+  <h2>Join in: any help is welcome</h2>
+  <p>The project is open to co-authors. You do not need a team or a ready device: one reviewed schematic,
+  one test, one theme or 20 minutes of a blind test already move things forward. Code, design, schematics
+  and docs are open (CERN-OHL-S / GPL-3.0 / CC-BY-SA).</p>
+  <div class="grid">
+    <div class="card"><h3>Engineers</h3><p>Review power/audio/USB schematics, footprints and stackup, SI/PI/RF, PCB routing, DSP effects. See B-15/B-16/B-44…B-47 and B-56… in the backlog.</p></div>
+    <div class="card"><h3>Developers</h3><p>C++17: engine, sequencer, UI, DSP/FX, module manager. 407 host tests — start without hardware. See B-56… and P1 tasks.</p></div>
+    <div class="card"><h3>Designers</h3><p>Icons, 800×480 themes, campaign covers and banners, 5″ legibility. Send mockups or a PR.</p></div>
+    <div class="card"><h3>Testers</h3><p>Blind UX test: <a href="demo/?test=1">/demo/?test=1</a> — 8 tasks, 20 minutes. We need 5 people; results in JSON and notes.</p></div>
+    <div class="card"><h3>Builders</h3><p>Print the B-light case (228.9 g / 11.0 h), check fits, assemble, send honest photos and notes. See docs/35 and docs/72.</p></div>
+    <div class="card"><h3>Translators & writers</h3><p>EN/DE/中文, proofreading, press kit, articles, demo tracks, campaign copy.</p></div>
+  </div>
+  <p><strong>How to start:</strong> 1) pick a task in <a href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">BACKLOG.md</a>;
+  2) open an issue or PR on <a href="https://github.com/martiyanov/bukifon/issues">GitHub</a>; 3) say what you take
+  (or ask where to start); 4) the result goes to CHANGELOG and the site. Discussion stays in issues, no closed chats.</p>
+  <p><a class="cta" href="https://github.com/martiyanov/bukifon/issues">Open an issue / idea</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">Backlog</a> <a class="cta alt" href="demo/?test=1">Take the UX test</a></p>
 </section>
 
 <section id="modes">
@@ -151,17 +184,38 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px}
 </section>
 
 <section id="status">
-  <h2>Status (v0.58.0) · 2026-12-26</h2>
+  <h2>Status (v0.59.0) · 2026-12-26</h2>
   <ul>
     <li><strong>In short:</strong> software, docs and design are ready; <strong>v1.0-rc is not released</strong> — bench orders, case printing and repo recreation are pending. Realistic RC horizon: 8–16 weeks (external review, 2026-12-26).</li>
-    <li>✅ <strong>site & demo</strong>: <a href="https://bukifon.ru/">bukifon.ru</a> (HTTPS, canonical; .com → 301), RU/EN, <a href="demo/?lang=en">/demo/</a>; <a href="https://github.com/martiyanov/bukifon/blob/main/STATUS.md">STATUS</a>, <a href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">BACKLOG</a>, <a href="https://github.com/martiyanov/bukifon/blob/main/ARCHITECTURE.md">ARCHITECTURE</a>;</li>
+    <li>✅ <strong>site (RU/EN), goal & contributors</strong>: <a href="https://bukifon.ru/">bukifon.ru</a> (HTTPS, canonical; .com → 301), RU/EN; <a href="#goal">site goal</a>, <a href="#help">how to help</a>, <a href="crowdfunding/">crowdfunding plan</a>; <a href="demo/?lang=en">/demo/</a>; <a href="https://github.com/martiyanov/bukifon/blob/main/STATUS.md">STATUS</a>, <a href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">BACKLOG</a>, <a href="https://github.com/martiyanov/bukifon/blob/main/ARCHITECTURE.md">ARCHITECTURE</a>;</li>
     <li>✅ <strong>firmware</strong>: 407/407 tests, 7 tabs, 12 tracks (4+8 MIDI), GEN, project v2, self-test 21, Module SDK v0.2, RU/EN UI; P4 bin 369,552 B (65 % free);</li>
     <li>✅ <strong>boards rev.3</strong> PRE-FREEZE: CORE-2 ERC 0/0, PANEL-2 0/6w, PWR-2 0/0; <strong>PCB rev.1</strong> — 4 scaffolds, DRC 0/0, netlist/footprints, fab dry-run PASS (not for order: 328 simplified pads, GND not poured);</li>
     <li>✅ <strong>cases</strong>: A 301 g, B 275.5, <strong>B-light 228.9 g / 11.0 h</strong>, C 313.2; PANEL-2 ∥ panel (0.00°, 12 mm); Lapka-42 keys (0.006 mm); 11 cutouts; paper kit A3/4×A4;</li>
+    <li>✅ <strong>effects</strong>: drive, ensemble chorus, stereo delay, bitcrush, limiter in firmware; external AUDIO IN (PCM1808) routed; FX plan — docs/96, B-56…;</li>
     <li>✅ <strong>BOM/COGS</strong>: $241/$215/$196, price $299 / Full $399; ≈$800 to order; review recommends pilot $399–449, target $349, $299 after cost-down;</li>
     <li>⏳ <strong>Next</strong>: order benches → print body_L → PWR 13/13 → P1 P4 vs H743 → MCU freeze → routing → EVT0 → EVT1 → RC DoD + 5-person UX test → <strong>v1.0.0-rc.1</strong>;</li>
-    <li>⏳ <strong>Frozen until hardware</strong>: PWA app, DAW plugin, .bkm software modules (docs/86, docs/91; review: 85–90 % effort on hardware).</li>
+    <li>⏳ <strong>Frozen until hardware</strong>: PWA app, DAW plugin, .bkm software modules (docs/86, docs/91; review: 85–90 % effort on hardware). <strong>Effects are active:</strong> drive/chorus/delay/bitcrush/limiter already; reverb/compressor/EQ and an external-input FX mode are planned (docs/96, B-56…).</li>
   </ul>
+</section>
+
+
+<section id="fx">
+  <h2>Effects: inside the synth and as an external effects unit</h2>
+  <p>Bukifon is not only a sound source but also <strong>processing</strong>. The firmware already has a global
+  FX chain: <strong>overdrive, ensemble chorus, stereo delay, bitcrush and limiter</strong>. Planned: a minimal
+  pedal-style set — reverb, compressor, 5-band EQ, flanger/phaser and FX presets. We do <strong>not</strong> add
+  a dedicated DSP chip to rev.1: first we measure the ESP32-P4 headroom; if it is not enough, we consider
+  SHARC/Blackfin/Daisy as a co-processor in a later revision.</p>
+  <div class="grid">
+    <div class="card"><h3>Already there</h3><p>Drive (overdrive), Ensemble chorus, stereo delay (up to 1 s), bitcrush, limiter. Parameters live on the FX page and are modulatable.</p></div>
+    <div class="card"><h3>Minimum for v1.1</h3><p>Reverb (Freeverb/plate), compressor, 5-band EQ, flanger; master chain and bypass; FX presets.</p></div>
+    <div class="card"><h3>External input</h3><p>CORE-2 already routes AUDIO IN → PCM1808 → P4 → PCM5102A → LINE/PHONES. What is missing is a live FX mode and bypass — task B-58.</p></div>
+  </div>
+  <p>Why: Zoom MultiStomp uses its own ZFX-IV DSP (32-bit float/fixed, “DSP Full!” when short on cycles);
+  Hologram Microcosm is reported to use an ADSP-BF707 Blackfin. Open ESP32-P4 @360 MHz benchmarks show
+  ~17 % of a core for reverb, ~9.5 % for chorus, ~4 % for delay and ~2.5 % for bitcrusher — headroom for a
+  minimal FX set exists, but it must be measured on our actual project (B-56/B-57).</p>
+  <p><a class="cta" href="https://github.com/martiyanov/bukifon/blob/main/docs/96-effects.md">FX research →</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">Tasks B-56… →</a></p>
 </section>
 
 <section id="demo">
@@ -222,6 +276,21 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px}
     <div class="card"><img src="../assets/ui-theme-cream.jpg" alt="Cream theme" loading="lazy"><h3>Cream</h3></div>
   </div>
   <p><a class="cta" href="demo/">Try themes in the demo →</a></p>
+</section>
+
+
+<section id="crowdfunding">
+  <h2>Crowdfunding: preparing the campaign</h2>
+  <p>Software, schematics and enclosures are ready; turning them into measured hardware needs benches, PCBs
+  and prototypes. We are preparing a campaign on platforms (Planeta.ru, Crowd Supply, and after an entity —
+  Kickstarter/Indiegogo) with an honest budget. <strong>This is a prelaunch: no payments are accepted.</strong></p>
+  <div class="grid">
+    <div class="card"><h3>R&amp;D budget: $6–8k</h3><p>This is the <strong>internal stage budget</strong> (benches $800 → PCB → EVT0/EVT1 → pre-compliance → reserve), not a product campaign. The minimum goal is a measured EVT1.</p></div>
+    <div class="card"><h3>Two campaigns</h3><p><strong>Now</strong> — R&amp;D/patron support (no devices). <strong>After EVT1</strong> — a product campaign: goal = landed COGS + tax + fees + warranty + reserve; the $399–449 pilot price is a guide, not an offer.</p></div>
+    <div class="card"><h3>Honest</h3><p>EVT is not for sale; launch after EVT0; 10–15 interviews and 100–200 waitlist sign-ups first; one respin budgeted; report and refund/defer on delay.</p></div>
+  </div>
+  <p><a class="cta" href="crowdfunding/">Campaign plan: budget, rewards, platforms →</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/docs/97-crowdfunding.md">docs/97 →</a></p>
+  <p class="small">You can help right now without money: engineering review, UX test, design, translations, printing the case. See <a href="#help">How to help</a>.</p>
 </section>
 
 <section id="downloads">
@@ -299,14 +368,14 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px}
     <li><a href="https://github.com/martiyanov/bukifon/blob/main/docs/04-consultation-gpt.md">GPT consultation</a> and <a href="https://github.com/martiyanov/bukifon/blob/main/docs/03-second-opinion-mcu.md">independent review</a>;</li>
     <li><a href="https://github.com/martiyanov/bukifon/blob/main/spec/panel-spec-v0.4.json">Machine-readable panel spec (JSON)</a>;</li>
     <li><a href="https://github.com/martiyanov/bukifon/blob/main/renders/templates/bukifon_v04_panel_1to1.pdf">1:1 panel template (PDF, A3 or 4×A4)</a>;</li>
-    <li><a href="https://github.com/martiyanov/bukifon/blob/main/mechanical/stl_v04/">Case STL/3MF</a>.</li>
+    <li><a href="https://github.com/martiyanov/bukifon/tree/main/mechanical/stl_v05_B_light">Case STL/3MF</a>.</li>
   </ul>
 </section>
 </main>
 
 <footer><div class="wrap">
   <p>Bukifon is an open project. Hardware and mechanics: CERN-OHL-S-2.0; firmware: GPL-3.0-or-later; documentation: CC BY-SA 4.0. Lapka-42 keyboard attribution — braindefender/lapka-42.</p>
-  <p class="small">Site: <a href="https://bukifon.ru/">martiyanov.github.io/bukifon</a> · <a href="../" hreflang="ru">Русская версия</a> · <a href="https://martiyanov.com/">More projects</a></p>
+  <p class="small">Site: <a href="https://bukifon.ru/">bukifon.ru</a> · <a href="crowdfunding/">Crowdfunding</a> · <a href="../" hreflang="ru">Русская версия</a> · <a href="https://martiyanov.com/">More projects</a></p>
 </div></footer>
 </body>
 </html>

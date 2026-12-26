@@ -1,6 +1,6 @@
 # Букифон (Bukifon) — открытая платформа: сэмплер + синтезатор + модули
 
-**Версия: 0.58.0** · сайт: **https://bukifon.ru/** (канон, HTTPS), `bukifon.com` → 301, зеркало: https://martiyanov.github.io/bukifon/ (см. [`VERSION`](VERSION), [`CHANGELOG.md`](CHANGELOG.md))
+**Версия: 0.59.0** · сайт: **https://bukifon.ru/** (канон, HTTPS), `bukifon.com` → 301, зеркало: https://martiyanov.github.io/bukifon/ (см. [`VERSION`](VERSION), [`CHANGELOG.md`](CHANGELOG.md))
 
 **Букифон** — настольный музыкальный инструмент-платформа, который собирается из
 доступных компонентов, печатается на 3D-принтере, расширяется модулями и полностью
@@ -32,10 +32,13 @@ BLE HID, передача проектов). То есть Букифон — е
 аналоговый картридж на шине 26-pin или сменная панельная дека (18 пэдов / 42 клавиши).
 Подробнее — [spec/00-vision.md §12](spec/00-vision.md).
 
-## Текущее состояние (v0.58.0)
+## Текущее состояние (v0.59.0)
 
 | Блок | Состояние |
 |---|---|
+| **Сайт: цель и участие** | Цель — за минуту объяснить идею, честно показать «в разработке» и пригласить к участию; секции «Зачем этот сайт», «Как помочь», «Эффекты», «Краудфандинг»; RU/EN-паритет (docs/98) |
+| **Краудфандинг (предзапуск)** | Страница RU/EN: бюджет $6–8k, награды $25–$1500, площадки (Planeta.ru, Crowd Supply, Kickstarter/Indiegogo после юрлица), риски; платежи не принимаются; старт после EVT0 (docs/97) |
+| **Эффекты** | В прошивке: Drive, Ensemble chorus, Stereo delay, Bitcrush, Limiter; план: reverb, compressor, 5-band EQ, flanger + внешний FX-режим (AUDIO IN → PCM1808 → P4 → DAC); отдельный DSP в rev.1 не добавляем — сначала замер P4 (docs/96, B-56…B-63) |
 | **Панель v0.4** | 380 × 210 × 3 мм: 42 клавиши Lapka-42 (точная геометрия, ±18°), 16 энкодеров Ø14, экран 5.0″ 800×480 без рамки, 10 mini-jack, 2 фейдера 60 мм; пересечений 0 |
 | **Корпус v0.5-B** | **клин 8°**: 380 × 210 × 61.5 мм (перед 32 / зад 61.5), 6 деталей watertight, печать без поддержек 279 г / 18.3 ч, fitcheck 32/0, профиль 1:1 для картонной проверки |
 | **EXT в прошивке** | 8 MIDI-треков (CH/PC/vel/len, 1 CC p-lock), clock out/in 24 ppqn, GEN на внешних, live record, save/load EXTP+CRC32, DIN+USB без дублей; UI-вкладка EXT; **407/407 тестов** (`docs/70 §7`) |
@@ -130,7 +133,6 @@ BLE HID, передача проектов). То есть Букифон — е
 | [docs/50-downloads.md](docs/50-downloads.md) | где скачать STL/PDF/BOM/прошивку |
 | [docs/51-pwr-log.md](docs/51-pwr-log.md) | журнал 13 измерений PWR и матрица go/no-go |
 | [docs/52-media-policy.md](docs/52-media-policy.md) | форматы медиа и размер репозитория |
-| [docs/54-shopping-list.md](docs/54-shopping-list.md) | единый закупочный лист до PCB |
 | [docs/55-labels-traceability.md](docs/55-labels-traceability.md) | серийники, QR-метки, traceability |
 | [docs/56-p1-measurements.md](docs/56-p1-measurements.md) | протокол P1: P4 vs H743 |
 | [docs/57-usability-test.md](docs/57-usability-test.md) | тест эргономики на макете |
@@ -172,28 +174,6 @@ BLE HID, передача проектов). То есть Букифон — е
 | [STATUS.md](STATUS.md) · [BACKLOG.md](BACKLOG.md) · [ARCHITECTURE.md](ARCHITECTURE.md) | статус · бэклог B-01…B-55 · краткая архитектура |
 | [docs/reviews/chatgpt-review-2026-12-26.md](docs/reviews/chatgpt-review-2026-12-26.md) | внешнее ревью бэклога и порядка работ (ChatGPT) |
 | [docs/en/README.md](docs/en/README.md) · [quick-start](docs/en/quick-start.md) | English docs index / quick start |
-| [docs/75-release-readiness.md](docs/75-release-readiness.md) | ворота G1–G12 до v1.0-rc, статусы, stop/go |
-| [docs/76-known-limitations.md](docs/76-known-limitations.md) | честные ограничения v1.0-rc (до покупки) |
-| [docs/77-quick-start.md](docs/77-quick-start.md) | быстрый старт: идея за 10 минут |
-| [docs/78-support-repair.md](docs/78-support-repair.md) | поддержка/ремонт: диагностика, recovery, запчасти, гарантия |
-| [docs/79-competitors-2026.md](docs/79-competitors-2026.md) | аналоги 2025–2026, позиционирование и цены |
-| [docs/80-day1-bringup.md](docs/80-day1-bringup.md) | день 1 с железом: PWR→P1→CORE-2, 15 шагов, stop/go |
-| [docs/81-faq.md](docs/81-faq.md) · [docs/press/](docs/press/) | FAQ для покупателя · пресс-кит (буилерплейт RU/EN, изображения) |
-| [docs/82-pcb-layout-plan.md](docs/82-pcb-layout-plan.md) | план разводки rev.1: стеки, floorplan, DRC/DFM, критичные цепи |
-| [docs/83-fab-package.md](docs/83-fab-package.md) · [fab/](fab/) | состав fab-пакета, CPL/BOM, чек-лист, приёмка; `tools/check_fab_package.py` |
-| [docs/84-costdown.md](docs/84-costdown.md) | cost-down: где деньги, варианты снижения, маржа $299/$319/$349 |
-| [docs/85-second-source.md](docs/85-second-source.md) | вторые источники, supply-риски, чек-лист до заказа |
-| [docs/86-backlog-webapp-plugin.md](docs/86-backlog-webapp-plugin.md) | бэклог: сайт на VDS, PWA-приложение, DAW-плагин |
-| [docs/91-software-modules.md](docs/91-software-modules.md) | софтовые модули/машины: `.bkm`, USB/SD/Wi-Fi, sandbox, каталог |
-| [docs/87-v1.0-rc-notes-draft.md](docs/87-v1.0-rc-notes-draft.md) | черновик release notes v1.0-rc (критерии, проверки) |
-| [docs/88-vds-deploy.md](docs/88-vds-deploy.md) | деплой сайта на VDS (bukifon.ru/.com): DNS, TLS, скрипт |
-| [docs/90-final-report.md](docs/90-final-report.md) | итоговый отчёт: состояние, блокеры, проверки |
-| [docs/92-gpt-brief.md](docs/92-gpt-brief.md) · [docs/93-architecture.md](docs/93-architecture.md) | бриф для ChatGPT · архитектура системы |
-| [docs/95-project-structure.md](docs/95-project-structure.md) · [CONTRIBUTING.md](CONTRIBUTING.md) | структура/процессы · как участвовать |
-| [STATUS.md](STATUS.md) · [BACKLOG.md](BACKLOG.md) · [ARCHITECTURE.md](ARCHITECTURE.md) | статус · бэклог B-01…B-55 · краткая архитектура |
-| [docs/reviews/chatgpt-review-2026-12-26.md](docs/reviews/chatgpt-review-2026-12-26.md) | внешнее ревью бэклога и порядка работ (ChatGPT) |
-| [docs/en/README.md](docs/en/README.md) · [quick-start](docs/en/quick-start.md) | English docs index / quick start |
-| [docs/53-pwr-log.md](docs/51-pwr-log.md) | журнал 13 измерений PWR и go/no-go |
 | [docs/33-bom-s3.md](docs/33-bom-s3.md) | product BOM S3-base: COGS 1/10/25, опции, маржа |
 | [docs/34-assembly.md](docs/34-assembly.md) | пошаговая сборка S3-base (B-light) |
 | [docs/35-print-first.md](docs/35-print-first.md) | что печатать первым и как проверить жёсткость |
@@ -201,11 +181,14 @@ BLE HID, передача проектов). То есть Букифон — е
 | [docs/37-compliance.md](docs/37-compliance.md) | RED/GPSR, батарея, EMC, SBOM, гарантия, SKU-экономика |
 | [docs/05-benchmark-workload.md](docs/05-benchmark-workload.md) | workload freeze P1 и критерии |
 | [docs/05a-benchmark-howto.md](docs/05a-benchmark-howto.md) | как запустить бенчмарк на S3/P4/H743 |
-| [docs/56-p1-measurements.md](docs/56-p1-measurements.md) | **протокол P1 P4 vs H743**: стенд, 8 сценариев, пороги, матрица решения, fallback H743 |
 | [docs/p1-results-template.csv](docs/p1-results-template.csv) | машиночитаемая форма результатов P1 (P4/H743 × 8 сценариев) |
 | [modules/](modules/) | каталог модулей: шаблон, примеры gain_fx и LFO |
 | [firmware/bench/](firmware/bench/) | харнесс P1 (fm/granular/mix/psram/ui/usb, JSON/CSV) |
 | [SECURITY.md](SECURITY.md) | политика безопасности и приватности |
+| [docs/96-effects.md](docs/96-effects.md) | эффекты: текущие FX, аналоги Zoom/Microcosm, план reverb/EQ/compressor и внешний FX-режим |
+| [docs/97-crowdfunding.md](docs/97-crowdfunding.md) · [docs/98-site-goal.md](docs/98-site-goal.md) | краудфандинг (площадки/бюджет/награды) · цель сайта и RU/EN-правила |
+| [docs/crowdfunding/](docs/crowdfunding/) · [docs/en/crowdfunding/](docs/en/crowdfunding/) | страница кампании (предзапуск): бюджет, награды, площадки, риски |
+| [docs/reviews/chatgpt-review-2026-12-26-effects-crowdfunding.md](docs/reviews/chatgpt-review-2026-12-26-effects-crowdfunding.md) | внешнее ревью эффектов, сайта, краудфандинга и порядка работ |
 
 ## Компоновка панели v0.4
 

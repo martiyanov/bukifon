@@ -111,6 +111,11 @@
 - [ ] **DAW-плагин**: VST3/AU (JUCE 8) + CLAP, общий C++ движок, пресеты;
 - [ ] **Софтовые модули/машины**: `.bkm` (manifest/подпись/ABI), загрузка SD→USB→Wi-Fi,
       менеджер модулей, sandbox (docs/91);
+- [ ] **Эффекты (v1.1)**: reverb (FDN), compressor, 5-band EQ, flanger + внешний FX-режим
+      `AUDIO IN → FX → DAC` (docs/96, B-56…B-63; DSP-чип в rev.1 не добавляем);
+- [ ] **Краудфандинг**: предзапуск R&D/patron (waitlist, Planeta.ru feasibility), после EVT1 —
+      product-кампания (Crowd Supply; Kickstarter — не приоритет) — docs/97;
+- [ ] **Сайт**: цель/участие/RU-EN-паритет/краудфандинг — docs/98;
 - [ ] облако/аккаунты — только после пилота.
 
 Подробно — [docs/86](86-backlog-webapp-plugin.md).

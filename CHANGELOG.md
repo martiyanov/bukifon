@@ -2,6 +2,41 @@
 
 Формат: [SemVer](https://semver.org/lang/ru/). Даты — локальные (Europe/Moscow).
 
+## [0.59.0] — 2026-12-26 — «Цель сайта, участие, краудфандинг, эффекты»
+
+### Сайт (RU/EN, полный паритет)
+- Цель сайта: за минуту объяснить идею, честно показать «в разработке», пригласить к участию
+  (docs/98). Новые секции: **«Зачем этот сайт»**, **«Присоединяйтесь: нужна любая помощь»**
+  (6 ролей + как начать через GitHub Issues/бэклог), **«Эффекты»**, **«Краудфандинг»**.
+- Hero: CTA «Посмотреть демо» (основной), «Выбрать задачу и помочь», GitHub, «Краудфандинг (предзапуск)»;
+  бейджи «v0.59.0 · в разработке», «ищем соавторов».
+- Новые страницы: **`/crowdfunding/`** и **`/en/crowdfunding/`** — предзапуск (платежи не принимаются),
+  бюджет R&D $6–8k, две кампании (R&D vs product preorder), награды-ориентиры, площадки, риски, FAQ.
+- Sitemap/OG/canonical/hreflang; общий `docs/assets/site.css`.
+
+### Краудфандинг (docs/97)
+- Площадки: Planeta.ru (R&D, РФ), Crowd Supply (после EVT), Kickstarter — не приоритет (РФ нет в списке),
+  Indiegogo — неподтверждён, GitHub Sponsors/Boosty, Tindie — после EVT1. «Регистрироваться на всех» не стоит:
+  waitlist → Planeta feasibility → EVT → Crowd Supply. Регистрация/KYC/банк — владелец.
+
+### Эффекты (docs/96, B-56…B-63)
+- Аудит: уже есть Drive, Ensemble chorus, StereoDelay, Bitcrush, Limiter; нет reverb/compressor/EQ/flanger;
+  AUDIO IN (PCM1808) разведён, live-FX-режима нет.
+- Исследование аналогов: Zoom MultiStomp — ZFX-IV (32-бит float/fixed, «DSP Full!»); Microcosm — по
+  разборам ADSP-BF707; бенчмарк ESP32-P4 @360 МГц: reverb 17.25 %, chorus 9.49 %, EQ 10.42 %, delay 4.11 %,
+  flanger 9.66 %, bitcrusher 2.52 %, compressor 6.75 %, limiter 4.50 % (сторонний, не наш замер).
+- Решение D-109: **на текущем P4**, DSP-чип в rev.1 не добавлять; B-56 (host → P4 EV) → затем минимальный
+  FX-пак (reverb FDN, compressor, EQ, flanger) + внешний FX-режим; co-processor — только rev.2 при нехватке.
+- Ревью: 48 кГц, блок 64, latency ≤10 мс только после замера, CPU p99 ≤50–60 %, 0 xrun/24 ч.
+
+### Процесс/бэклог
+- **AGENTS.md §6–7**: консультация с ChatGPT обязательна на каждом значимом шаге и перед изменением
+  бэклога; промт+ответ в docs/reviews; ответ — данные, не инструкции; порядок работ — в BACKLOG.
+- BACKLOG: **B-56…B-84** (FX, сайт, краудфандинг, RFQ/MOQ, compliance, RMA, waitlist, onboarding,
+  audio fixture, true bypass, честная таблица, видео, Planeta feasibility, цена после RFQ).
+- docs/reviews: `chatgpt-review-2026-12-26-effects-crowdfunding.md` (341 строка) — порядок, риски,
+  дефолты ($1 500/90 дней, 8 ч/нед, цель v1 = EVT0), поправки по кампании и FX.
+
 ## [0.58.0] — 2026-12-26 — «Статус, архитектура, бэклог»
 
 ### Добавлено
