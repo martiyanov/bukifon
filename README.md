@@ -1,6 +1,6 @@
 # Букифон (Bukifon) — открытая платформа: сэмплер + синтезатор + модули
 
-**Версия: 0.59.0** · сайт: **https://bukifon.ru/** (канон, HTTPS), `bukifon.com` → 301, зеркало: https://martiyanov.github.io/bukifon/ (см. [`VERSION`](VERSION), [`CHANGELOG.md`](CHANGELOG.md))
+**Версия: 0.60.0** · сайт: **https://bukifon.ru/** (канон, HTTPS), `bukifon.com` → 301, зеркало: https://martiyanov.github.io/bukifon/ (см. [`VERSION`](VERSION), [`CHANGELOG.md`](CHANGELOG.md))
 
 **Букифон** — настольный музыкальный инструмент-платформа, который собирается из
 доступных компонентов, печатается на 3D-принтере, расширяется модулями и полностью
@@ -32,10 +32,11 @@ BLE HID, передача проектов). То есть Букифон — е
 аналоговый картридж на шине 26-pin или сменная панельная дека (18 пэдов / 42 клавиши).
 Подробнее — [spec/00-vision.md §12](spec/00-vision.md).
 
-## Текущее состояние (v0.59.0)
+## Текущее состояние (v0.60.0)
 
 | Блок | Состояние |
 |---|---|
+| **3D-виртуальный прототип** | **https://bukifon.ru/virtual/** (RU/EN): B-light, 42 клавиши, 16 энкодеров, экран, фейдеры, джеки + **все платы** (CORE-2, PANEL-2 ×2, PWR-2) с визуальным концептом разводки; слои, ракурсы, «разнести»; трассы — **не проверенная разводка** (B-85/86, docs/99) |
 | **Сайт: цель и участие** | Цель — за минуту объяснить идею, честно показать «в разработке» и пригласить к участию; секции «Зачем этот сайт», «Как помочь», «Эффекты», «Краудфандинг»; RU/EN-паритет (docs/98) |
 | **Краудфандинг (предзапуск)** | Страница RU/EN: бюджет $6–8k, награды $25–$1500, площадки (Planeta.ru, Crowd Supply, Kickstarter/Indiegogo после юрлица), риски; платежи не принимаются; старт после EVT0 (docs/97) |
 | **Эффекты** | В прошивке: Drive, Ensemble chorus, Stereo delay, Bitcrush, Limiter; план: reverb, compressor, 5-band EQ, flanger + внешний FX-режим (AUDIO IN → PCM1808 → P4 → DAC); отдельный DSP в rev.1 не добавляем — сначала замер P4 (docs/96, B-56…B-63) |
@@ -170,7 +171,8 @@ BLE HID, передача проектов). То есть Букифон — е
 | [docs/88-vds-deploy.md](docs/88-vds-deploy.md) | деплой сайта на VDS (bukifon.ru/.com): DNS, TLS, скрипт |
 | [docs/90-final-report.md](docs/90-final-report.md) | итоговый отчёт: состояние, блокеры, проверки |
 | [docs/92-gpt-brief.md](docs/92-gpt-brief.md) · [docs/93-architecture.md](docs/93-architecture.md) | бриф для ChatGPT · архитектура системы |
-| [docs/95-project-structure.md](docs/95-project-structure.md) · [CONTRIBUTING.md](CONTRIBUTING.md) | структура/процессы · как участвовать |
+| [docs/95-project-structure.md](docs/95-project-structure.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [CODEX.md](CODEX.md) | структура/процессы · как участвовать · кодекс ревью 3D/кода |
+| [docs/99-virtual-prototype.md](docs/99-virtual-prototype.md) · [docs/100-external-midi-bus.md](docs/100-external-midi-bus.md) | 3D-прототип · MIDI-станция, секвенсор, шины, аналоговые картриджи |
 | [STATUS.md](STATUS.md) · [BACKLOG.md](BACKLOG.md) · [ARCHITECTURE.md](ARCHITECTURE.md) | статус · бэклог B-01…B-55 · краткая архитектура |
 | [docs/reviews/chatgpt-review-2026-12-26.md](docs/reviews/chatgpt-review-2026-12-26.md) | внешнее ревью бэклога и порядка работ (ChatGPT) |
 | [docs/en/README.md](docs/en/README.md) · [quick-start](docs/en/quick-start.md) | English docs index / quick start |

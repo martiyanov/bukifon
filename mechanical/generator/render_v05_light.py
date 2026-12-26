@@ -271,7 +271,15 @@ def light(name, loc, energy, size, rot):
 def setup(samples):
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
-    sc.cycles.device = "CPU"
+    if arg("--gpu", ""):
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+        prefs.compute_device_type = "OPTIX"
+        prefs.get_devices()
+        for d in prefs.devices:
+            d.use = (d.type != "CPU")
+        sc.cycles.device = "GPU"
+    else:
+        sc.cycles.device = "CPU"
     sc.cycles.samples = samples
     sc.cycles.use_denoising = True
     sc.render.resolution_x = RES_X

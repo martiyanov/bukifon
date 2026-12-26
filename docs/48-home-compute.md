@@ -38,3 +38,29 @@
   на home напрямую, синхронизировать `rsync`/`git pull`).
 - Результаты (PNG/STL/логи) копируются обратно в репозиторий и коммитятся как обычно.
 - Пароли/токены на home не передавать; Telegram/секреты — только на ноутбуке.
+
+## 7. Живой срез 26.12.2026 (проверено по SSH/Tailscale)
+
+**Tailnet (Mac):** `macbook-pro-123 100.116.234.8`; **pole 100.75.89.89** (online, Linux);
+`vds 100.87.54.84` (exit node), `isibai-vds 100.72.27.2`, `jetkvm 100.75.110.48` (active);
+`apparatus 100.119.118.65` (offline, ~1 дн), `diagnorium-win11 100.97.163.100` (offline, ~3 дн).
+
+**pole (главный вычислитель):**
+- Linux 6.8.0-155-generic (Ubuntu), **8 ядер**, **30 ГБ RAM** (доступно ~27), диск **269 ГБ свободно** из 457.
+- **NVIDIA RTX 3060, 12 288 МиБ**, драйвер 580.196.07; Cycles видит **CUDA + OPTIX**.
+- **Blender 4.2.9 LTS** — `~/blender/blender`; также **Blender 5.1.1** в `~/apps/blender-5.1.1-linux-x64/`.
+- **QEMU** установлен; образы **`~/win10-gate/win10.qcow2` (26 ГБ)** и **`~/win11-gate/win11.qcow2` (32 ГБ)**
+  (на 26.12 не запущены; в win10-gate есть noVNC/qmp.py). Tailnet-имена `diagnorium-win11`/`apparatus`
+  сейчас offline. Запуск VM — отдельным шагом (нужен owner/скрипт).
+- **Docker 29.1.3**, **ESP-IDF** `~/esp-idf/export.sh`, `~/.local/bin` (pio/cmake/ninja — в login-shell PATH).
+- `~/bukifon/work` — синхронизированная копия репо (была v0.52.0, сейчас **v0.59.0** после `sync`).
+
+**Как пользоваться для виртуального прототипа:**
+- `bash tools/home_offload.sh sync` — отправить рабочее дерево на `pole` (без .git/dist/build).
+- `bash tools/home_offload.sh run 'cd ~/bukifon/work && ~/blender/blender -b -P mechanical/generator/render_v05_light.py -- --only iso --gpu --samples 48'`
+  — GPU-рендер (скрипт поддерживает `--gpu`: Cycles OPTIX/CUDA).
+- `bash tools/home_offload.sh fetch mechanical/preview_v05_B_light/iso_top.png` — забрать результат.
+- Браузерные тесты сайта/демо — локально (Chrome+Playwright) или в Windows VM (Edge/Chrome) после запуска.
+- Linux-тесты/сборки — на `pole` (host) либо в Linux VM; Windows — только для проверки сайта/драйверов,
+  не для сборки прошивки.
+- Правило: на home — только вычисления; правки и коммиты — в рабочем дереве Mac; секреты не передавать.

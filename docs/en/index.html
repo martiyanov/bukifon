@@ -88,12 +88,13 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px}
 </head>
 <body>
 <header><div class="wrap">
-  <nav><a href="#goal">Site goal</a><a href="#about">About</a><a href="#status">Status</a><a href="#demo">Demo</a><a href="#fx">Effects</a><a href="#help">How to help</a><a href="#hardware">Hardware</a><a href="#cases">Cases</a><a href="#crowdfunding">Crowdfunding</a><a href="#downloads">Download</a><a href="#docs">Docs</a><a href="../" hreflang="ru">Русский</a></nav>
+  <nav><a href="#goal">Site goal</a><a href="#about">About</a><a href="#status">Status</a><a href="virtual/">3D</a><a href="#demo">Demo</a><a href="#fx">Effects</a><a href="#help">How to help</a><a href="#hardware">Hardware</a><a href="#cases">Cases</a><a href="#crowdfunding">Crowdfunding</a><a href="#downloads">Download</a><a href="#docs">Docs</a><a href="../" hreflang="ru">Русский</a></nav>
   <h1>Bukifon <span style="color:var(--mut);font-weight:400">/ Букифон</span></h1>
   <p class="sub">An open-source desktop <strong>synthesizer + sampler + effects unit</strong> in active development. 3D-printed case, open KiCad schematics, open C++ firmware.<br><strong>It is an open workshop:</strong> schematics, code, design and cases are ready — what is missing is hardware and your help.</p>
-  <span class="badge">v0.59.0 · in development</span><span class="badge">co-authors wanted</span><span class="badge">CERN-OHL-S-2.0</span><span class="badge">GPL-3.0-or-later</span><span class="badge">8° wedge · 380×210</span><span class="badge">Wi-Fi + BT</span><span class="badge">USB HID + MIDI + UAC2</span>
+  <span class="badge">v0.60.0 · in development</span><span class="badge">co-authors wanted</span><span class="badge">CERN-OHL-S-2.0</span><span class="badge">GPL-3.0-or-later</span><span class="badge">8° wedge · 380×210</span><span class="badge">Wi-Fi + BT</span><span class="badge">USB HID + MIDI + UAC2</span>
   <p style="margin-top:20px">
     <a class="cta" href="demo/?lang=en">Try the demo</a>
+    <a class="cta alt" href="virtual/">3D prototype</a>
     <a class="cta alt" href="#help">Pick a task and help</a>
     <a class="cta alt" href="https://github.com/martiyanov/bukifon">GitHub</a>
     <a class="cta alt" href="crowdfunding/">Crowdfunding (prelaunch)</a>
@@ -101,6 +102,18 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px}
 </div></header>
 
 <main class="wrap">
+<section id="virtual">
+  <h2>3D prototype: see it first, build it later</h2>
+  <p>An interactive 3D model of the <strong>B-light</strong>: the real case (STL), 42 Lapka-42 keys, 16 encoders,
+  a 5″ screen, faders, jacks and <strong>all boards</strong> — CORE-2, two PANEL-2 boards (parallel to the panel)
+  and PWR-2 — with a visual routing concept. Orbit it, switch “Ghost case”, “Boards”, “Exploded” and “Core”.</p>
+  <p><a class="cta" href="virtual/">Open the 3D prototype</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/docs/99-virtual-prototype.md">How it is made →</a></p>
+  <p><img src="../assets/virtual/renders/hero.jpg" alt="Bukifon 3D prototype: case, keys, knobs, screen" loading="lazy"></p>
+  <p class="small"><strong>Honest:</strong> the case and layout are real (STL + spec v0.4); PCB traces are a decorative
+  concept for appearance approval — <strong>not electrically verified routing</strong> (real routing is task B-09).
+  This is a visual concept, not for order.</p>
+</section>
+
 <section id="about">
   <h2>About</h2>
   <p><strong>A people's synthesizer</strong> is a requirement, not a slogan: one BOM, one STL set, 1:1 paper templates and SemVer releases, so any workshop can build the same instrument. Open schematics, firmware and geometry — no vendor lock-in, no cloud.</p>
@@ -184,7 +197,7 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px}
 </section>
 
 <section id="status">
-  <h2>Status (v0.59.0) · 2026-12-26</h2>
+  <h2>Status (v0.60.0) · 2026-12-26</h2>
   <ul>
     <li><strong>In short:</strong> software, docs and design are ready; <strong>v1.0-rc is not released</strong> — bench orders, case printing and repo recreation are pending. Realistic RC horizon: 8–16 weeks (external review, 2026-12-26).</li>
     <li>✅ <strong>site (RU/EN), goal & contributors</strong>: <a href="https://bukifon.ru/">bukifon.ru</a> (HTTPS, canonical; .com → 301), RU/EN; <a href="#goal">site goal</a>, <a href="#help">how to help</a>, <a href="crowdfunding/">crowdfunding plan</a>; <a href="demo/?lang=en">/demo/</a>; <a href="https://github.com/martiyanov/bukifon/blob/main/STATUS.md">STATUS</a>, <a href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">BACKLOG</a>, <a href="https://github.com/martiyanov/bukifon/blob/main/ARCHITECTURE.md">ARCHITECTURE</a>;</li>
