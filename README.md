@@ -171,6 +171,7 @@ BLE HID, передача проектов). То есть Букифон — е
 | [docs/88-vds-deploy.md](docs/88-vds-deploy.md) | деплой сайта на VDS (bukifon.ru/.com): DNS, TLS, скрипт |
 | [docs/90-final-report.md](docs/90-final-report.md) | итоговый отчёт: состояние, блокеры, проверки |
 | [docs/92-gpt-brief.md](docs/92-gpt-brief.md) · [docs/93-architecture.md](docs/93-architecture.md) | бриф для ChatGPT · архитектура системы |
+| [docs/105-language-stack.md](docs/105-language-stack.md) | язык/стек: C++ vs Rust/Zig/Swift/Go/Ada; рекомендация и spike |
 | [CONCEPT.md](CONCEPT.md) · [docs/68-interface-philosophy.md](docs/68-interface-philosophy.md) | **концепция: органика/эргономика; цвет→форма→объём→цифры; концепт-страж** |
 | [docs/95-project-structure.md](docs/95-project-structure.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [CODEX.md](CODEX.md) | структура/процессы · как участвовать · кодекс ревью 3D/кода |
 | [docs/99-virtual-prototype.md](docs/99-virtual-prototype.md) · [docs/100-external-midi-bus.md](docs/100-external-midi-bus.md) | 3D-прототип · MIDI-станция, секвенсор, шины, аналоговые картриджи |
