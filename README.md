@@ -180,6 +180,7 @@ BLE HID, передача проектов). То есть Букифон — е
 | [docs/110-key-led-language.md](docs/110-key-led-language.md) | LED-язык: клавиши/ручки, режимы ШАГ/ГАММА, питание, per-key LED, вопросы |
 | [docs/108-board-interconnect.md](docs/108-board-interconnect.md) | платы/разъёмы/кабели: карта связей, открытый шов PANEL-2 right, Blender-сцена |
 | [docs/105-language-stack.md](docs/105-language-stack.md) | язык/стек: C++ vs Rust/Zig/Swift/Go/Ada; рекомендация и spike |
+| [BLOCKS.md](BLOCKS.md) | **блоки работ, решения владельцу, карта ChatGPT→задачи; выбор следующего блока** |
 | [CONCEPT.md](CONCEPT.md) · [docs/68-interface-philosophy.md](docs/68-interface-philosophy.md) | **концепция: органика/эргономика; цвет→форма→объём→цифры; концепт-страж** |
 | [docs/95-project-structure.md](docs/95-project-structure.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [CODEX.md](CODEX.md) | структура/процессы · как участвовать · кодекс ревью 3D/кода |
 | [docs/99-virtual-prototype.md](docs/99-virtual-prototype.md) · [docs/100-external-midi-bus.md](docs/100-external-midi-bus.md) | 3D-прототип · MIDI-станция, секвенсор, шины, аналоговые картриджи |
