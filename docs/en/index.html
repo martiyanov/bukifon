@@ -8,15 +8,15 @@
 <meta name="keywords" content="Bukifon, open source synthesizer, open hardware, sampler, DIY synth, 3D printed synth, Lapka-42, Choc keyboard, RP2040, ESP32-P4, KiCad, MIDI, CV, modular synth, music hardware">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="author" content="Bukifon project">
-<link rel="canonical" href="https://bukifon.ru/en/">
+<link rel="canonical" href="https://bukifon.com/en/">
 <link rel="alternate" hreflang="ru" href="https://bukifon.ru/">
-<link rel="alternate" hreflang="en" href="https://bukifon.ru/en/">
-<link rel="alternate" hreflang="x-default" href="https://bukifon.ru/">
+<link rel="alternate" hreflang="en" href="https://bukifon.com/en/">
+<link rel="alternate" hreflang="x-default" href="https://bukifon.com/en/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bukifon">
 <meta property="og:title" content="Bukifon — open-source synthesizer and sampler, 3D-printed">
 <meta property="og:description" content="A platform: Digitakt-class sampler + Syntakt-class synth + user modules. 380×210×63 mm, 42 keys, 16 encoders, 5″ display, 10 mini-jacks.">
-<meta property="og:url" content="https://bukifon.ru/en/">
+<meta property="og:url" content="https://bukifon.com/en/">
 <meta property="og:image" content="https://bukifon.ru/assets/panel-ru.jpg">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="ru_RU">
@@ -67,6 +67,56 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px}
   .cta{display:block;text-align:center}
   .badge{font-size:12px}
 }
+
+/* ===== 2026-12-26: верхняя панель, hero, статус-полоса ===== */
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:radial-gradient(1100px 600px at 15% -10%,#1b2420 0,#141514 55%,#111211 100%)}
+.sitebar{position:sticky;top:0;z-index:50;padding:0;border-bottom:1px solid #262a27;background:rgba(15,17,16,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.sitebar .bar{display:flex;align-items:center;gap:18px;min-height:54px}
+.brandmark{display:flex;align-items:baseline;gap:8px;font-weight:900;letter-spacing:.12em;color:var(--fg);text-decoration:none;white-space:nowrap}
+.brandmark small{font-weight:500;letter-spacing:0;color:var(--mut);font-size:11px;text-transform:uppercase}
+.mainnav{display:flex;align-items:center;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap!important;min-width:0}
+.mainnav::-webkit-scrollbar{display:none}
+.mainnav a{color:#c9cfca;text-decoration:none;font-weight:600;font-size:14px;padding:8px 11px;border-radius:8px;white-space:nowrap}
+.mainnav a:hover{background:#222723;color:#fff}
+.lang{display:flex;align-items:center;gap:2px;border:1px solid #303632;border-radius:9px;padding:2px;flex:none}
+.lang a{color:#aeb6b0;text-decoration:none;font-size:12px;font-weight:700;padding:4px 8px;border-radius:6px;letter-spacing:.04em}
+.lang a.on{background:var(--acc);color:#1a1a1a}
+.lang a:hover{color:#fff}.lang a.on:hover{color:#1a1a1a}
+.hero{padding:54px 0 26px;border-bottom:1px solid #232323}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:42px;align-items:center}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#a7b3aa;margin:0 0 12px}
+.hero h1{font-size:clamp(46px,7vw,78px);line-height:.98;margin:0 0 16px;letter-spacing:-.02em}
+.hero-lead{font-size:clamp(17px,1.8vw,20px);line-height:1.55;color:#cfd5d0;margin:0 0 22px;max-width:37em}
+.hero-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hero-actions .cta{margin:0}
+.hero-meta{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#9aa49c;margin:16px 0 0}
+.dot{width:7px;height:7px;border-radius:50%;background:#63d18a;display:inline-block;box-shadow:0 0 10px #63d18a99}
+.hero-art{margin:0}
+.hero-art img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:18px;border:1px solid #343a35;box-shadow:0 24px 70px #0009}
+.hero-art a{display:block}
+.hero-art figcaption{font-size:12px;color:#8f9a92;margin-top:10px;text-align:center}
+.status-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:30px}
+.stat{display:block;text-decoration:none;background:#191c19;border:1px solid #2b312c;border-radius:14px;padding:14px 16px;transition:border-color .15s,transform .15s}
+.stat:hover{border-color:#55604f;transform:translateY(-1px)}
+.stat b{display:block;color:var(--fg);font-size:14px;margin-bottom:4px}
+.stat span{display:block;color:#9aa49c;font-size:12.5px;line-height:1.45}
+section{padding:46px 0}
+h2{letter-spacing:-.01em}
+.card{background:#191c19;border-color:#2b312c}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
+@media(max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:26px}
+  .hero{padding:28px 0 20px}
+  .hero h1{font-size:clamp(42px,12vw,64px)}
+  .brandmark small{display:none}
+  .sitebar .bar{gap:10px;min-height:50px}
+  .mainnav a{padding:7px 8px;font-size:13px}
+  .status-strip{grid-template-columns:1fr;margin-top:22px}
+  .hero-actions .cta{flex:1 1 auto}
+}
+@media(max-width:520px){.mainnav{order:3;flex-basis:100%;padding-bottom:4px}.sitebar .bar{flex-wrap:wrap;padding-top:6px;gap:6px}.lang{margin-left:auto}}
+
 </style>
 <script type="application/ld+json">
 {
@@ -87,19 +137,26 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px}
 </script>
 </head>
 <body>
-<header><div class="wrap">
-  <nav><a href="#goal">Site goal</a><a href="#about">About</a><a href="#status">Status</a><a href="virtual/">3D</a><a href="#demo">Demo</a><a href="#fx">Effects</a><a href="#help">How to help</a><a href="#hardware">Hardware</a><a href="#cases">Cases</a><a href="#crowdfunding">Crowdfunding</a><a href="#downloads">Download</a><a href="#docs">Docs</a><a href="../" hreflang="ru">Русский</a></nav>
-  <h1>Bukifon <span style="color:var(--mut);font-weight:400">/ Букифон</span></h1>
-  <p class="sub">An open-source desktop <strong>synthesizer + sampler + effects unit</strong> in active development. 3D-printed case, open KiCad schematics, open C++ firmware.<br><strong>It is an open workshop:</strong> schematics, code, design and cases are ready — what is missing is hardware and your help.</p>
-  <span class="badge">v0.67.1 · in development</span><span class="badge">co-authors wanted</span><span class="badge">CERN-OHL-S-2.0</span><span class="badge">GPL-3.0-or-later</span><span class="badge">8° wedge · 380×210</span><span class="badge">Wi-Fi + BT</span><span class="badge">USB HID + MIDI + UAC2</span>
-  <p style="margin-top:20px">
-    <a class="cta" href="demo/?lang=en">Try the demo</a>
-    <a class="cta alt" href="virtual/">3D prototype</a>
-    <a class="cta alt" href="#help">Pick a task and help</a>
-    <a class="cta alt" href="https://github.com/martiyanov/bukifon">GitHub</a>
-    <a class="cta alt" href="crowdfunding/">Crowdfunding (prelaunch)</a>
-  </p>
+<header class="sitebar"><div class="wrap bar">
+  <a class="brandmark" href="#top" aria-label="Bukifon — home">BUKIFON <small>open synthesizer</small></a>
+  <nav class="mainnav" aria-label="Site sections"><a href="#about">About</a><a href="virtual/">3D</a><a href="../demo/?lang=en">Demo</a><a href="#status">Status</a><a href="#help">Help</a><a href="#docs">Docs</a></nav>
+  <div class="lang" aria-label="Language"><a href="https://bukifon.ru/" hreflang="ru">RU</a><a class="on" href="https://bukifon.com/en/" hreflang="en" aria-current="page">EN</a></div>
 </div></header>
+<section class="hero" id="top"><div class="wrap hero-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">Open hardware · open firmware · 3D printed</p>
+    <h1>Bukifon</h1>
+    <p class="hero-lead">A desktop <strong>synthesizer, sampler and effects unit</strong> you can build yourself. Start by seeing and trying it: <strong>3D model</strong>, <strong>live demo</strong> and the <strong>LED language</strong>. Hardware comes after approval.</p>
+    <div class="hero-actions"><a class="cta" href="../demo/?lang=en">Try the demo</a><a class="cta alt" href="virtual/">3D prototype</a><a class="cta alt" href="#help">How to help</a></div>
+    <p class="hero-meta"><span class="dot"></span>v0.68.0 · software prototype · hardware not ordered</p>
+  </div>
+  <figure class="hero-art"><a href="virtual/"><img src="../assets/virtual/renders/hero.jpg" alt="Bukifon 3D prototype: B-light case, Lapka-42 keys, knobs and screen"></a><figcaption>B-light · 380×210 mm · 42 Lapka-42 keys · 16 encoders · 5″ screen</figcaption></figure>
+</div>
+<div class="wrap status-strip">
+  <a class="stat" href="virtual/"><b>3D prototype</b><span>zero key overlaps · board map · 8 cables · Blender/GLB</span></a>
+  <a class="stat" href="../demo/?lang=en"><b>Demo</b><span>Lapka-42 · LED STEP/SCALE · FX: reverb, compressor, EXT FX</span></a>
+  <a class="stat" href="#status"><b>Hardware</b><span>not ordered · first sound ≈ $128–200 · benches ≈ $800</span></a>
+</div></section>
 
 <main class="wrap">
 <section id="virtual">
@@ -155,14 +212,14 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px}
     <div class="card"><h3>Engineers</h3><p>Review power/audio/USB schematics, footprints and stackup, SI/PI/RF, PCB routing, DSP effects. See B-15/B-16/B-44…B-47 and B-56… in the backlog.</p></div>
     <div class="card"><h3>Developers</h3><p>C++17: engine, sequencer, UI, DSP/FX, module manager. 407 host tests — start without hardware. See B-56… and P1 tasks.</p></div>
     <div class="card"><h3>Designers</h3><p>Icons, 800×480 themes, campaign covers and banners, 5″ legibility. Send mockups or a PR.</p></div>
-    <div class="card"><h3>Testers</h3><p>Blind UX test: <a href="demo/?test=1">/demo/?test=1</a> — 8 tasks, 20 minutes. We need 5 people; results in JSON and notes.</p></div>
+    <div class="card"><h3>Testers</h3><p>Blind UX test: <a href="../demo/?test=1">/demo/?test=1</a> — 8 tasks, 20 minutes. We need 5 people; results in JSON and notes.</p></div>
     <div class="card"><h3>Builders</h3><p>Print the B-light case (228.9 g / 11.0 h), check fits, assemble, send honest photos and notes. See docs/35 and docs/72.</p></div>
     <div class="card"><h3>Translators & writers</h3><p>EN/DE/中文, proofreading, press kit, articles, demo tracks, campaign copy.</p></div>
   </div>
   <p><strong>How to start:</strong> 1) pick a task in <a href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">BACKLOG.md</a>;
   2) open an issue or PR on <a href="https://github.com/martiyanov/bukifon/issues">GitHub</a>; 3) say what you take
   (or ask where to start); 4) the result goes to CHANGELOG and the site. Discussion stays in issues, no closed chats.</p>
-  <p><a class="cta" href="https://github.com/martiyanov/bukifon/issues">Open an issue / idea</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">Backlog</a> <a class="cta alt" href="demo/?test=1">Take the UX test</a></p>
+  <p><a class="cta" href="https://github.com/martiyanov/bukifon/issues">Open an issue / idea</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">Backlog</a> <a class="cta alt" href="../demo/?test=1">Take the UX test</a></p>
 </section>
 
 <section id="modes">
@@ -197,17 +254,16 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px}
 </section>
 
 <section id="status">
-  <h2>Status (v0.67.1) · 2026-12-26</h2>
-  <ul>
-    <li><strong>In short:</strong> software, docs and design are ready; <strong>v1.0-rc is not released</strong> — bench orders, case printing and repo recreation are pending. Realistic RC horizon: 8–16 weeks (external review, 2026-12-26).</li>
-    <li>✅ <strong>site (RU/EN), goal & contributors</strong>: <a href="https://bukifon.ru/">bukifon.ru</a> (HTTPS, canonical; .com → 301), RU/EN; <a href="#goal">site goal</a>, <a href="#help">how to help</a>, <a href="crowdfunding/">crowdfunding plan</a>; <a href="demo/?lang=en">/demo/</a>; <a href="https://github.com/martiyanov/bukifon/blob/main/STATUS.md">STATUS</a>, <a href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">BACKLOG</a>, <a href="https://github.com/martiyanov/bukifon/blob/main/ARCHITECTURE.md">ARCHITECTURE</a>;</li>
-    <li>✅ <strong>firmware</strong>: 417/417 tests, 7 tabs, 12 tracks (4+8 MIDI), GEN, project v2, self-test 21, Module SDK v0.2, RU/EN UI; P4 bin 369,552 B (65 % free);</li>
-    <li>✅ <strong>boards rev.3</strong> PRE-FREEZE: CORE-2 ERC 0/0, PANEL-2 0/6w, PWR-2 0/0; <strong>PCB rev.1</strong> — 4 scaffolds, DRC 0/0, netlist/footprints, fab dry-run PASS (not for order: 328 simplified pads, GND not poured);</li>
-    <li>✅ <strong>cases</strong>: A 301 g, B 275.5, <strong>B-light 228.9 g / 11.0 h</strong>, C 313.2; PANEL-2 ∥ panel (0.00°, 12 mm); Lapka-42 keys (0.006 mm); 11 cutouts; paper kit A3/4×A4;</li>
-    <li>✅ <strong>effects</strong>: drive, ensemble chorus, stereo delay, bitcrush, limiter in firmware; external AUDIO IN (PCM1808) routed; FX plan — docs/96, B-56…;</li>
-    <li>✅ <strong>BOM/COGS</strong>: $241/$215/$196, price $299 / Full $399; ≈$800 to order; review recommends pilot $399–449, target $349, $299 after cost-down;</li>
-    <li>⏳ <strong>Next</strong>: order benches → print body_L → PWR 13/13 → P1 P4 vs H743 → MCU freeze → routing → EVT0 → EVT1 → RC DoD + 5-person UX test → <strong>v1.0.0-rc.1</strong>;</li>
-    <li>⏳ <strong>Frozen until hardware</strong>: PWA app, DAW plugin, .bkm software modules (docs/86, docs/91; review: 85–90 % effort on hardware). <strong>Effects are active:</strong> drive/chorus/delay/bitcrush/limiter already; reverb/compressor/EQ and an external-input FX mode are planned (docs/96, B-56…).</li>
+  <h2>Status (v0.68.0) · 2026-12-26</h2>
+    <ul>
+    <li><strong>In short:</strong> a 3D model, web demo and host firmware exist; <strong>there is no physical instrument yet</strong> — benches are not ordered. Codex acceptance 26.12: 3D and demo <em>accepted with fixes</em>; wiring/B-148 is open; v1.0-rc is not released.</li>
+    <li>✅ <strong>3D (v0.65.0):</strong> B-light, Lapka-42 — 0 overlaps, 4 boards, block/connector map, <strong>8 cables / 13 connectors</strong> (proposal), MAIN/FX screen; Blender + GLB; open: <strong>B-148</strong> — PANEL-2 right has no inter-board link.</li>
+    <li>✅ <strong>demo (v0.68.0):</strong> Lapka-42 exactly per spec/3D, 16 encoders, 2 faders, 4 parts×16, GEN, FM, reverb/compressor/delay/drive + <strong>EXT FX</strong>; <strong>LED</strong> STEP/SCALE/OFF + knob glow; 4 themes; UX test RU/EN — PASS.</li>
+    <li>✅ <strong>firmware:</strong> 417/417 host tests, 8 tabs (incl. FX), 12 tracks, GEN, project v2, self-test 21, SDK v0.2; P4 bin 369,552 B (65 % free); C++ ReverbFx/CompressorFx/processExternal.</li>
+    <li>✅ <strong>boards/cases:</strong> CORE-2/PANEL-2/PWR-2 — PRE-FREEZE (ERC 0/0, 0/6w, 0/0); PCB rev.1 — scaffolds, DRC 0/0, not for order; B-light 228.9 g; PANEL-2 ∥ panel, 12 mm gap.</li>
+    <li>⏳ <strong>Hardware:</strong> full bench ≈$800; <strong>minimal “first sound” ≈$128–200</strong> (P4 EV + PCM5102A + PCM1808 + display + Corne); budget to EVT0 ≈$3.6–4.6k (estimate). Owner decision needed — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/107-first-sound-decision.md">docs/107</a>.</li>
+    <li>⏳ <strong>Before ordering:</strong> B-148 (right PANEL-2 seam), B-156 (MEMS J16↔J19 pinout), B-157 (cables/MPN/gap), B-160 (approve 3D + software), B-13 (5-person UX test).</li>
+    <li>💡 <strong>LED:</strong> the demo already shows target behaviour; hardware currently has 17 WS2812B (rings + status) — <strong>no per-key LEDs</strong>; +42 LEDs/translucent caps — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/110-key-led-language.md">docs/110</a>, B-161.</li>
   </ul>
 </section>
 
@@ -228,18 +284,18 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px}
   Hologram Microcosm is reported to use an ADSP-BF707 Blackfin. Open ESP32-P4 @360 MHz benchmarks show
   ~17 % of a core for reverb, ~9.5 % for chorus, ~4 % for delay and ~2.5 % for bitcrusher — headroom for a
   minimal FX set exists, but it must be measured on our actual project (B-56/B-57).</p>
-  <p><strong>C++ host (v0.62.0):</strong> ReverbFx (Freeverb), CompressorFx (stereo-linked) and <code>Engine::processExternal</code> for AUDIO IN → FX → output. <strong>Firmware UI800 (host, v0.67.1):</strong> the 8th FX tab — 4 shapes/colours, 8 params А–З + macros, digits only on the selected encoder; <strong>417/417 tests</strong>. Remaining: EXT FX on hardware/latency (B-106).</p>
+  <p><strong>C++ host (v0.62.0):</strong> ReverbFx (Freeverb), CompressorFx (stereo-linked) and <code>Engine::processExternal</code> for AUDIO IN → FX → output. <strong>Firmware UI800 (host, v0.68.0):</strong> the 8th FX tab — 4 shapes/colours, 8 params А–З + macros, digits only on the selected encoder; <strong>417/417 tests</strong>. Remaining: EXT FX on hardware/latency (B-106).</p>
   <p><strong>Already working in the web demo:</strong> reverb, compressor, delay and drive on the FX page; the <strong>“EXT FX”</strong> button routes microphone/line input through the effects (use headphones!). <strong>Concept FX page:</strong> reverb as “space”, delay as echo bars, drive as a wave shape, compressor as “squeeze”; digits on Shift.</p>
   <p><img src="../assets/ui-fx.jpg" alt="Demo FX page: reverb, delay, drive, compressor — colour and shape; digits on Shift" loading="lazy"></p>
-  <p><a class="cta" href="demo/?lang=en">Try FX in the demo</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/docs/96-effects.md">FX research →</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">Tasks B-56… →</a></p>
+  <p><a class="cta" href="../demo/?lang=en">Try FX in the demo</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/docs/96-effects.md">FX research →</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">Tasks B-56… →</a></p>
 </section>
 
 <section id="demo">
   <h2>Try the interface in your browser</h2>
-  <a href="demo/" class="hero-link"><img src="../assets/web-demo.jpg" alt="Bukifon web demo: sequencer, 16 encoders, 42 keys" class="hero-img" loading="lazy"></a>
+  <a href="../demo/" class="hero-link"><img src="../assets/web-demo.jpg" alt="Bukifon web demo: sequencer, 16 encoders, 42 keys" class="hero-img" loading="lazy"></a>
   <p><strong>Interactive demo:</strong> 5 pages incl. a GEN page (prob/euclid/mutate/scale/arp/evolve/seed), 4 parts × 16 steps, 16 encoders, 42 Lapka-42 keys, 2 faders,
      10 jacks, FM sound and Web MIDI. It is a UI/UX model, not the firmware — but you can feel the workflow now.</p>
-  <p><a class="cta" href="demo/">Open demo →</a> <a class="cta" href="demo/?lang=en">Demo in English →</a> <a class="cta" href="demo/?test=1">Take the UX test (8 tasks) →</a></p>
+  <p><a class="cta" href="../demo/">Open demo →</a> <a class="cta" href="../demo/?lang=en">Demo in English →</a> <a class="cta" href="../demo/?test=1">Take the UX test (8 tasks) →</a></p>
 </section>
 
 <section id="limitations">
@@ -291,7 +347,7 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px}
     <div class="card"><img src="../assets/ui-theme-green.jpg" alt="Phosphor theme" loading="lazy"><h3>Phosphor</h3></div>
     <div class="card"><img src="../assets/ui-theme-cream.jpg" alt="Cream theme" loading="lazy"><h3>Cream</h3></div>
   </div>
-  <p><a class="cta" href="demo/">Try themes in the demo →</a></p>
+  <p><a class="cta" href="../demo/">Try themes in the demo →</a></p>
 </section>
 
 
@@ -391,7 +447,7 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px}
 
 <footer><div class="wrap">
   <p>Bukifon is an open project. Hardware and mechanics: CERN-OHL-S-2.0; firmware: GPL-3.0-or-later; documentation: CC BY-SA 4.0. Lapka-42 keyboard attribution — braindefender/lapka-42.</p>
-  <p class="small">Site: <a href="https://bukifon.ru/">bukifon.ru</a> · <a href="crowdfunding/">Crowdfunding</a> · <a href="../" hreflang="ru">Русская версия</a> · <a href="https://martiyanov.com/">More projects</a></p>
+  <p class="small">Site: <a href="https://bukifon.com/">bukifon.com</a> · <a href="crowdfunding/">Crowdfunding</a> · <a href="https://bukifon.ru/" hreflang="ru">Русская версия</a> · <a href="https://martiyanov.com/">More projects</a></p>
 </div></footer>
 </body>
 </html>

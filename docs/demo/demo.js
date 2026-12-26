@@ -574,7 +574,7 @@ const I18N = {
     "footer.more": "More projects → martiyanov.com",
   },
 };
-let LANG = "ru";
+let LANG = /(^|\.)bukifon\.com$/i.test(location.hostname) ? "en" : "ru";  // .com → EN by default, .ru → RU
 const i18nMissing = [];
 function t(key, vars) {
   const table = I18N[LANG] || I18N.ru;

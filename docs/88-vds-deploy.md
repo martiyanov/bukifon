@@ -95,3 +95,14 @@ sudo systemctl reload nginx
   (сайт + nginx-конфиг), retention 7; лог `/var/log/bukifon-backup.log`.
 - Восстановление: `sudo tar -xzf /var/backups/bukifon/bukifon-YYYYMMDD.tar.gz -C /tmp && sudo rsync -a /tmp/site-YYYYMMDD/ /var/www/bukifon/ && sudo systemctl reload nginx`.
 - Проверка: `sudo /usr/local/bin/bukifon-backup.sh` → строка `backup ok`.
+
+
+## 26.12.2026 — bukifon.com = EN, bukifon.ru = RU
+
+- `.com/` → 301 `https://bukifon.com/en/`; `.com/en/*` отдаётся с `.com`; `.com/virtual/` и `.com/crowdfunding/` →
+  `/en/...`; `.ru/en/*` → 301 `https://bukifon.com/en/*`; `www` → без www.
+- RU/EN-переключатели на страницах — кросс-доменные (`bukifon.com/en/…` ↔ `bukifon.ru/…`); canonical/hreflang/og:url,
+  `sitemap.xml` — под пары доменов. Демо: `.com` → EN по умолчанию, `.ru` → RU (`?lang=` работает).
+- nginx: `/etc/nginx/sites-available/bukifon` (live) + `deploy/nginx/bukifon.conf` (репо). Проверено:
+  `.com/` 301 → `.com/en/`, `.ru/en/` 301 → `.com/en/`, `.com/en/` 200, `.com/assets/site.css` 200; agonarena/lumafon/
+  martiyanov/diagnorium — 200. Бэкапы: `/etc/nginx/sites-available/bukifon.bak-*`.
