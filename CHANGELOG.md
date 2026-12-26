@@ -2,6 +2,24 @@
 
 Формат: [SemVer](https://semver.org/lang/ru/). Даты — локальные (Europe/Moscow).
 
+## [0.61.0] — 2026-12-26 — «Софт-демо: реверб, компрессор, EXT FX»
+
+### Добавлено (веб-демо, блок «софт»)
+- **FX-страница 8 ручек:** МИКС · ОС · ВРЕМЯ · ДРАЙВ · **РЕВЕРБ** · **РАЗМЕР** · **ПОРОГ** · **РАТИО**
+  (вместо crush/width/master); live-значения %, мс, дБ, :1; макрос CRSH→REV.
+- **Реверб**: ConvolverNode с синтезированным impulse 0.6–4.0 с (декей зависит от размера),
+  `normalize`, debounce 120 мс при смене размера.
+- **Компрессор**: threshold −60…0 дБ, ratio 1–20, knee 6, attack 4 мс, release 180 мс (DynamicsCompressor).
+- **Граф:** master → drive (WaveShaper tanh, 2x) → {dry; delay→fb→mix; reverb→wet} → compressor → выход.
+- **EXT FX**: кнопка «ВНЕШ. FX» — микрофон/линейный вход → micGain → master → эффекты → выход;
+  вход −9 дБ (защита от ОС), предупреждение «наушники»; выключается при micStop; не восстанавливается
+  после перезагрузки; состояние сохраняется.
+- **Синхронизация**: `applyFx()` из `paintKnobs()` — MIDI/undo/пресеты/смена партии не расходятся с экраном.
+- **Тесты:** `tools/test_demo_fx.js` (fake mic, проверка 8 параметров, реверб/компрессор, EXT FX on/off,
+  i18n) → PASS; `test_demo_ux.js both` → RU/EN PASS; исправлен поиск playwright-core в тестах.
+- Скриншот `docs/assets/ui-fx.jpg`; сайт: блок «Эффекты» + CTA «Попробовать FX в демо».
+- Ревью ChatGPT (демо-FX): docs/reviews/chatgpt-review-2026-12-26-demo-fx.md — P0/P1 исправлены.
+
 ## [0.60.1] — 2026-12-26 — «3D: исправления по ревью ChatGPT»
 
 ### Исправлено (ревью по CODEX.md)

@@ -91,7 +91,7 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px}
   <nav><a href="#goal">Site goal</a><a href="#about">About</a><a href="#status">Status</a><a href="virtual/">3D</a><a href="#demo">Demo</a><a href="#fx">Effects</a><a href="#help">How to help</a><a href="#hardware">Hardware</a><a href="#cases">Cases</a><a href="#crowdfunding">Crowdfunding</a><a href="#downloads">Download</a><a href="#docs">Docs</a><a href="../" hreflang="ru">Русский</a></nav>
   <h1>Bukifon <span style="color:var(--mut);font-weight:400">/ Букифон</span></h1>
   <p class="sub">An open-source desktop <strong>synthesizer + sampler + effects unit</strong> in active development. 3D-printed case, open KiCad schematics, open C++ firmware.<br><strong>It is an open workshop:</strong> schematics, code, design and cases are ready — what is missing is hardware and your help.</p>
-  <span class="badge">v0.60.1 · in development</span><span class="badge">co-authors wanted</span><span class="badge">CERN-OHL-S-2.0</span><span class="badge">GPL-3.0-or-later</span><span class="badge">8° wedge · 380×210</span><span class="badge">Wi-Fi + BT</span><span class="badge">USB HID + MIDI + UAC2</span>
+  <span class="badge">v0.61.0 · in development</span><span class="badge">co-authors wanted</span><span class="badge">CERN-OHL-S-2.0</span><span class="badge">GPL-3.0-or-later</span><span class="badge">8° wedge · 380×210</span><span class="badge">Wi-Fi + BT</span><span class="badge">USB HID + MIDI + UAC2</span>
   <p style="margin-top:20px">
     <a class="cta" href="demo/?lang=en">Try the demo</a>
     <a class="cta alt" href="virtual/">3D prototype</a>
@@ -197,7 +197,7 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px}
 </section>
 
 <section id="status">
-  <h2>Status (v0.60.1) · 2026-12-26</h2>
+  <h2>Status (v0.61.0) · 2026-12-26</h2>
   <ul>
     <li><strong>In short:</strong> software, docs and design are ready; <strong>v1.0-rc is not released</strong> — bench orders, case printing and repo recreation are pending. Realistic RC horizon: 8–16 weeks (external review, 2026-12-26).</li>
     <li>✅ <strong>site (RU/EN), goal & contributors</strong>: <a href="https://bukifon.ru/">bukifon.ru</a> (HTTPS, canonical; .com → 301), RU/EN; <a href="#goal">site goal</a>, <a href="#help">how to help</a>, <a href="crowdfunding/">crowdfunding plan</a>; <a href="demo/?lang=en">/demo/</a>; <a href="https://github.com/martiyanov/bukifon/blob/main/STATUS.md">STATUS</a>, <a href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">BACKLOG</a>, <a href="https://github.com/martiyanov/bukifon/blob/main/ARCHITECTURE.md">ARCHITECTURE</a>;</li>
@@ -228,7 +228,9 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px}
   Hologram Microcosm is reported to use an ADSP-BF707 Blackfin. Open ESP32-P4 @360 MHz benchmarks show
   ~17 % of a core for reverb, ~9.5 % for chorus, ~4 % for delay and ~2.5 % for bitcrusher — headroom for a
   minimal FX set exists, but it must be measured on our actual project (B-56/B-57).</p>
-  <p><a class="cta" href="https://github.com/martiyanov/bukifon/blob/main/docs/96-effects.md">FX research →</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">Tasks B-56… →</a></p>
+  <p><strong>Already working in the web demo:</strong> reverb, compressor (threshold/ratio), delay and drive on the FX page; the <strong>“EXT FX”</strong> button routes microphone/line input through the effects (use headphones!).</p>
+  <p><img src="../assets/ui-fx.jpg" alt="Demo FX page: reverb, compressor, delay, drive" loading="lazy"></p>
+  <p><a class="cta" href="demo/?lang=en">Try FX in the demo</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/docs/96-effects.md">FX research →</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">Tasks B-56… →</a></p>
 </section>
 
 <section id="demo">

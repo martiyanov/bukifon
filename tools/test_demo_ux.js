@@ -11,7 +11,8 @@
 */
 "use strict";
 const path = require("path"), os = require("os");
-const { chromium } = require(path.join(os.homedir(), ".openclaw/workspace/node_modules/playwright"));
+function _pw(){ for(const c of [process.env.PLAYWRIGHT_PATH, "/tmp/vp/node_modules/playwright-core", path.join(os.homedir(), ".openclaw/workspace/node_modules/playwright"), "playwright", "playwright-core"].filter(Boolean)){ try{ return require(c); }catch(e){} } throw new Error("playwright-core не найден (PLAYWRIGHT_PATH=/путь)"); }
+const { chromium } = _pw();
 
 const RUNS = [
   { lang: "ru", query: "?test=1" },              // язык по умолчанию — RU (без параметра)

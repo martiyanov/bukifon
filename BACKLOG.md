@@ -195,6 +195,8 @@ B-20/B-21/B-22 — остаются заморожены; B-39 — только 
 - B-93/B-94 — прошивка, можно делать после/параллельно RC; B-96/B-100 — новое железо, не в v1.0-rc.
 - См. [docs/100-external-midi-bus.md](docs/100-external-midi-bus.md), docs/96 (FX).
 
+| B-105 | **C++ FX**: `ReverbFx` (FDN/Freeverb), `CompressorFx` (stereo-linked), `Engine::processExternal(inL/inR→out)` + host-тесты/бенчмарк; встроить в глобальную цепь и параметры FX-страницы | B-56 | agent | 4–6 | ⏳ следующий блок |
+| B-106 | **Прошивка: FX-страница UI + внешний input**: маппинг 8 параметров (reverb, revSize, compThr, compRatio, drive, delay×3), режим EXT FX (PCM1808→FX→DAC), bypass, латентность | B-105, B-12 | agent | 3–5 | ⏳ после B-105 |
 
 ## 2. P1 — до/сразу после v1.0-rc
  (можно начинать параллельно, без железа)

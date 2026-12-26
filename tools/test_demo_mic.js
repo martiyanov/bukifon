@@ -2,7 +2,8 @@
 /* Smoke-тест микрофона в демо: fake-устройство Chrome, MIC → REC MIC → PAD. */
 "use strict";
 const path = require("path"), os = require("os"), { spawn } = require("child_process");
-const { chromium } = require(path.join(os.homedir(), ".openclaw/workspace/node_modules/playwright"));
+function _pw(){ for(const c of [process.env.PLAYWRIGHT_PATH, "/tmp/vp/node_modules/playwright-core", path.join(os.homedir(), ".openclaw/workspace/node_modules/playwright"), "playwright", "playwright-core"].filter(Boolean)){ try{ return require(c); }catch(e){} } throw new Error("playwright-core не найден (PLAYWRIGHT_PATH=/путь)"); }
+const { chromium } = _pw();
 const PORT = 8791;
 const server = spawn("python3", ["-m", "http.server", String(PORT), "-d", path.join(__dirname, "..", "docs")], { stdio: "ignore" });
 (async () => {

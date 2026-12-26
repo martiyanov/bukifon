@@ -137,6 +137,15 @@ const I18N = {
     "param.width": "ШИРИНА",
     "param.reverb": "РЕВЕРБ",
     "param.master": "МАСТЕР",
+    "param.revSize": "РАЗМЕР",
+    "param.compThr": "ПОРОГ",
+    "param.compRatio": "РАТИО",
+    "btn.extFx": "ВНЕШ. FX",
+    "a11y.extFx": "Внешний вход через эффекты",
+    "title.extFx": "Внешний вход (микрофон/линейный) → эффекты → выход; используйте наушники",
+    "msg.extFxOn": "EXT FX: вход → эффекты (наушники)",
+    "msg.extFxOff": "EXT FX выключен",
+    "msg.extFxNeedMic": "EXT FX: включите вход",
     "param.prob": "ВЕРОЯТ",
     "param.euclid": "ЕВКЛИД",
     "param.mutate": "МУТАЦ",
@@ -152,6 +161,7 @@ const I18N = {
     "macro.dly": "ЗАД",
     "macro.drv": "ДРВ",
     "macro.crsh": "КРШ",
+    "macro.rev": "РЕВ",
     "macro.mst": "МАСТ",
     "ext.ch": "КАН",
     "ext.prog": "ПРОГ",
@@ -396,6 +406,15 @@ const I18N = {
     "param.width": "WIDTH",
     "param.reverb": "REVERB",
     "param.master": "MASTER",
+    "param.revSize": "SIZE",
+    "param.compThr": "THRESH",
+    "param.compRatio": "RATIO",
+    "btn.extFx": "EXT FX",
+    "a11y.extFx": "External input through effects",
+    "title.extFx": "External input (mic/line) → effects → output; use headphones",
+    "msg.extFxOn": "EXT FX: input → effects (headphones)",
+    "msg.extFxOff": "EXT FX off",
+    "msg.extFxNeedMic": "EXT FX: enable input first",
     "param.prob": "PROB",
     "param.euclid": "EUCLID",
     "param.mutate": "MUTATE",
@@ -411,6 +430,7 @@ const I18N = {
     "macro.dly": "DLY",
     "macro.drv": "DRV",
     "macro.crsh": "CRSH",
+    "macro.rev": "REV",
     "macro.mst": "MST",
     "ext.ch": "CH",
     "ext.prog": "PROG",
@@ -569,11 +589,11 @@ const PAGE_PARAM_KEYS = [
   ["param.cutoff", "param.reson", "param.envAmt", "param.drive", "param.atk", "param.dec", "param.sus", "param.rel"],
   ["param.ratio", "param.depth", "param.detune", "param.op2", "param.fmEnv", "param.feedbk", "param.noise", "param.sub"],
   ["param.atk", "param.dec", "param.sus", "param.rel", "param.filtEnv", "param.velSens", "param.glide", "param.lfoRate"],
-  ["param.delayMix", "param.feedbk", "param.time", "param.drive", "param.crush", "param.width", "param.reverb", "param.master"],
+  ["param.delayMix", "param.feedbk", "param.time", "param.drive", "param.reverb", "param.revSize", "param.compThr", "param.compRatio"],
   ["param.prob", "param.euclid", "param.mutate", "param.scale", "param.arpRate", "param.arpMode", "param.evolve", "param.seed"],
 ];
-const PAGE_MIN = [[80,0,0,0,1,20,0,20],[1,0,0,0,0,0,0,0],[1,20,0,20,0,0,0,0],[0,0,20,0,0,0,0,0],[0,0,0,0,0,0,0,0]];
-const PAGE_MAX = [[12000,100,100,100,2000,3000,100,3000],[8,100,50,100,100,100,100,100],[2000,3000,100,3000,100,100,500,100],[100,100,800,100,100,100,100,100],[100,16,12,4,3,2,1,999]];
+const PAGE_MIN = [[80,0,0,0,1,20,0,20],[1,0,0,0,0,0,0,0],[1,20,0,20,0,0,0,0],[0,0,20,0,0,0,-60,1],[0,0,0,0,0,0,0,0]];
+const PAGE_MAX = [[12000,100,100,100,2000,3000,100,3000],[8,100,50,100,100,100,100,100],[2000,3000,100,3000,100,100,500,100],[100,100,800,100,100,100,0,20],[100,16,12,4,3,2,1,999]];
 const THEMES = {
   night:  { name:"Night",   bg:"#0a1a1d", panel:"#0d2428", card:"#0e2024", line:"#1e3a3f", text:"#d7ecef", muted:"#7fb6bc", accent:"#4fd1e0", green:"#38c172", orange:"#f6993f", blue:"#4aa3ff", red:"#ff5c5c", purple:"#b07cff" },
   amber:  { name:"Amber",   bg:"#0e0b08", panel:"#1a130c", card:"#1f1710", line:"#3a2a16", text:"#f2e6d2", muted:"#b99b74", accent:"#ffb347", green:"#7fbf5f", orange:"#f08a24", blue:"#5fa8d3", red:"#e5544b", purple:"#c9a0dc" },
@@ -590,7 +610,7 @@ const EXT_MIN=[1,0,1,1,0,0,50,0], EXT_MAX=[16,127,127,16,127,127,75,1];
 const JACKS = ["CV OUT 1","CV OUT 2","CV OUT 3","CV OUT 4","CV IN 1","CV IN 2","GATE OUT","GATE IN","CLK OUT","CLK IN"];
 const CC_BASE = [[74,71,73,91,73,75,76,72],[20,21,22,23,24,25,26,27],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]];
 
-const state = { mode:0, page:0, theme:"night", faderMode:"TRACK", selParts:new Set([0]), modOn:true, seed:7, extSel:0, extStep:0, extTracks:[], extClock:false, mic:{on:false,gain:1,level:0,beat:false}, test:{active:false,idx:0,t0:0,results:[],done:false}, bpm:120, playing:false, step:0, selPart:0, volume:0.7, delayMix:0.25, cables:new Set(), parts:[], capture:false, pads:[], recording:false, recStarted:0 };
+const state = { mode:0, page:0, theme:"night", faderMode:"TRACK", selParts:new Set([0]), modOn:true, seed:7, extSel:0, extStep:0, extTracks:[], extClock:false, extFx:false, mic:{on:false,gain:1,level:0,beat:false}, test:{active:false,idx:0,t0:0,results:[],done:false}, bpm:120, playing:false, step:0, selPart:0, volume:0.7, delayMix:0.25, cables:new Set(), parts:[], capture:false, pads:[], recording:false, recStarted:0 };
 function defaultPart(i) {
   return {
     name: PART_NAMES[i], active: i < 2, mute:false, level: 0.85, sceneX: 0,
@@ -600,7 +620,7 @@ function defaultPart(i) {
       [3200-i*700, 20+i*15, 40, 15, 10+i*15, 240+i*80, 60, 420],
       [[2,3,1.5,4][i], 55-i*8, 6, 40, 30, 10, 0, 25],
       [10+i*15, 240+i*80, 60, 420, 30, 60, 0, 20],
-      [25, 30, 280, 10, 0, 50, 15, 70],
+      [25, 30, 280, 10, 15, 50, -18, 4],
       [i===0?100:70, 4+i*2, 0, 1, 0, 0, 0, 7+i*13],
     ],
   };
@@ -609,6 +629,22 @@ state.parts = [0,1,2,3].map(defaultPart);
 state.extTracks = Array.from({length:8},(_,i)=>({ch:i+1, prog:i, vel:100, ccNum:74+i, steps:Array.from({length:16},(_,s2)=>({on:s2%4===0, note:[0,7,12,3][s2%4], vel:100, cc:64}))}));
 let T = THEMES[state.theme];
 if (typeof window !== "undefined") window.state = state;
+if (typeof window !== "undefined") window.__fx = {
+  debug: () => ({
+    ac: AC ? AC.state : null,
+    delayTime: delay ? +delay.delayTime.value.toFixed(3) : null,
+    delayMix: delayGain ? +delayGain.gain.value.toFixed(3) : null,
+    delayFb: delayFb ? +delayFb.gain.value.toFixed(3) : null,
+    drive: driveCurveAmount,
+    reverbMix: reverbGain ? +reverbGain.gain.value.toFixed(3) : null,
+    reverbSec: revSizeCache,
+    compThr: comp ? comp.threshold.value : null,
+    compRatio: comp ? comp.ratio.value : null,
+    extFx: !!state.extFx, micOn: !!state.mic.on,
+    extConnected: !!(micGainNode && state.extFx),
+  }),
+  audioInit, applyFx, toggleExtFx,
+};
 const COLOR = [T.green, T.orange, T.blue, T.purple];
 const undoStack = [];
 
@@ -628,17 +664,42 @@ function snapshot(){ try { undoStack.push(JSON.stringify(state.parts)); if (undo
 function undo(){ const s=undoStack.pop(); if(!s) return; if(TEST && TEST.chgMutate) TEST.mutundo=true; try { state.parts=JSON.parse(s); paintKnobs(); save(); flashMsg(t("msg.undo")); } catch(e){} }
 
 /* ---------- audio ---------- */
-let AC=null, master, comp, delay, delayGain, analyser, masterData, recNode=null;
+let AC=null, master, comp, delay, delayGain, delayFb, drivePre, driveShaper, driveCurveAmount=-1,
+    reverb, reverbGain, revSizeCache=-1, revTimer=null, analyser, masterData, recNode=null;
+function makeImpulse(seconds=2.2, decay=2.6){
+  const rate=AC.sampleRate, len=Math.max(256,Math.floor(rate*seconds));
+  const buf=AC.createBuffer(2,len,rate);
+  for(let ch=0; ch<2; ch++){
+    const d=buf.getChannelData(ch); let last=0;
+    for(let i=0;i<len;i++){ const t=i/len; const w=Math.random()*2-1; last=last*0.72+w*0.28; d[i]=last*Math.pow(1-t, decay); }
+  }
+  return buf;
+}
+function makeDriveCurve(amount){
+  const n=2048, c=new Float32Array(n);
+  if(amount<=0.5){ for(let i=0;i<n;i++) c[i]=(i*2/(n-1))-1; return c; }
+  const k=1+amount/100*12, norm=Math.tanh(k);
+  for(let i=0;i<n;i++){ const x=(i*2/(n-1))-1; c[i]=Math.tanh(x*k)/norm; }
+  return c;
+}
 function audioInit(){
   if (AC) return;
   AC = new (window.AudioContext||window.webkitAudioContext)();
   master=AC.createGain(); master.gain.value=state.volume;
-  comp=AC.createDynamicsCompressor(); comp.threshold.value=-12; comp.knee.value=12; comp.ratio.value=6;
+  comp=AC.createDynamicsCompressor(); comp.threshold.value=-18; comp.knee.value=6; comp.ratio.value=4; comp.attack.value=0.004; comp.release.value=0.18;
   delay=AC.createDelay(1.2); delay.delayTime.value=0.28;
-  const fb=AC.createGain(); fb.gain.value=0.32;
+  delayFb=AC.createGain(); delayFb.gain.value=0.30;
   delayGain=AC.createGain(); delayGain.gain.value=state.delayMix;
+  drivePre=AC.createGain(); drivePre.gain.value=1;
+  driveShaper=AC.createWaveShaper(); driveShaper.curve=makeDriveCurve(10); driveShaper.oversample="2x";
+  reverb=AC.createConvolver(); reverb.buffer=makeImpulse(2.2, 2.8); reverb.normalize=true;
+  reverbGain=AC.createGain(); reverbGain.gain.value=0.15;
   analyser=AC.createAnalyser(); analyser.fftSize=512; masterData=new Uint8Array(analyser.fftSize);
-  master.connect(comp); comp.connect(AC.destination); comp.connect(analyser);
+  // main: master → drive → [dry + delay + reverb] → compressor → destination
+  master.connect(drivePre); drivePre.connect(driveShaper); driveShaper.connect(comp);
+  driveShaper.connect(delay); delay.connect(delayFb); delayFb.connect(delay); delay.connect(delayGain); delayGain.connect(comp);
+  driveShaper.connect(reverb); reverb.connect(reverbGain); reverbGain.connect(comp);
+  comp.connect(AC.destination); comp.connect(analyser);
   // запись выхода: ScriptProcessor-тап (без аллокаций в реальном железе — здесь для демо)
   recNode = AC.createScriptProcessor(4096, 2, 2);
   const silent = AC.createGain(); silent.gain.value = 0;
@@ -649,7 +710,8 @@ function audioInit(){
     recChunks.push([new Float32Array(l), new Float32Array(r)]);
     if (AC.currentTime - state.recStarted > 30) finishRec();
   };
-  master.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(delayGain); delayGain.connect(comp);
+  driveCurveAmount=10; revSizeCache=2.2;
+  applyFx();
 }
 const mtof=(m)=>440*Math.pow(2,(m-69)/12);
 const voices=[];
@@ -748,9 +810,10 @@ async function micToggle(){
     micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     audioInit();
     const src=AC.createMediaStreamSource(micStream);
-    const g=AC.createGain(); g.gain.value=state.mic.gain;
+    const g=AC.createGain(); g.gain.value=state.mic.gain*(state.extFx?0.35:1);
     micAnalyser=AC.createAnalyser(); micAnalyser.fftSize=1024; micData=new Uint8Array(micAnalyser.fftSize);
-    src.connect(g); g.connect(micAnalyser); // НЕ в destination — без обратной связи
+    src.connect(g); g.connect(micAnalyser);
+    if(state.extFx) g.connect(master); // EXT FX: вход → мастер → эффекты → выход (только по явному включению)
     micSrcNode=src; micGainNode=g;
     micRecNode=AC.createScriptProcessor(4096,1,1);
     micRecNode.onaudioprocess=(ev)=>{ if(!micRecording) return; const d=ev.inputBuffer.getChannelData(0); micChunks.push(new Float32Array(d)); if(micChunks.length> (30*48000/4096)) stopMicRec(); };
@@ -759,7 +822,16 @@ async function micToggle(){
     flashMsg(t("msg.micOn")); renderContextBar();
   }catch(e){ state.mic.err=String(e && e.message || e); flashMsg(t("msg.micErr",{err:state.mic.err})); }
 }
-function micStop(){ if(micRecording) stopMicRec(); if(micStream){ micStream.getTracks().forEach(t=>t.stop()); micStream=null; } micAnalyser=null; micRecNode=null; state.mic.on=false; state.mic.level=0; $("btnMic").classList.remove("on"); renderContextBar(); }
+function micStop(){ if(micRecording) stopMicRec(); if(state.extFx){ state.extFx=false; const eb=$("btnExtFx"); if(eb) eb.classList.remove("on"); } if(micGainNode){ try{ micGainNode.disconnect(master); }catch(e){} } if(micStream){ micStream.getTracks().forEach(t=>t.stop()); micStream=null; } micAnalyser=null; micRecNode=null; micGainNode=null; state.mic.on=false; state.mic.level=0; $("btnMic").classList.remove("on"); renderContextBar(); }
+async function toggleExtFx(){
+  if(state.extFx){
+    state.extFx=false; if(micGainNode){ try{ micGainNode.disconnect(master); }catch(e){} micGainNode.gain.value=state.mic.gain; }
+    const b=$("btnExtFx"); if(b) b.classList.remove("on"); flashMsg(t("msg.extFxOff")); save(); return;
+  }
+  if(!state.mic.on){ await micToggle(); if(!state.mic.on){ flashMsg(t("msg.extFxNeedMic")); return; } }
+  if(micGainNode){ try{ micGainNode.connect(master); }catch(e){} micGainNode.gain.value=state.mic.gain*0.35; } // −9 дБ: защита от акустической ОС
+  state.extFx=true; const b=$("btnExtFx"); if(b) b.classList.add("on"); flashMsg(t("msg.extFxOn")); save();
+}
 function startMicRec(){ if(!state.mic.on){ flashMsg(t("msg.micEnable")); return; } if(micRecording) return; micChunks=[]; micRecording=true; $("btnRecMic").classList.add("on"); flashMsg(t("msg.micRec")); }
 function stopMicRec(){
   if(!micRecording) return; micRecording=false; $("btnRecMic").classList.remove("on");
@@ -986,7 +1058,7 @@ const MACRO = [
   { key:"rel",  get:()=>state.parts[state.selPart].pages[2][3], set:(v)=>state.parts[state.selPart].pages[2][3]=v, min:20, max:3000 },
   { key:"dly",  get:()=>state.parts[state.selPart].pages[3][0], set:(v)=>state.parts[state.selPart].pages[3][0]=v, min:0, max:100 },
   { key:"drv",  get:()=>state.parts[state.selPart].pages[0][3], set:(v)=>state.parts[state.selPart].pages[0][3]=v, min:0, max:100 },
-  { key:"crsh", get:()=>state.parts[state.selPart].pages[3][4], set:(v)=>state.parts[state.selPart].pages[3][4]=v, min:0, max:100 },
+  { key:"rev", get:()=>state.parts[state.selPart].pages[3][4], set:(v)=>state.parts[state.selPart].pages[3][4]=v, min:0, max:100 },
   { key:"mst",  get:()=>state.volume*100, set:(v)=>{ state.volume=v/100; if(master) master.gain.value=state.volume; }, min:0, max:100 },
 ];
 const LETTERS_L=["А","Б","В","Г","Д","Е","Ж","З"], LETTERS_R=["И","Й","К","Л","М","Н","О","П"];
@@ -1100,11 +1172,24 @@ function paintKnobs(){
     if(lab) lab.textContent=(k.parentElement.dataset.letter?k.parentElement.dataset.letter+" · ":"") + t("macro."+m.key);
   });
   knobA11y();
+  if (AC && state.page === 3) applyFx(); // звук = экран после любых изменений состояния
 }
 function applyFx(){
   const p=state.parts[state.selPart].pages[3];
   if(!AC) return;
-  delay.delayTime.value=clamp(p[2]/1000,0.02,1);
+  delay.delayTime.value=clamp(p[2]/1000,0.02,1.0);
+  delayGain.gain.value=clamp(p[0]/100,0,1);
+  delayFb.gain.value=clamp(p[1]/100,0,0.92);
+  const drive=clamp(p[3],0,100);
+  if(Math.abs(drive-driveCurveAmount)>0.01){ driveShaper.curve=makeDriveCurve(drive); driveCurveAmount=drive; }
+  drivePre.gain.value=1+drive/100*2.5;
+  const revMix=clamp(p[4]/100,0,1), size=clamp(p[5],0,100);
+  reverbGain.gain.value=revMix*0.9;
+  const sec=0.6+size/100*3.4;
+  if(Math.abs(sec-revSizeCache)>0.12 && reverb){ clearTimeout(revTimer); revTimer=setTimeout(()=>{ try{ reverb.buffer=makeImpulse(sec, 2.2+size/100*1.6); revSizeCache=sec; }catch(e){} }, 120); }
+  comp.threshold.value=clamp(p[6],-60,0);
+  comp.ratio.value=clamp(p[7],1,20);
+  comp.knee.value=6;
 }
 /* ---------- фейдеры: режимы ---------- */
 function sceneTargets(){ return state.parts[state.selPart]; }
@@ -1366,7 +1451,9 @@ function fmtParam(page,i,v){
   if(state.page===0&&i===0) return v>=1000?(v/1000).toFixed(1)+" "+t("unit.khz"):Math.round(v)+" "+t("unit.hz");
   if((state.page===0&&(i===4||i===5||i===7))||(state.page===2&&(i===0||i===1||i===3))) return Math.round(v)+" "+t("unit.ms");
   if(state.page===3&&i===2) return Math.round(v)+" "+t("unit.ms");
-  if(state.page===3&&i===0) return Math.round(v)+"%";
+  if(state.page===3&&(i===0||i===1||i===4||i===5)) return Math.round(v)+"%";
+  if(state.page===3&&i===6) return Math.round(v)+" dB";
+  if(state.page===3&&i===7) return Math.round(v)+":1";
   return String(Math.round(v));
 }
 function drawExt(){
@@ -1502,11 +1589,11 @@ function loadFromHash(){ const m=location.hash.match(/#p=(.+)/); if(m) return de
 
 /* ---------- storage / init ---------- */
 const KEY="bukifon-demo-v2";
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify({bpm:state.bpm,volume:state.volume,delayMix:state.delayMix,faderMode:state.faderMode,parts:state.parts,page:state.page,theme:state.theme,mode:state.mode,sel:state.selPart})); }catch(e){} }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify({bpm:state.bpm,volume:state.volume,delayMix:state.delayMix,faderMode:state.faderMode,parts:state.parts,page:state.page,theme:state.theme,mode:state.mode,sel:state.selPart,extFx:state.extFx})); }catch(e){} }
 function load(){
   try{ const p=JSON.parse(localStorage.getItem(KEY)||"null"); if(!p) return;
     state.bpm=p.bpm??120; state.volume=p.volume??0.7; state.delayMix=p.delayMix??0.25; state.faderMode=p.faderMode||"TRACK";
-    state.page=p.page??0; state.theme=p.theme||"night"; state.mode=p.mode??0; state.selPart=p.sel??0;
+    state.page=p.page??0; state.theme=p.theme||"night"; state.mode=p.mode??0; state.selPart=p.sel??0; state.extFx=false; // EXT FX не восстанавливаем после перезагрузки (безопасность)
     if(Array.isArray(p.parts)) p.parts.forEach((x,i)=>{ if(x&&x.pages){ state.parts[i]=x; } });
   }catch(e){}
 }
@@ -1621,7 +1708,8 @@ function bindUI(){
   const recBtn=$("btnRec"); if(recBtn) recBtn.addEventListener("click",toggleRec);
   const micBtn=$("btnMic"); if(micBtn) micBtn.addEventListener("click",micToggle);
   const bbBtn=$("btnBeatbox"); if(bbBtn) bbBtn.addEventListener("click",beatboxToSteps);
-  const mg=$("micGain"); if(mg) mg.addEventListener("input",(e)=>{ state.mic.gain=+e.target.value/100; });
+  const mg=$("micGain"); if(mg) mg.addEventListener("input",(e)=>{ state.mic.gain=+e.target.value/100; if(micGainNode) micGainNode.gain.value=state.mic.gain; });
+  const extBtn=$("btnExtFx"); if(extBtn) extBtn.addEventListener("click",toggleExtFx);
   const rm=$("btnRecMic"); if(rm) rm.addEventListener("click",toggleMicRec);
   const home=$("btnHome"); if(home) home.addEventListener("click",goHome);
   const undoBtn=$("btnUndo"); if(undoBtn) undoBtn.addEventListener("click",undo);
