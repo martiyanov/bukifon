@@ -269,6 +269,7 @@ const I18N = {
     "footer.before": "Это",
     "footer.strong": "демо интерфейса и звука",
     "footer.after": ", а не прошивка: FM-движок упрощён, сэмплер/DAW схематичны. Реальный инструмент — ESP32-P4, RGB565 800×480, 16 энкодеров EC11, 42 клавиши Lapka-42, 2 фейдера, 10 джеков. UX-исследование и рубрика —",
+    "footer.more": "Другие проекты → martiyanov.com",
   },
   en: {
     "app.title": "Bukifon — interactive interface demo",
@@ -527,6 +528,7 @@ const I18N = {
     "footer.before": "This is a",
     "footer.strong": "UI and sound demo",
     "footer.after": ", not the firmware: the FM engine is simplified, the sampler/DAW are schematic. The real instrument is ESP32-P4, RGB565 800×480, 16 EC11 encoders, 42 Lapka-42 keys, 2 faders, 10 jacks. UX research and rubric —",
+    "footer.more": "More projects → martiyanov.com",
   },
 };
 let LANG = "ru";
