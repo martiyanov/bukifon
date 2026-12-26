@@ -45,6 +45,15 @@ v1.0-rc НЕ выпущен — нужны заказы стендов, печа
   EVT0/EVT1, pre-compliance, thermal, test fixture, calibration, landed COGS, спрос).
 - B-05 (пересоздать репо) — блокер **публичного релиза**, не железа.
 
+## 2b. Инфраструктура (26.12.2026)
+
+- `bukifon.ru`/`bukifon.com` теперь указывают на **новый VDS** (не старый 37.46.18.40).
+  На нём уже сайт **v0.57.0**; файлы **v0.58.0** загружены в `~/bukifon-site`, но install
+  блокирован: `/var/www/bukifon` принадлежит root, `sudo` требует пароль.
+- Нужно один раз: `sudo chown -R openclaw:openclaw /var/www/bukifon` (или `sudo rsync -a
+  --delete ~/bukifon-site/ /var/www/bukifon/ && sudo chmod -R a+rX /var/www/bukifon`).
+- GitHub Pages-зеркало уже обновлено до v0.58.0: https://martiyanov.github.io/bukifon/
+
 ## 3. Следующие шаги (что делать прямо сейчас)
 
 | # | Шаг | Кто | Время |

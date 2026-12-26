@@ -16,6 +16,18 @@
 
 Файлы: `/var/www/bukifon` (root:root, read-only); nginx vhost — `deploy/nginx/bukifon.conf`.
 
+## 1a. 26.12.2026: переезд на новый VDS
+
+DNS `bukifon.ru`/`bukifon.com` указывает на новый VDS (не 37.46.18.40). Сайт там уже работает
+(v0.57.0, `/var/www/bukifon`), но каталог принадлежит `root`, а `sudo` у `openclaw` требует пароль.
+`tools/deploy_vds.sh` загружает файлы в `~/bukifon-site`, но install не проходит.
+
+**Чтобы обновить сайт**, выполните на VDS один раз (дайте пользователю права на каталог):
+`sudo chown -R openclaw:openclaw /var/www/bukifon`
+либо вручную:
+`sudo rsync -a --delete ~/bukifon-site/ /var/www/bukifon/ && sudo chmod -R a+rX /var/www/bukifon`
+После этого деплой: `VDS_HOST=openclaw@<ip> bash tools/deploy_vds.sh`.
+
 ## 2. DNS (у регистратора)
 
 | Тип | Имя | Значение |

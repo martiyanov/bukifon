@@ -27,7 +27,13 @@ rsync -az --delete "$SITE/en" "$SITE/demo" "$SITE/assets" "$SITE/press" "$VDS_HO
 rsync -az "$SITE/index.html" "$SITE/sitemap.xml" "$SITE/robots.txt" "$SITE/llms.txt" "$VDS_HOST:$REMOTE_STAGE/"
 
 echo "== install"
-ssh "$VDS_HOST" "sudo install -d -m 755 /var/www/bukifon && sudo rsync -a --delete ~/$REMOTE_STAGE/ /var/www/bukifon/ && sudo chown -R root:root /var/www/bukifon && sudo chmod -R a+rX /var/www/bukifon"
+if ! ssh "$VDS_HOST" "sudo install -d -m 755 /var/www/bukifon && sudo rsync -a --delete ~/$REMOTE_STAGE/ /var/www/bukifon/ && sudo chown -R root:root /var/www/bukifon && sudo chmod -R a+rX /var/www/bukifon"; then
+  echo "ОШИБКА install: на VDS нужен sudo без пароля или chown /var/www/bukifon на пользователя деплоя."
+  echo "Файлы уже загружены в ~/$REMOTE_STAGE — выполните на VDS:"
+  echo "  sudo rsync -a --delete ~/$REMOTE_STAGE/ /var/www/bukifon/ && sudo chmod -R a+rX /var/www/bukifon"
+  echo "и повторите деплой (или: sudo chown -R \$USER:\$USER /var/www/bukifon)."
+  exit 1
+fi
 
 if [ "${1:-}" = "--nginx" ] || [ "${1:-}" = "--tls" ]; then
   echo "== nginx vhost"
