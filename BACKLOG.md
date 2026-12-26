@@ -225,7 +225,7 @@ microSD уже есть как штатное хранилище. Подробн
 | B-116 | **UI «как Букифон» на телефоне**: экран/ручки/клавиши/пэды, жесты, внешняя MIDI-клавиатура, portrait/landscape, a11y | B-115 | agent | 2–4 нед. | ⏳ |
 | B-117 | **Внешние USB-устройства**: CoreMIDI (USB/BLE), class-compliant USB-аудиокарты, MIDI→USB адаптеры, хаб с питанием, hot-plug, матрица совместимости | B-114 | agent | 1–2 нед. | ⏳ |
 | B-118 | **Файлы/проекты**: `.bkfp`, пресеты, WAV/stems, Files/iCloud, обмен с железом (SD/USB), запись, AirDrop/share | B-115 | agent | 1–2 нед. | ⏳ |
-| B-119 | **Лицензии iOS/App Store**: GPL-3.0 vs Apple ToS — двойное лицензирование/исключение/отдельный движок; privacy/permissions; TestFlight; $99/год | до старта | owner | 1–2 дн. | ⏳ решение |
+| B-119 | **Лицензии iOS/App Store**: GPL-3.0 vs Apple ToS — двойное лицензирование/исключение/отдельный движок; privacy/permissions; TestFlight. **Аккаунт уже есть** (team 6Y45Y9RF9M), $99/год не нужен; нужны app record/bundle + лицензия | до старта | owner | 1–2 дн. | ⏳ остаётся GPL-решение |
 | B-120 | **Тесты iPhone**: латентность, CPU/батарея, hot-plug, 5 UX-сессий, матрица карт/адаптеров/хабов, iPhone 15/16 + iPad | B-115…B-118 | agent | 1–2 нед. | ⏳ |
 | B-121 | **«Телефон как голова»**: голый MIDI-контроллер/аудио-интерфейс без P4-части (исследование) | B-114 | agent | 1 нед. | ⏳ позже |
 | B-122 | **iPad / Android / AUv3-плагин** — после iPhone MVP | B-120 | agent | — | ⏳ по спросу |
@@ -297,6 +297,30 @@ TinyUSB, CMSIS-DSP, аудио-SDK). Rust — главная реалистич�
 **Рекомендация:** C++17/20 остаётся для v1.0-rc; Rust — spike одного DSP-компонента (B-132), затем
 новые модули/эффекты через C ABI; полный переход — только после spike + v1.0-rc. Детали и источники —
 [docs/105-language-stack.md](docs/105-language-stack.md). D-123/D-124.
+
+
+## 1l. App Store и переиспользование из других проектов (26.12.2026)
+
+| ID | Задача | Зависит | Владелец | Оценка | Статус |
+|---|---|---|---|---:|---|
+| B-137 | **iOS-переиспользование**: Xcode-проект/подпись/team `6Y45Y9RF9M`, Swift-аудио (`Kaleido/SoundEngine.swift`: AVAudioEngine+AVAudioSourceNode, preallocated), AgonArena voice/AVAudio, TestFlight/ASC-процесс lmon; bundle ID `ru.martiyanov.bukifon`; app record | B-114 | agent + owner | 1–2 дн. | ⏳ |
+| B-138 | **App Store metadata/privacy/support**: Privacy Policy URL и Support URL на bukifon.ru; App Privacy (Data Not Collected, если без аналитики); скриншоты/описание; App Review Notes (урок lmon: минимальные entitlements); имя «Bukifon» в ASC | B-137 | agent | 1–2 дн. | ⏳ |
+| B-139 | **Дистрибуция**: TestFlight internal/external (100 тестеров; Beta App Review уже проходили LUMAFON/AgonArena); сначала **бесплатная** публикация; платная/IAP — Paid Applications Agreement + банк/налоги (Киргизия, PAYMENTS_KYRGYZSTAN); GPL/App Store exception — B-119 | B-119, B-138 | owner + agent | 2–5 дн. | ⏳ |
+| B-140 | **Инфраструктура для мобилки**: `app.bukifon.ru`/`m.bukifon.ru` (DNS Timeweb, vhost, TLS certbot, деплой на финском VDS); `букифон.рф` → редирект; support/mail; аналитика/приватность | B-138 | agent | 1–2 дн. | ⏳ |
+| B-141 | **Запуск/контент**: переиспользовать LUMAFON launch playbook (пресса, Apple featuring, Reddit), music-rubato/art-katoptrica/контент; хаб martiyanov.com; не смешивать lmon (D-05) | B-139 | owner + agent | 2–4 дн. | ⏳ |
+| B-142 | **Тест-оборудование**: Corne v4 MIDI (Vial+MIDI, CoreMIDI «Corne v4», Ableton OK; вторая половина не прошита — проверить) как MIDI-клавиатура для Bukifon Mobile/Buki Phone; уточнить наличие USB-C/Lightning адаптера, аудиокарты, хаба | B-117, B-125 | owner + agent | 0.5–1 дн. | ⏳ |
+
+**Факты (ЯДРО/инфраструктура, 26.12.2026):** Apple Developer Program + App Store Connect **уже есть**
+(team `6Y45Y9RF9M`, Apple Distribution cert, Xcode 27.3); живые примеры: LUMAFON (TestFlight 1.0(8),
+Beta App Review OK 12.12), AgonArena iOS (TestFlight 1.1.3(10)), lmon Mac App Store (ID 6851254412,
+0.2.0(4) Waiting for Review; урок про лишний entitlement). **Новый аккаунт/$99 не нужен.** GPL-3.0 vs
+App Store остаётся — решить (двойная лицензия/исключение/отдельный движок, B-119). Бесплатная
+публикация не требует Paid Applications Agreement; платные/IAP — требуют (Киргизия, PAYMENTS_KYRGYZSTAN).
+Переиспользуем: `Kaleido/SoundEngine.swift` (AVAudioEngine/AVAudioSourceNode, без аллокаций в рендере),
+AgonArena AVAudio/микрофон, lmon AppStore-пайплайн (xcodegen/archive/exportArchive/upload), launch playbook
+LUMAFON, `corne-midi` (реальная MIDI-клавиатура), VDS/домены/`букифон.рф`/martiyanov.com. Детали —
+[docs/103 §9–10](docs/103-mobile-app.md). **VDS:** `bukifon.ru` теперь **v0.62.0** (деплой по root-SSH
+на финский; deploy-скрипт дополнен `virtual/`, `crowdfunding/`).
 
 
 ## 2. P1 — до/сразу после v1.0-rc

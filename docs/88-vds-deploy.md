@@ -22,7 +22,7 @@ DNS `bukifon.ru`/`bukifon.com` указывает на новый VDS (не 37.4
 (v0.57.0, `/var/www/bukifon`), но каталог принадлежит `root`, а `sudo` у `openclaw` требует пароль.
 `tools/deploy_vds.sh` загружает файлы в `~/bukifon-site`, но install не проходит.
 
-**26.12.2026, уточнение:** `chown` был выполнен на старом VDS `37.46.18.40` (vm939255); DNS `bukifon.ru` указывает на **новый** `179.253.70.107` (vm2273036.vds.chsl.one). Нужна та же команда на новом хосте: `ssh openclaw@179.253.70.107 'sudo chown -R openclaw:openclaw /var/www/bukifon'` (файлы уже в `~/bukifon-site`).
+**26.12.2026, итог:** финский VDS `179.253.70.107` (vm2273036) — основной; старый `37.46.18.40` — NAT-форвардер (`chown` на старом не нужен). Деплой v0.62.0 сделан по root-SSH: `VDS_HOST=root@179.253.70.107 bash tools/deploy_vds.sh`; `deploy_vds.sh` теперь включает `virtual/` и `crowdfunding/` и работает под root. Бэкап прежнего сайта — `/root/backups/bukifon-pre-v062-2026-12-26.tgz`.
 
 **Чтобы обновить сайт**, выполните на VDS один раз (дайте пользователю права на каталог):
 `sudo chown -R openclaw:openclaw /var/www/bukifon`

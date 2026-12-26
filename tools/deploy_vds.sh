@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.."
 : "${VDS_HOST:?задайте VDS_HOST=user@host}"
 REMOTE_STAGE="bukifon-site"
 SITE="docs"
-FILES=(index.html en demo assets press sitemap.xml robots.txt llms.txt)
+FILES=(index.html en demo assets press virtual crowdfunding sitemap.xml robots.txt llms.txt)
 
 case "${1:-}" in
   --nginx|--tls|"") ;;
@@ -23,12 +23,14 @@ for f in "${FILES[@]}"; do
   rsync -az --delete "$SITE/$f" "$VDS_HOST:$REMOTE_STAGE/$(dirname "$f")/" 2>/dev/null || rsync -az "$SITE/$f" "$VDS_HOST:$REMOTE_STAGE/"
 done
 # аккуратно: каталоги и файлы
-rsync -az --delete "$SITE/en" "$SITE/demo" "$SITE/assets" "$SITE/press" "$VDS_HOST:$REMOTE_STAGE/"
+rsync -az --delete "$SITE/en" "$SITE/demo" "$SITE/assets" "$SITE/press" "$SITE/virtual" "$SITE/crowdfunding" "$VDS_HOST:$REMOTE_STAGE/"
 rsync -az "$SITE/index.html" "$SITE/sitemap.xml" "$SITE/robots.txt" "$SITE/llms.txt" "$VDS_HOST:$REMOTE_STAGE/"
 
 echo "== install"
-if ! ssh "$VDS_HOST" "sudo install -d -m 755 /var/www/bukifon && sudo rsync -a --delete ~/$REMOTE_STAGE/ /var/www/bukifon/ && sudo chown -R root:root /var/www/bukifon && sudo chmod -R a+rX /var/www/bukifon"; then
-  echo "ОШИБКА install: на VDS нужен sudo без пароля или chown /var/www/bukifon на пользователя деплоя."
+if ssh "$VDS_HOST" "id -u | grep -qx 0"; then
+  ssh "$VDS_HOST" "install -d -m 755 /var/www/bukifon && rsync -a --delete ~/$REMOTE_STAGE/ /var/www/bukifon/ && chown -R root:root /var/www/bukifon && chmod -R a+rX /var/www/bukifon"
+elif ! ssh "$VDS_HOST" "sudo install -d -m 755 /var/www/bukifon && sudo rsync -a --delete ~/$REMOTE_STAGE/ /var/www/bukifon/ && sudo chown -R root:root /var/www/bukifon && sudo chmod -R a+rX /var/www/bukifon"; then
+    echo "ОШИБКА install: на VDS нужен sudo без пароля, root-доступ или chown /var/www/bukifon на пользователя деплоя."
   echo "Файлы уже загружены в ~/$REMOTE_STAGE — выполните на VDS:"
   echo "  sudo rsync -a --delete ~/$REMOTE_STAGE/ /var/www/bukifon/ && sudo chmod -R a+rX /var/www/bukifon"
   echo "и повторите деплой (или: sudo chown -R \$USER:\$USER /var/www/bukifon)."

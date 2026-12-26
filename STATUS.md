@@ -69,52 +69,17 @@ v1.0-rc НЕ выпущен — нужны заказы стендов, печа
 - **Новые задачи**: B-73…B-84 (RFQ/MOQ, compliance, RMA, waitlist, onboarding, audio fixture, true
   bypass, честная таблица на сайте, видео, Planeta feasibility, цена после RFQ).
 
-## 2b. Инфраструктура (26.12.2026)
+## 2b. Инфраструктура (26.12.2026) — сайт v0.62.0 на bukifon.ru
 
-> **Обновление 26.12:** `sudo chown` был выполнен на **старом** VDS (`37.46.18.40`, vm939255).
-> `bukifon.ru` указывает на **новый** VDS `179.253.70.107` (vm2273036.vds.chsl.one) — там
-> `/var/www/bukifon` всё ещё `root:root`. Нужна та же команда **на новом хосте**:
-> `ssh openclaw@179.253.70.107 'sudo chown -R openclaw:openclaw /var/www/bukifon'`
-> (файлы v0.62.0 уже загружены в `~/bukifon-site`). Либо сразу:
-> `ssh openclaw@179.253.70.107 'sudo rsync -a --delete ~/bukifon-site/ /var/www/bukifon/ && sudo chmod -R a+rX /var/www/bukifon'`.
+- **Финский VDS `179.253.70.107` (vm2273036) — основной**; старый `37.46.18.40` — только NAT-форвардер
+  (это подтверждает и ЯДРО/`projects/infra.md`). `chown`, выполненный на старом VDS, к сайту отношения
+  не имеет.
+- Деплой **v0.62.0** на финский сделано по **root-SSH** (`VDS_HOST=root@179.253.70.107 bash tools/deploy_vds.sh`);
+  бэкап прежнего сайта — `/root/backups/bukifon-pre-v062-2026-12-26.tgz`. `deploy_vds.sh` исправлен:
+  добавлены `virtual/` и `crowdfunding/`, install работает под root (или sudo).
+- Проверено: `bukifon.ru` `/`, `/en/`, `/demo/`, `/virtual/`, `/en/virtual/`, `/crowdfunding/`,
+  `/en/crowdfunding/`, `assets/virtual/model.json` — **200**, статус **v0.62.0**; `bukifon.com` → 301.
+- GitHub Pages-зеркало — v0.62.0. `букифон.рф` — парковка (без vhost/TLS), `martiyanov.com` — хаб.
+- См. docs/103 §9 (App Store/iOS-переиспользование), docs/88.
 
-- `bukifon.ru`/`bukifon.com` теперь указывают на **новый VDS** (не старый 37.46.18.40).
-  На нём уже сайт **v0.57.0**; файлы **v0.58.0** загружены в `~/bukifon-site`, но install
-  блокирован: `/var/www/bukifon` принадлежит root, `sudo` требует пароль.
-- Нужно один раз: `sudo chown -R openclaw:openclaw /var/www/bukifon` (или `sudo rsync -a
-  --delete ~/bukifon-site/ /var/www/bukifon/ && sudo chmod -R a+rX /var/www/bukifon`).
-- GitHub Pages-зеркало уже обновлено до v0.58.0: https://martiyanov.github.io/bukifon/
 
-## 2d. Виртуальный прототип и следующий шаг (26.12.2026)
-
-- **C++ FX (v0.62.0):** `ReverbFx`/`CompressorFx` в `firmware/src/dsp`, новые параметры `FxReverbMix/Size`, `FxCompThr`, `FxCompRatio`, `Engine::processExternal` — 413/413 host-тестов; P4-сборка проверяется (ci_p4_remote). UI-страница FX в прошивке — B-106.
-- **Софт-демо FX (v0.61.0):** в `docs/demo/` работают реверб, компрессор, дилей, драйв и EXT FX (вход с микрофона/линии → эффекты → выход, −9 дБ, наушники); `node tools/test_demo_fx.js` PASS; UX RU/EN PASS; скриншот `docs/assets/ui-fx.jpg`. C++ host/прошивка — B-105/B-106.
-- **3D-прототип** (v0.60.1): `docs/virtual/` — B-light, 42 клавиши, 16 энкодеров, экран, 2 фейдера,
-  джеки и **все платы** (CORE-2, PANEL-2 ×2, PWR-2). Ракурсы: Герой/Сверху/Сзади/Платы/Разнести/Ядро;
-  слои: корпус (непрозр/призрак/скрыт), платы, подписи, клавиши; слайдер «разнести».
-  **Трассы — визуальный концепт, не проверенная разводка** (реальная — B-09).
-- **Ревью 3D-кода ChatGPT по `CODEX.md`** получено (docs/reviews/chatgpt-review-2026-12-26-virtual-3d.md): исправлены зазор PANEL-2 (12 мм, `z=47.2`), генерация плат из board-fit, добавлен `tools/test_virtual.js` (PASS RU/EN), event-driven рендер, a11y/EN, auto-rotate. Отчёт — docs/99 §6.
-- **Домашний ПК (pole)** проверен: RTX 3060 12 ГБ, 8 ядер, 30 ГБ RAM, Blender 4.2.9 (OPTIX/CUDA);
-  GPU-рендер B-light — 12 с; VMs win10/win11 qcow2 остановлены (27 ГБ свободно). См. docs/48 §7.
-- **Следующее по плану владельца:** (1) утвердить внешний вид 3D (B-87) → (2) софт-демо:
-  ревер + компрессор + внешний вход через FX + настройка на экране (B-56…B-59) → (3) показать
-  сообществу; затем железо.
-- **Новые задачи:** B-85…B-92 (3D/рендеры/видео/ревью), B-93…B-104 (MIDI-станция, внешний
-  секвенсор, шина, аналоговые картриджи, USB-host, профили, CV/GATE). См. docs/100.
-
-## 3. Следующие шаги (что делать прямо сейчас)
-
-> v0.59.0: сайт (цель/участие/эффекты/краудфандинг) обновлён локально и на GitHub Pages; **bukifon.ru
-> всё ещё v0.57.0** — нужен `sudo chown -R openclaw:openclaw /var/www/bukifon` на новом VDS (см. §2b).
-
-| # | Шаг | Кто | Время |
-|---|---|---|---|
-| 1 | Оплатить P1, PWR, LCD по docs/54 (3 заказа) | вы | 1 ч |
-| 2 | Отправить **только `body_L`** B-light в печать + форму измерений (docs/35) | вы | 1 ч |
-| 3 | Пересоздать GitHub-репо (fresh-bundle) | вы | 15 мин |
-| 4 | Раздать UX-тест 5 людям (`?test=1`) | вы | 1 день |
-| 5 | Пока едут стенды: datasheet (B-15), RF C6 (B-16), supply (B-17), scope freeze (B-43), 3–5 стартовых issues (B-78), host-бенч FX (B-56), waitlist/аналитика (B-68/B-77) | агент/вы | параллельно |
-| 6 | Как пришло: PWR 13 измерений → P1 → MCU freeze → разводка → PCB → EVT0 → EVT1 | агент | 2–6 нед. |
-| 7 | Подтвердить дефолты: $1 500/90 дней, 8 ч/нед, цель v1 = EVT0; выбрать модель кампании (R&D или предзаказ) | вы | 15 мин |
-
-Полный список — [BACKLOG.md](BACKLOG.md); план «день 1» — [docs/80](docs/80-day1-bringup.md).

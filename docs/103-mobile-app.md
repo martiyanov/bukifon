@@ -111,3 +111,77 @@ GEN, project v2, реверб/компрессор/дилей/драйв, EXT FX
 ## См. также
 
 **Buki Phone** — портативная консоль-синтезатор (handheld в духе Steam Deck, phone+грипп или отдельное устройство): [docs/104-buki-phone.md](104-buki-phone.md), BACKLOG B-123…B-130. Buki Phone и Bukifon Mobile — родственные ветки: общий движок/форматы, но разные форм-факторы.
+
+## 9. Что уже есть у владельца (из ЯДРО / других проектов) — 26.12.2026
+
+Проверено по «Главному контексту» (`~/Проекты/Главный контекст`), `~/Проекты/Инфраструктура`,
+исходникам iOS-проектов и локальным сертификатам. **Новый Apple-аккаунт и $99/год не нужны.**
+
+### 9.1 Apple / App Store
+
+- **Apple Developer Program + App Store Connect уже есть**: команда **`6Y45Y9RF9M`**;
+  сертификаты: `Apple Distribution: Stepan Martiyanov (6Y45Y9RF9M)`, `Apple Development: … (G3L35AQYB8)`;
+  Xcode **27.3** установлен. Team используется в трёх живых проектах:
+  - **LUMAFON** — `ru.martiyanov.kaleido`: iOS 1.0 (build 8), **внешняя бета TestFlight** (Beta App Review
+    одобрен 12.12.2026, группа 100 тестировщиков), публичного релиза в App Store ещё нет; Swift + Metal.
+  - **AgonArena** — `ru.agonarena.app`: iOS **TestFlight 1.1.3(10)**.
+  - **lmon** — `com.martiyanov.lmon`: **Mac App Store ID 6851254412**, build 0.2.0(4) — `Waiting for Review`
+    (отправлен 24.12.2026). Урок: Apple отклонил 0.1.0 за лишний `com.apple.security.network.server`;
+    минимальные entitlements + Notes решают.
+- **Что это даёт Bukifon Mobile:** тот же team/аккаунт; новый **bundle ID** (предложение:
+  `ru.martiyanov.bukifon` или `ru.martiyanov.bukifon.mobile` — проверить свободен) и **app record** в
+  App Store Connect (создаёт владелец; можно через ASC API-ключ, если владелец его выдаст);
+  **TestFlight** — проверенный путь (внешняя бета 100 чел.); App Store — бесплатная публикация
+  не требует Paid Applications Agreement; **платные/IAP** — нужны Paid Applications Agreement,
+  банк/налоговая (см. `~/Проекты/lumafon/PAYMENTS_KYRGYZSTAN.md`; киргизский маршрут — вариант).
+- **GPL-3.0 vs App Store остаётся!** Наличие аккаунта не отменяет конфликт GPL с условиями Apple.
+  Т.к. владелец — правообладатель (плюс ИИ-агенты), вариант: **двойное лицензирование** или
+  **App Store exception** для iOS-части/движка; при внешних контрибьюторах — CLA. Либо отдельный
+  permissive-движок/код. Решить до первой публичной сборки (B-119).
+- **Процесс сборки/загрузки** уже отработан в lmon: `xcodegen` → `xcodebuild archive` →
+  `exportArchive` (`method=app-store-connect`, `teamID=6Y45Y9RF9M`) → upload; детали —
+  `~/Проекты/lmon-mac/AppStore/README.md`. Для iOS — аналогично через Xcode Organizer/`-exportArchive`.
+  Скриншоты/метаданные/App Privacy/Support URL — по образцу lmon (`Data Not Collected`, privacy URL).
+- **Проверка имени** «Bukifon» в App Store Connect — сделать при создании app record (не проверял).
+
+### 9.2 Переиспользуемый код/опыт
+
+- **`Kaleido/SoundEngine.swift`** (LUMAFON): `AVAudioEngine` + `AVAudioSourceNode` + `AVAudioUnitReverb`,
+  **preallocated audio state, no allocation/locking в render callback** — готовый референс real-time
+  аудио на iOS (как раз то, что нужно для Bukifon Mobile / EXT FX).
+- **AgonArena iOS**: `AVAudio`/микрофон, permissions, voice engine (`ServerVoiceEngine.swift`,
+  `SpeechRecognitionService.swift`) — паттерны работы с микрофоном/разрешениями и серверным STT
+  (для голосового ввода/сэмплинга; не для аудио-движка целиком).
+- **Swift/Metal, Xcode-проекты, TestFlight/ASC-опыт** — LUMAFON, AgonArena, lmon.
+- **`corne-midi`** (`~/Documents/deepseek-harness/default-workspace/corne-midi`): Corne v4 split с
+  Vial+MIDI — слои 4 «пианино» (ноты от 48) и 5 «пэды»; **CoreMIDI видит «Corne v4», работает в Ableton**;
+  реальная MIDI-клавиатура для теста Bukifon Mobile/Buki Phone (в NOTES: вторая половина ещё не прошита).
+- **Инфраструктура:** финский VDS `179.253.70.107` (основной; root-доступ есть), старый `37.46.18.40`
+  — только NAT-форвардер; домены `bukifon.ru/.com`, **`букифон.рф`** (парковка, без vhost/TLS — можно
+  редирект/лендинг), `martiyanov.com` (хаб), `links.martiyanov.com`; nginx/TLS/Postfix/Docker/Node;
+  бэкапы/restic; `pole` (RTX 3060, Windows VMs), Tailscale; локальная LLM `qwen3-30b` на `pole`.
+- **Контент/запуск:** `~/Проекты/lumafon/LUMAFON_LAUNCH_PLAN.md` (App Store-запуск, пресса, Apple
+  featuring, Reddit, скриншоты), `music-rubato` (аудитория), `art-katoptrica` (визуал), `content-factory`
+  (идея), `martiyanov.com`/`links` (кросс-ссылки в подвалах — стандарт S-10).
+- **Деньги:** `PAYMENTS_KYRGYZSTAN.md` — киргизский маршрут для Apple-выплат; бесплатное приложение
+  не требует Paid Applications Agreement; платное/IAP — требует.
+- **VDS-факт:** `chown` был выполнен на старом (NAT) VDS; на финском `/var/www/bukifon` был root —
+  **деплой v0.62.0 сделан по root-SSH** (`VDS_HOST=root@179.253.70.107 bash tools/deploy_vds.sh`),
+  скрипт исправлен: в деплой добавлены `virtual/` и `crowdfunding/`. `bukifon.ru` теперь **v0.62.0**.
+
+## 10. Что из этого следует для плана
+
+- B-119: **не «нужен аккаунт», а «аккаунт есть»**; остаётся GPL/App Store-лицензия, app record/bundle,
+  App Privacy/Support URL, TestFlight-сборка. $99/год не нужен.
+- B-114/B-115: стартовать не с нуля: Xcode-проект/подпись/team `6Y45Y9RF9M`, Swift-аудио-референс
+  из LUMAFON, TestFlight-процесс; **первый шаг — proof-of-concept `AVAudioEngine + AVAudioSourceNode`
+  с C++-ядром** на реальном iPhone (у владельца есть iPhone; Tailscale `iphone181`).
+- B-117: тестовая MIDI-клавиатура уже есть — **Corne v4 MIDI**; нужен USB-C/Lightning переходник
+  и, вероятно, USB-хаб с питанием; аудиокарта — уточнить, есть ли.
+- B-138: privacy/support страницы Bukifon уже есть (docs/78, docs/76); сделать Privacy Policy URL
+  и Support URL на bukifon.ru; App Privacy — «Data Not Collected» (если без аналитики).
+- B-139: бесплатная публикация → потом решить платную модель (IAP/Paid Agreement, Киргизия/банк).
+- B-140: поддомен `app.bukifon.ru` или `m.bukifon.ru` + TLS/certbot/деплой на финском VDS;
+  `букифон.рф` — редирект на bukifon.ru (нужен vhost/TLS — сейчас парковка).
+- B-141: запуск — переиспользовать LUMAFON launch playbook; Apple featuring; музыкальная аудитория;
+  кросс-ссылки с martiyanov.com (стандарт S-10), не смешивая lmon (D-05).
