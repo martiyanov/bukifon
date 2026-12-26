@@ -35,7 +35,7 @@ const I18N = {
     "a11y.micGain": "Усиление микрофона",
     "a11y.play": "Играть или остановить секвенсор (SPACE)",
     "a11y.stop": "Остановить секвенсор",
-    "a11y.rec": "Запись выхода на пэд (R)",
+    "a11y.rec": "Запись выхода на пэд (Shift+R)",
     "a11y.mic": "Включить или выключить микрофон",
     "a11y.beatbox": "Битбокс: стучать 4 секунды, удары станут шагами",
     "a11y.recMic": "Запись с микрофона на пэд, до 30 секунд",
@@ -201,14 +201,14 @@ const I18N = {
     "unit.ms": "мс",
     "unit.sec": "с",
     "sampler.title": "СЭМПЛЕР · SD + РЕСЕМПЛ",
-    "sampler.recIdle": "ЗАП — кнопка или клавиша R: запись выхода, затем PAD",
+    "sampler.recIdle": "ЗАП — кнопка или Shift+R: запись выхода, затем PAD",
     "sampler.recActive": "● ЗАП {s} с / 30 с",
     "sampler.loop": "ЦИКЛ",
     "sampler.oneShot": "ОДИН-ШОТ",
     "sampler.pad": "PAD {n}",
     "sampler.empty": "пусто · нажми ЗАП",
     "sampler.dur": "{s} с",
-    "sampler.hint1": "клик по пэду = играть · двойной клик = ЦИКЛ · R = ЗАП · клавиши 1–4 = пэды",
+    "sampler.hint1": "клик по пэду = играть · двойной клик = ЦИКЛ · Shift+R = ЗАП · клавиши 1–4 = пэды",
     "sampler.hint2": "записанный сэмпл можно сразу играть/зациклить и сохранить на SD (в демо — в памяти)",
     "daw.title": "DAW · USB HID + MIDI",
     "daw.hint": "Транспорт: ИГРА / СТОП · 16 энкодеров = CC · Web MIDI in/out",
@@ -316,7 +316,7 @@ const I18N = {
     "a11y.micGain": "Microphone gain",
     "a11y.play": "Play or stop the sequencer (SPACE)",
     "a11y.stop": "Stop the sequencer",
-    "a11y.rec": "Record output to a pad (R)",
+    "a11y.rec": "Record output to a pad (Shift+R)",
     "a11y.mic": "Toggle microphone",
     "a11y.beatbox": "Beatbox: tap for 4 seconds, hits become steps",
     "a11y.recMic": "Record microphone to a pad, up to 30 seconds",
@@ -481,14 +481,14 @@ const I18N = {
     "unit.ms": "ms",
     "unit.sec": "s",
     "sampler.title": "SAMPLER · SD + RESAMPLE",
-    "sampler.recIdle": "REC — button or key R: record output, then PAD",
+    "sampler.recIdle": "REC — button or Shift+R: record output, then PAD",
     "sampler.recActive": "● REC {s} s / 30 s",
     "sampler.loop": "LOOP",
     "sampler.oneShot": "ONE-SHOT",
     "sampler.pad": "PAD {n}",
     "sampler.empty": "empty · hit REC",
     "sampler.dur": "{s} s",
-    "sampler.hint1": "click pad = play · double click = LOOP · R = REC · keys 1–4 = pads",
+    "sampler.hint1": "click pad = play · double click = LOOP · Shift+R = REC · keys 1–4 = pads",
     "sampler.hint2": "a recorded sample can be played/looped right away and saved to SD (in-memory in the demo)",
     "daw.title": "DAW · USB HID + MIDI",
     "daw.hint": "Transport: PLAY / STOP · 16 encoders = CC · Web MIDI in/out",
@@ -1017,7 +1017,24 @@ function onMidi(msg){
 }
 
 /* ---------- keyboard ---------- */
-const QWERTY=["KeyA","KeyW","KeyS","KeyE","KeyD","KeyF","KeyT","KeyG","KeyY","KeyH","KeyU","KeyJ","KeyK","KeyO","KeyL","KeyP","Semicolon"];
+// Раскладка Lapka-42: 6 колонок × 3 ряда + 3 клавиши больших пальцев на половину.
+// Физическая клавиша компьютера → виртуальная клавиша с ТОЙ ЖЕ легендой и на ТОЙ ЖЕ стороне.
+// (Раньше QWERTY-массив вёл все 17 букв на левую половину: J/O подсвечивали П/О слева — исправлено.)
+const CODE_TO_MIDI = new Map();
+const LAPKA_KEYMAP = {
+  left: [
+    ["L_K10","Tab",null],["L_K08","Й","KeyQ"],["L_K04","Ц","KeyW"],["L_K01","У","KeyE"],["L_K02","К","KeyR"],["L_K03","Е","KeyT"],
+    ["L_K16","Esc",null],["L_K14","Ф","KeyA"],["L_K09","Ы","KeyS"],["L_K05","В","KeyD"],["L_K06","А","KeyF"],["L_K07","П","KeyG"],
+    ["L_K19","⇧",null],["L_K17","Я","KeyZ"],["L_K15","Ч","KeyX"],["L_K11","С","KeyC"],["L_K12","М","KeyV"],["L_K13","И","KeyB"],
+    ["L_K18","Alt",null],["L_K20","Fn",null],["L_K21","Ctrl",null]
+  ],
+  right: [
+    ["R_K03","Н","KeyY"],["R_K02","Г","KeyU"],["R_K01","Ш","KeyI"],["R_K04","Щ","KeyO"],["R_K08","З","KeyP"],["R_K10","Х","BracketLeft"],
+    ["R_K07","Р","KeyH"],["R_K06","О","KeyJ"],["R_K05","Л","KeyK"],["R_K09","Д","KeyL"],["R_K14","Ж","Semicolon"],["R_K16","Э","Quote"],
+    ["R_K13","Т","KeyN"],["R_K12","Ь","KeyM"],["R_K11","Б","Comma"],["R_K15","Ю","Period"],["R_K17",".","Slash"],["R_K19","⇧",null],
+    ["R_K18","⏎",null],["R_K20","⌫",null],["R_K21","↑",null]
+  ]
+};
 const pressed=new Map(), keyEls=new Map();
 // Lapka-42: точные позиции/углы клавиш из spec/panel-spec-v0.4.json (как в 3D-модели).
 // Координаты — локальные для половины 180×190 мм: x от левого края платы, y от задней кромки.
@@ -1026,23 +1043,23 @@ const LAPKA_KEYS = {
   right: [{id:"R_K01",x:104.99,y:100.12,a:-13.0}, {id:"R_K02",x:85.63,y:110.67,a:-18.0}, {id:"R_K03",x:68.51,y:116.23,a:-18.0}, {id:"R_K04",x:127.01,y:101.13,a:-8.0}, {id:"R_K05",x:108.81,y:116.69,a:-13.0}, {id:"R_K06",x:90.88,y:126.84,a:-18.0}, {id:"R_K07",x:73.76,y:132.40,a:-18.0}, {id:"R_K08",x:149.22,y:111.03,a:-3.0}, {id:"R_K09",x:129.37,y:117.96,a:-8.0}, {id:"R_K10",x:167.20,y:110.09,a:-3.0}, {id:"R_K11",x:112.63,y:133.25,a:-13.0}, {id:"R_K12",x:96.14,y:143.01,a:-18.0}, {id:"R_K13",x:79.02,y:148.57,a:-18.0}, {id:"R_K14",x:150.11,y:128.00,a:-3.0}, {id:"R_K15",x:131.74,y:134.79,a:-8.0}, {id:"R_K16",x:168.09,y:127.06,a:-3.0}, {id:"R_K17",x:151.00,y:144.98,a:-3.0}, {id:"R_K18",x:94.07,y:165.76,a:-18.0}, {id:"R_K19",x:168.98,y:144.04,a:-3.0}, {id:"R_K20",x:76.20,y:173.35,a:-28.0}, {id:"R_K21",x:59.92,y:183.92,a:-38.0}]
 };
 function buildKeys(){
-  // Два кластера Lapka-42: не ровная сетка, а точная раскладка ±18° из spec (L_K01…L_K21 / R_K01…R_K21).
-  // Раньше здесь были ровные ряды 3×7, повёрнутые целиком — это не совпадало с 3D-моделью.
-  const LABELS = {
-    left: ["Й","Ц","У","К","Е","Н","Г","Ф","Ы","В","А","П","Р","О","Я","Ч","С","М","И","Т","Ь"],
-    right: ["Ш","Щ","З","Х","Ъ","Ж","Э","Л","Д","Ж","Э","Ю","Б","⇧","Ё",",",".","/","⏎","⏫","⌫"],
-  };
+  // Lapka-42: точные позиции/углы из spec (L_K01…L_K21 / R_K01…R_K21), но легенды — по 6×3+3:
+  // 6 колонок × 3 ряда + 3 thumb-клавиши на половину; J/O/K/L и т.д. — на правой половине.
+  // MIDI: левая 48…68, правая 69…89; порядок — визуальные ряды (слева направо, сверху вниз).
+  if (typeof CODE_TO_MIDI !== "undefined") CODE_TO_MIDI.clear();
   for (const side of ["left","right"]){
     const host=$(side==="left"?"keysLeft":"keysRight");
     host.innerHTML=""; host.className="keys lapka " + side;
     const pad=document.createElement("div"); pad.className="lapka-pad"; pad.dataset.half=side;
     pad.title = "Lapka-42 — раскладка как на 3D-модели / 3D layout";
     const base = side==="left" ? 48 : 69;
-    LAPKA_KEYS[side].forEach((k,i)=>{
-      const midi=base+i, label=LABELS[side][i];
+    const byId = Object.fromEntries(LAPKA_KEYS[side].map(k=>[k.id,k]));
+    LAPKA_KEYMAP[side].forEach(([id,label,code],i)=>{
+      const k=byId[id]; if(!k){ console.warn("Lapka key missing",id); return; }
+      const midi=base+i;
       const b=document.createElement("button"); b.className="glabel";
       b.innerHTML=`<b>${label}</b><i>${noteName(midi)}</i>`;
-      b.dataset.midi=midi; b.dataset.keyId=k.id; b.dataset.x=k.x; b.dataset.y=k.y; b.dataset.a=k.a;
+      b.dataset.midi=midi; b.dataset.keyId=id; b.dataset.code=code||""; b.dataset.x=k.x; b.dataset.y=k.y; b.dataset.a=k.a;
       b.dataset.gx=(k.x + (side==='left' ? 10 : 190)).toFixed(2);  // мировая X для 16 групп шагов
       // Позиция по центру клавиши; угол — как в spec/3D (положительный = по часовой на виде сверху).
       b.style.left=(k.x/180*100).toFixed(3)+"%";
@@ -1050,6 +1067,7 @@ function buildKeys(){
       b.style.setProperty("--a", k.a+"deg");
       const ka=t("a11y.key",{l:label,note:noteName(midi)}); b.setAttribute("aria-label",ka); b.title=ka;
       bindKey(b,midi); pad.appendChild(b); keyEls.set(midi,b);
+      if(code) CODE_TO_MIDI.set(code,midi);
     });
     host.appendChild(pad);
   }
@@ -1113,13 +1131,13 @@ const noteName=(m)=>{const n=["C","C#","D","D#","E","F","F#","G","G#","A","A#","
 function markKey(midi,on){ const el=keyEls.get(midi); if(el){ el.classList.toggle("on",on); el.setAttribute("aria-pressed",on?"true":"false"); } }
 addEventListener("keydown",(e)=>{
   if(e.repeat) return;
-  const n=QWERTY.indexOf(e.code);
-  if(n>=0 && !e.metaKey && !e.ctrlKey){ const midi=48+n; noteOn(midi,0.8); pressed.set(e.code,midi); markKey(midi,true); e.preventDefault(); }
+  const keyMidi=CODE_TO_MIDI.get(e.code);
+  if(keyMidi!=null && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey){ noteOn(keyMidi,0.8); pressed.set(e.code,keyMidi); markKey(keyMidi,true); e.preventDefault(); }
   if(e.code==="Space"){ state.playing?stopSeq():startSeq(); e.preventDefault(); }
-  if(e.code==="KeyR" && !e.metaKey && !e.ctrlKey){ toggleRec(); e.preventDefault(); }
+  if(e.shiftKey && e.code==="KeyR" && !e.metaKey && !e.ctrlKey){ toggleRec(); e.preventDefault(); }
   if(["Digit1","Digit2","Digit3","Digit4"].includes(e.code)){ if(state.mode===4){ state.extSel=+e.code.slice(-1)-1; paintKnobs(); save(); } else playPad(+e.code.slice(-1)-1); e.preventDefault(); }
   if(state.mode===4 && ["Digit5","Digit6","Digit7","Digit8"].includes(e.code)){ state.extSel=+e.code.slice(-1)-1; paintKnobs(); save(); e.preventDefault(); }
-  if(e.code==="KeyM" && !e.metaKey && !e.ctrlKey){ state.modOn=!state.modOn; save(); flashMsg(state.modOn?t("msg.modOn"):t("msg.modOff")); e.preventDefault(); }
+  if(e.shiftKey && e.code==="KeyM" && !e.metaKey && !e.ctrlKey){ state.modOn=!state.modOn; save(); flashMsg(state.modOn?t("msg.modOn"):t("msg.modOff")); e.preventDefault(); }
   if(e.code==="Home" && !e.metaKey && !e.ctrlKey){ goHome(); e.preventDefault(); }
   if(e.code==="PageUp"){ state.page=(state.page+4)%5; paintKnobs(); syncPageChips(); if(state.page===2&&TEST)TEST.env=true; e.preventDefault(); }
   if(e.code==="PageDown"){ state.page=(state.page+1)%5; paintKnobs(); syncPageChips(); if(state.page===2&&TEST)TEST.env=true; e.preventDefault(); }
