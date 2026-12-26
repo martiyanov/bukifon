@@ -21,6 +21,8 @@ html,body{height:100%;margin:0;background:#15171b;color:#eaeaea;overflow:hidden;
 .label-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .lbl{background:rgba(13,15,18,.82);border:1px solid #3a3f46;color:#e8e4d8;border-radius:8px;padding:4px 9px;font-size:12px;white-space:nowrap;backdrop-filter:blur(4px);pointer-events:none;transform:translate(-50%,-50%)}
 .lbl.gold{border-color:#6a5a32;color:#f0d59b}.lbl.blue{border-color:#2f4a63;color:#b5d8ff}.lbl.accent{border-color:#6b4a25;color:#ffd39a}.lbl.muted{color:#aab0b6}
+.lbl.conn{font-size:11px;padding:2px 6px;border-color:#7a6030;color:#ffe0a0;background:rgba(20,15,6,.9)}.lbl.conn.major{border-color:#e8b047;color:#fff0c8}.lbl.cable{font-size:11px;padding:2px 6px;border-color:#345660;color:#bfe9f2;background:rgba(8,18,22,.88)}.lbl.proposed{border-color:#ff5ad1;color:#ffd2f3;background:rgba(40,8,30,.92)}
+select{font:inherit;color:#e6e8ea;background:#22262b;border:1px solid #363b42;border-radius:8px;padding:4px 6px}
 .topbar{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:linear-gradient(180deg,rgba(12,13,15,.92),rgba(12,13,15,0));pointer-events:none}
 .topbar a,.topbar span{pointer-events:auto}
 .brand{font-weight:800;letter-spacing:.3px}.brand small{font-weight:500;color:#8f969d;margin-left:6px}
@@ -57,28 +59,30 @@ input[type=range]{width:100%;accent-color:#e8b047}
 <div id="status"></div>
 <div class="topbar">
   <div class="brand">BUKIFON <small>3D prototype · visual concept</small></div>
-  <div class="topnav"><span class="badge">v0.64.0 · not for order</span><a href="../">← site</a><a href="../#crowdfunding">crowdfunding</a><a href="../../virtual/" hreflang="ru">Русский</a></div>
+  <div class="topnav"><span class="badge">v0.65.0 · not for order</span><a href="../">← site</a><a href="../#crowdfunding">crowdfunding</a><a href="../../virtual/" hreflang="ru">Русский</a></div>
 </div>
 <div class="panel" id="controls">
   <div class="row"><strong style="width:100%;font-size:12px;color:#979ea6">VIEW</strong>
-    <button class="t" data-view="hero" aria-pressed="false" aria-label="Raкурс: герой">Hero</button><button class="t" data-view="top" aria-pressed="false">Top</button><button class="t" data-view="rear" aria-pressed="false">Rear</button><button class="t" data-view="boards" aria-pressed="false">Boards</button><button class="t" data-view="exploded" aria-pressed="false">Exploded</button><button class="t" data-view="cutaway" aria-pressed="false">Core</button>
+    <button class="t" data-view="hero" aria-pressed="false" aria-label="Raкурс: герой">Hero</button><button class="t" data-view="top" aria-pressed="false">Top</button><button class="t" data-view="rear" aria-pressed="false">Rear</button><button class="t" data-view="boards" aria-pressed="false">Boards</button><button class="t" data-view="exploded" aria-pressed="false">Exploded</button><button class="t" data-view="cutaway" aria-pressed="false">Core</button><button class="t" data-view="cables" aria-pressed="false">Wiring</button>
   </div>
   <div class="row">
-    <button class="t" id="btnCase" aria-pressed="false">Case: solid</button><button class="t" id="btnBoards" aria-pressed="false">Boards</button><button class="t" id="btnLabels" aria-pressed="true">Labels</button><button class="t" id="btnUI" aria-pressed="true">Keys</button>
+    <button class="t" id="btnCase" aria-pressed="false">Case: solid</button><button class="t" id="btnBoards" aria-pressed="false">Boards</button><button class="t" id="btnLabels" aria-pressed="true">Labels</button><button class="t" id="btnUI" aria-pressed="true">Keys</button><button class="t" id="btnCables" aria-pressed="false">Cables</button>
   </div>
   <div class="row" style="align-items:center"><span class="small" style="width:100%">Explode layers</span><input id="explode" type="range" min="0" max="100" value="0" aria-label="Explode layers"></div>
-  <div class="row" style="margin-bottom:0"><label class="small"><input type="checkbox" id="auto"> auto-rotate</label></div>
+  <div class="row" style="margin-bottom:0"><label class="small">Screen: <select id="screenSel" aria-label="Firmware screen: MAIN or FX"><option value="main">MAIN (UI800)</option><option value="fx">FX (UI800)</option></select></label><label class="small" style="margin-left:10px"><input type="checkbox" id="auto"> auto-rotate</label></div>
   <div class="small" style="margin-top:8px">Drag — orbit · wheel — zoom · right-drag — pan.</div>
 </div>
 <div class="panel" id="info">
   <h3>What you see</h3>
   <p style="margin:4px 0 6px">B-light, 380×210, 8° wedge: <strong>42 Lapka-42 keys</strong>, <strong>16 encoders</strong>, 5″ 800×480, 10 jacks, 2 faders, microphone.</p>
   <div class="legend"><span><i style="background:#e8b047"></i>CORE-2 · 200×108 · 6 layers</span><span><i style="background:#5a9bd8"></i>PANEL-2 · 2×180×190 · 4 layers</span><span><i style="background:#b98a4a"></i>PWR-2 · 90×70 · 2 oz</span></div>
-  <p><strong>Boards and “routing” are a visual concept.</strong> Traces are decorative; real routing (B-09) is still ahead. The case and layout are real (B-light STL + spec v0.4).</p>
+  <p><strong>Boards: a block/connector map — not routing.</strong> Random “traces” are gone; real routing (B-09) is still ahead. The case, keys and layout are real (B-light STL + spec v0.4); <strong>key overlaps: 0</strong> (checked in tools/test_virtual.js).</p>
+  <p><strong>The “Wiring” layer</strong> shows proposed cables between connectors (anchors from rev1 scaffolds; to be confirmed on the routed PCB): <span style="color:#b58cff">FFC-40 LCD</span>, <span style="color:#52c7e8">IDC-16 digital/power</span>, <span style="color:#e8b047">IDC-26 analog</span>, <span style="color:#6fe08a">IDC-6 MEMS</span>, <span style="color:#ff9a4d">IDC-20 power</span>, <span style="color:#ff6a5a">IDC-12 control</span>; <span style="color:#ff5ad1">pink = PANEL-2 right inter-board link, which does NOT exist in rev1/schematic yet (needs a decision)</span>.</p>
+  <p><strong>Software on screen:</strong> the “Screen” switch shows a render of the firmware UI800 — <strong>MAIN</strong> or <strong>FX</strong> (8th tab, digits on the selected encoder). This is a host render; on hardware — after P1.</p>
   <h3>What to approve</h3>
-  <ul><li>Case look and proportions</li><li>Placement of knobs, keys, screen, faders, jacks</li><li>Legibility and character of the front panel</li><li>Board layout: CORE-2, two PANEL-2, PWR-2</li></ul>
+  <ul><li>Case look and proportions</li><li>Placement of knobs, keys, screen, faders, jacks</li><li>Legibility and character of the front panel</li><li>Board layout: CORE-2, two PANEL-2, PWR-2</li><li><strong>Wiring:</strong> cable routes and especially the right PANEL-2 inter-board link (missing in rev1 — shown as a proposal)</li><li><strong>Software:</strong> MAIN / FX (UI800) on the screen</li></ul>
   <p class="small">Feedback — via <a href="https://github.com/martiyanov/bukifon/issues">GitHub Issues</a> or <a href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">backlog</a> (B-85…).</p>
-  <p class="small"><a href="../../assets/virtual/render-iso-gpu.jpg">Still render (GPU, Blender)</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/99-virtual-prototype.md">How it is made</a></p>
+  <p class="small"><a href="../../assets/virtual/render-iso-gpu.jpg">Still render (GPU, Blender)</a> · <a href="../../assets/virtual/bukifon-b-light-assembly.blend">Blender file (.blend)</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/99-virtual-prototype.md">How it is made</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/108-board-interconnect.md">Wiring map</a></p>
 </div>
 <script type="importmap">{"imports":{"three":"../../assets/virtual/vendor/three.module.js"}}</script>
 <script type="module" src="../../assets/virtual/viewer.js"></script>

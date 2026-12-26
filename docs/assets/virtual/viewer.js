@@ -15,9 +15,9 @@ const statusEl = el('status');
 
 const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let needsRender = true; const requestRender = () => { needsRender = true; };
-const state = { view: 'hero', caseMode: 0, explode: 0, labels: true, boards: true, ui: true, auto: false, ready: false, hidePanelPCB: false };
+const state = { view: 'hero', caseMode: 0, explode: 0, labels: true, boards: true, ui: true, cables: false, screen: 'main', auto: false, ready: false, hidePanelPCB: false };
 
-let renderer, labelRenderer, scene, camera, controls, root, groups = {}, pcbMats = [], screenMesh, keyMat, caseMat, panelMat, labelObjs = [];
+let renderer, labelRenderer, scene, camera, controls, root, groups = {}, pcbMats = [], screenMesh, screenTexMain, screenTexFx, keyMat, caseMat, panelMat, labelObjs = [], connLabelObjs = [];
 let exploded = { ui: 0, panelPCB: 0, core: 0, pwr: 0 };
 let baseY = {};
 
@@ -127,8 +127,25 @@ async function init() {
   // keys (42) from spec
   for (const k of data.keys) {
     const m = new THREE.Mesh(gKey, keyMat); m.castShadow = true; m.receiveShadow = true;
-    m.position.set(k.x, k.y, 63.06); m.rotation.z = THREE.MathUtils.degToRad(-k.a); uiLocal.add(m);
+    m.position.set(k.x, k.y, 63.06); m.rotation.z = THREE.MathUtils.degToRad(k.a); uiLocal.add(m);  // +angle: spec angle is CW in Y-down; fixes key overlaps
   }
+  // key-overlap audit (SAT, actual angle sign used above): must stay 0.
+  function keyRectsOverlap(ka, kb, sign) {
+    const poly = (k) => { const a = sign * k.a * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a), w = 17.5 / 2, h = 16.5 / 2; return [[-w,-h],[w,-h],[w,h],[-w,h]].map(([dx,dy]) => [k.x + dx*c - dy*sn, k.y + dx*sn + dy*c]); };
+    const p = poly(ka), q = poly(kb); let sep = false;
+    for (const r of [p, q]) for (let i = 0; i < 4; i++) {
+      const x1 = r[i][0], y1 = r[i][1], x2 = r[(i+1)%4][0], y2 = r[(i+1)%4][1];
+      const ax = -(y2 - y1), ay = x2 - x1; let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+      for (const [x,y] of p) { const v = ax*x + ay*y; a0 = Math.min(a0,v); a1 = Math.max(a1,v); }
+      for (const [x,y] of q) { const v = ax*x + ay*y; b0 = Math.min(b0,v); b1 = Math.max(b1,v); }
+      if (a1 <= b0 + 1e-9 || b1 <= a0 + 1e-9) { sep = true; break; }
+    }
+    return !sep;
+  }
+  let keyOverlaps = 0;
+  for (let i = 0; i < data.keys.length; i++) for (let j = i + 1; j < data.keys.length; j++) if (keyRectsOverlap(data.keys[i], data.keys[j], 1)) keyOverlaps++;
+  state.keyOverlaps = keyOverlaps;
+
   // encoders (16)
   for (let i = 0; i < data.encoders.length; i++) {
     const e = data.encoders[i]; const g = new THREE.Group(); g.position.set(e.x, e.y, 63.0);
@@ -139,9 +156,10 @@ async function init() {
     g.rotation.z = ((i * 47) % 360 - 180) * Math.PI / 180; uiLocal.add(g);
   }
   // screen
-  const screenTex = await new THREE.TextureLoader().loadAsync(A + 'screen.jpg'); screenTex.colorSpace = THREE.SRGBColorSpace; screenTex.center.set(0.5, 0.5); screenTex.rotation = Math.PI;
+  screenTexMain = await new THREE.TextureLoader().loadAsync(A + 'screen-main.jpg'); screenTexFx = await new THREE.TextureLoader().loadAsync(A + 'screen-fx.jpg');
+  for (const tx of [screenTexMain, screenTexFx]) { tx.colorSpace = THREE.SRGBColorSpace; tx.center.set(0.5, 0.5); tx.rotation = Math.PI; }
   const bezel = new THREE.Mesh(new THREE.BoxGeometry(112.4, 68.8, 0.8), darkMat); bezel.position.set(data.lcd.x, data.lcd.y, 63.15); bezel.castShadow = true; uiLocal.add(bezel);
-  screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(data.lcd.w, data.lcd.h), new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false }));
+  screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(data.lcd.w, data.lcd.h), new THREE.MeshBasicMaterial({ map: screenTexMain, toneMapped: false }));
   screenMesh.position.set(data.lcd.x, data.lcd.y, 63.62); uiLocal.add(screenMesh);
   // faders (2)
   data.faders.forEach((f, i) => {
@@ -207,6 +225,52 @@ async function init() {
   label(L('5″ 800×480', '5″ 800×480'), 190, 92, 70, 'accent', uiLocal);
   label('42× Lapka-42', 85, 155, 76, 'accent', uiLocal);
 
+  // ----- cables & connector map (world mm; proposal based on rev1 connector coords)
+  groups.cables = new THREE.Group(); root.add(groups.cables);
+  groups.connLabels = new THREE.Group(); root.add(groups.connLabels);
+  const CABLE_R = { idc26: 2.2, idc20: 2.0, idc16: 1.7, idc12: 1.4, ffc40: 1.6, idc6: 1.0, proposed: 0.9 };
+  const CABLE_NAME = {
+    ffc40: L('FFC-40 LCD', 'FFC-40 LCD'),
+    idc16: L('IDC-16 цифра/питание', 'IDC-16 digital/power'),
+    idc26: L('IDC-26 аналог', 'IDC-26 analog'),
+    idc6: L('IDC-6 MEMS mic', 'IDC-6 MEMS mic'),
+    idc20: L('IDC-20 питание', 'IDC-20 power'),
+    idc12: L('IDC-12 управление', 'IDC-12 control'),
+    proposed: L('⚠ межплатный шов — проект', '⚠ inter-board link — proposal')
+  };
+  function makeConnLabel(text, x, y, z, cls, parent) {
+    const d = document.createElement('div'); d.className = 'lbl ' + cls; d.textContent = text;
+    const o = new CSS2DObject(d); o.position.set(x, y, z); parent.add(o); return o;
+  }
+  const connById = {}; for (const c of (data.connectors || [])) connById[c.id] = c;
+  // small connector blocks at the anchor positions
+  const connMatMajor = new THREE.MeshStandardMaterial({ color: 0x3a3220, emissive: 0x8a6a25, emissiveIntensity: 0.55, roughness: 0.5, metalness: 0.35 });
+  const connMatMinor = new THREE.MeshStandardMaterial({ color: 0x2a2c2f, emissive: 0x4a4430, emissiveIntensity: 0.3, roughness: 0.6, metalness: 0.3 });
+  const majorConn = new Set(['J12','J13','J14','J16','J15','J19','J17','J18','J3','J4']);
+  for (const c of (data.connectors || [])) {
+    const sz = { idc26: [12, 5, 3.2], idc20: [10, 5, 3.2], idc16: [9, 4.4, 3], idc12: [7, 4.0, 2.8], ffc40: [8, 5, 2.6], fpc: [8, 4.5, 2.2], idc6: [7, 3, 2.4] }[c.kind] || [8, 4, 3];
+    const m = new THREE.Mesh(new THREE.BoxGeometry(sz[0], sz[2], sz[1]), majorConn.has(c.id) ? connMatMajor : connMatMinor);
+    m.position.set(c.x, c.y, c.z - (c.board === 'panelL' ? 1.2 : -1.2)); m.castShadow = false; groups.cables.add(m);
+  }
+  // cable tubes + labels
+  for (const cb of (data.cables || [])) {
+    const pts = cb.points.map((p) => new THREE.Vector3(p[0], p[1], p[2]));
+    const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.35);
+    const geo = new THREE.TubeGeometry(curve, 48, CABLE_R[cb.kind] || 1.4, 8, false);
+    const col = new THREE.Color(cb.color || '#e8b047');
+    const mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.45, metalness: 0.15, emissive: col.clone().multiplyScalar(cb.status === 'proposed' ? 0.35 : 0.16), transparent: cb.status === 'proposed', opacity: cb.status === 'proposed' ? 0.85 : 1.0 });
+    const mesh = new THREE.Mesh(geo, mat); mesh.renderOrder = 3; groups.cables.add(mesh);
+    const mid = curve.getPoint(0.5);
+    const off = ({ lcd: [0, 15, 8], dig: [8, -17, 8], ana: [-26, 11, 10], mems: [10, 17, 8], pwr20: [-16, -15, 8], pwr12: [20, 13, 8], 'right-dig': [-40, 18, 8], 'right-ana': [-40, 12, 8] })[cb.id] || [0, 12, 8];
+    let txt = (CABLE_NAME[cb.kind] || cb.id);
+    if (cb.status === 'proposed') txt = L('⚠ межплатный шов PANEL-2 right — в rev1/схеме НЕТ (проект)', '⚠ PANEL-2 right inter-board link — missing in rev1/schematic (proposal)');
+    else if (cb.from === cb.to) txt = cb.from + ' panel → ' + cb.to + ' core · ' + txt;
+    else txt = cb.from + ' → ' + cb.to + ' · ' + txt;
+    const lbl = makeConnLabel(txt, mid.x + off[0], mid.y + off[1], mid.z + off[2], 'cable' + (cb.status === 'proposed' ? ' proposed' : ''), groups.connLabels);
+    connLabelObjs.push(lbl);
+  }
+  groups.cables.visible = false; groups.connLabels.visible = false;
+
   // ----- apply modes/views
   setCaseMode(state.caseMode);
   setBoards(state.boards);
@@ -231,7 +295,7 @@ function setCaseMode(mode) {
 function applyOpacity(mat, o) { if (!mat) return; mat.transparent = o < 1; mat.opacity = o; mat.depthWrite = o > 0.5; mat.needsUpdate = true; }
 function setBoards(on) { state.boards = !!on; for (const k of ['core', 'pwr']) if (groups[k]) groups[k].visible = state.boards; if (groups.panelPCB) groups.panelPCB.visible = state.boards && !state.hidePanelPCB; syncAria(); requestRender(); }
 function setUI(on) { state.ui = !!on; if (groups.ui) groups.ui.visible = state.ui && state.caseMode !== 2; syncAria(); requestRender(); }
-function setLabels(on) { state.labels = !!on; for (const o of labelObjs) o.visible = state.labels; if (groups.labels) groups.labels.visible = state.labels; syncAria(); requestRender(); }
+function setLabels(on) { state.labels = !!on; for (const o of labelObjs) o.visible = state.labels; if (groups.labels) groups.labels.visible = state.labels; syncConnLabels(); syncAria(); requestRender(); }
 function setExplode(v) {
   state.explode = Math.max(0, Math.min(1, +v || 0)); const e = state.explode;
   if (groups.ui) groups.ui.position.z = 72 * e;
@@ -247,27 +311,36 @@ function setAuto(on) {
   if (el('auto')) el('auto').checked = want;
   syncAria(); requestRender();
 }
+function syncConnLabels() { if (groups.connLabels) groups.connLabels.visible = !!(state.labels && state.cables); }
+function setCables(on) { state.cables = !!on; if (groups.cables) groups.cables.visible = state.cables; syncConnLabels(); syncAria(); requestRender(); }
+function setScreen(name) {
+  state.screen = name === 'fx' ? 'fx' : 'main';
+  if (screenMesh) { screenMesh.material.map = state.screen === 'fx' ? screenTexFx : screenTexMain; screenMesh.material.needsUpdate = true; }
+  const sel = el('screenSel'); if (sel) sel.value = state.screen;
+  requestRender();
+}
 function syncAria() {
   document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === state.view ? 'true' : 'false'));
-  const map = { btnCase: true, btnLabels: state.labels, btnBoards: state.boards, btnUI: state.ui };
+  const map = { btnCase: true, btnLabels: state.labels, btnBoards: state.boards, btnUI: state.ui, btnCables: state.cables };
   for (const [id, v] of Object.entries(map)) { const b = el(id); if (b) b.setAttribute('aria-pressed', v === undefined ? 'false' : (id === 'btnCase' ? 'false' : (v ? 'true' : 'false'))); }
 }
 
 const VIEWS = {
-  hero: { pos: [-235, -310, 410], target: [178, 105, 40], caseMode: 0, explode: 0, ui: true, boards: true, labels: false },
-  top: { pos: [190, 105, 900], target: [190, 105, 40], caseMode: 0, explode: 0, ui: true, boards: true, labels: false },
-  rear: { pos: [560, 560, 380], target: [190, 105, 38], caseMode: 0, explode: 0, ui: true, boards: true, labels: false },
-  boards: { pos: [-225, -330, 375], target: [190, 105, 44], caseMode: 1, explode: 0, ui: true, boards: true, labels: true },
-  exploded: { pos: [-390, -480, 560], target: [190, 105, 104], caseMode: 0, explode: 1, ui: true, boards: true, labels: true },
-  cutaway: { pos: [-150, -235, 235], target: [205, 105, 24], caseMode: 2, explode: 0, ui: false, boards: true, labels: true },
+  hero: { pos: [-235, -310, 410], target: [178, 105, 40], caseMode: 0, explode: 0, ui: true, boards: true, labels: false, cables: false },
+  top: { pos: [190, 105, 900], target: [190, 105, 40], caseMode: 0, explode: 0, ui: true, boards: true, labels: false, cables: false },
+  rear: { pos: [560, 560, 380], target: [190, 105, 38], caseMode: 0, explode: 0, ui: true, boards: true, labels: false, cables: false },
+  boards: { pos: [-225, -330, 375], target: [190, 105, 44], caseMode: 1, explode: 0, ui: true, boards: true, labels: true, cables: true },
+  exploded: { pos: [-390, -480, 560], target: [190, 105, 104], caseMode: 0, explode: 1, ui: true, boards: true, labels: true, cables: false },
+  cutaway: { pos: [-150, -235, 235], target: [205, 105, 24], caseMode: 2, explode: 0, ui: false, boards: true, labels: true, cables: true },
+  cables: { pos: [-180, -285, 270], target: [190, 105, 34], caseMode: 1, explode: 0, ui: false, boards: true, labels: true, cables: true },
 };
 function applyView(name, instant = false) {
   const v = VIEWS[name] || VIEWS.hero; state.view = name;
   setAuto(false);
-  state.hidePanelPCB = (name === 'cutaway' || name === 'boards');
+  state.hidePanelPCB = (name === 'cutaway' || name === 'boards' || name === 'cables');
   camera.up.set(0, name === 'top' ? -1 : 0, name === 'top' ? 0 : 1);
   if (groups.pwr) { groups.pwr.position.x = (name === 'cutaway') ? 120 : 0; groups.pwr.position.y = (name === 'cutaway') ? 55 : 0; }
-  setCaseMode(v.caseMode); setExplode(v.explode); setBoards(v.boards); setUI(v.ui); setLabels(v.labels);
+  setCaseMode(v.caseMode); setExplode(v.explode); setBoards(v.boards); setUI(v.ui); setLabels(v.labels); setCables(v.cables);
   camera.position.set(...v.pos); controls.target.set(...v.target); controls.update();
   document.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === name));
   syncAria(); requestRender();
@@ -293,10 +366,12 @@ el('btnCase')?.addEventListener('click', () => setCaseMode((state.caseMode + 1) 
 el('btnLabels')?.addEventListener('click', () => setLabels(!state.labels));
 el('btnBoards')?.addEventListener('click', () => setBoards(!state.boards));
 el('btnUI')?.addEventListener('click', () => setUI(!state.ui));
+el('btnCables')?.addEventListener('click', () => setCables(!state.cables));
+el('screenSel')?.addEventListener('change', (e) => setScreen(e.target.value));
 el('auto')?.addEventListener('change', (e) => setAuto(e.target.checked));
 el('explode')?.addEventListener('input', (e) => { setExplode(+e.target.value / 100); state.view = 'custom'; document.querySelectorAll('[data-view]').forEach((b) => b.classList.remove('active')); });
 document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => applyView(b.dataset.view)));
 
-window.__virtual = { state, applyView, setCase: (m) => setCaseMode(m), setExplode, setBoards, setUI, setLabels, setAuto, setCamera: (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); }, hideOverlay: (h) => { document.querySelectorAll('.overlay').forEach((e) => (e.style.display = h ? 'none' : '')); } };
+window.__virtual = { state, applyView, setCase: (m) => setCaseMode(m), setExplode, setBoards, setUI, setLabels, setCables, setScreen, setAuto, setCamera: (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); }, hideOverlay: (h) => { document.querySelectorAll('.overlay').forEach((e) => (e.style.display = h ? 'none' : '')); } };
 
 init().catch(fail);

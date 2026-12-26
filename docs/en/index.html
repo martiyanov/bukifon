@@ -91,7 +91,7 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px}
   <nav><a href="#goal">Site goal</a><a href="#about">About</a><a href="#status">Status</a><a href="virtual/">3D</a><a href="#demo">Demo</a><a href="#fx">Effects</a><a href="#help">How to help</a><a href="#hardware">Hardware</a><a href="#cases">Cases</a><a href="#crowdfunding">Crowdfunding</a><a href="#downloads">Download</a><a href="#docs">Docs</a><a href="../" hreflang="ru">Русский</a></nav>
   <h1>Bukifon <span style="color:var(--mut);font-weight:400">/ Букифон</span></h1>
   <p class="sub">An open-source desktop <strong>synthesizer + sampler + effects unit</strong> in active development. 3D-printed case, open KiCad schematics, open C++ firmware.<br><strong>It is an open workshop:</strong> schematics, code, design and cases are ready — what is missing is hardware and your help.</p>
-  <span class="badge">v0.64.0 · in development</span><span class="badge">co-authors wanted</span><span class="badge">CERN-OHL-S-2.0</span><span class="badge">GPL-3.0-or-later</span><span class="badge">8° wedge · 380×210</span><span class="badge">Wi-Fi + BT</span><span class="badge">USB HID + MIDI + UAC2</span>
+  <span class="badge">v0.65.0 · in development</span><span class="badge">co-authors wanted</span><span class="badge">CERN-OHL-S-2.0</span><span class="badge">GPL-3.0-or-later</span><span class="badge">8° wedge · 380×210</span><span class="badge">Wi-Fi + BT</span><span class="badge">USB HID + MIDI + UAC2</span>
   <p style="margin-top:20px">
     <a class="cta" href="demo/?lang=en">Try the demo</a>
     <a class="cta alt" href="virtual/">3D prototype</a>
@@ -106,11 +106,11 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px}
   <h2>3D prototype: see it first, build it later</h2>
   <p>An interactive 3D model of the <strong>B-light</strong>: the real case (STL), 42 Lapka-42 keys, 16 encoders,
   a 5″ screen, faders, jacks and <strong>all boards</strong> — CORE-2, two PANEL-2 boards (parallel to the panel)
-  and PWR-2 — with a visual routing concept. Orbit it, switch “Ghost case”, “Boards”, “Exploded” and “Core”.</p>
+  and PWR-2 — with a block/connector map and proposed cables. Orbit it, switch “Ghost case”, “Boards”, “Wiring” and “Core”; the screen shows MAIN/FX firmware UI.</p>
   <p><a class="cta" href="virtual/">Open the 3D prototype</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/docs/99-virtual-prototype.md">How it is made →</a></p>
   <p><img src="../assets/virtual/renders/hero.jpg" alt="Bukifon 3D prototype: case, keys, knobs, screen" loading="lazy"></p>
   <p class="small"><strong>Honest:</strong> the case and layout are real (STL + spec v0.4); PCB traces are a decorative
-  concept for appearance approval — <strong>not electrically verified routing</strong> (real routing is task B-09).
+  <strong>not routing</strong> (real routing after B-09). Cables are a proposal based on rev1 connectors; <strong>PANEL-2 right has no inter-board link yet</strong> — needs a decision (B-148).
   This is a visual concept, not for order.</p>
 </section>
 
@@ -197,7 +197,7 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px}
 </section>
 
 <section id="status">
-  <h2>Status (v0.64.0) · 2026-12-26</h2>
+  <h2>Status (v0.65.0) · 2026-12-26</h2>
   <ul>
     <li><strong>In short:</strong> software, docs and design are ready; <strong>v1.0-rc is not released</strong> — bench orders, case printing and repo recreation are pending. Realistic RC horizon: 8–16 weeks (external review, 2026-12-26).</li>
     <li>✅ <strong>site (RU/EN), goal & contributors</strong>: <a href="https://bukifon.ru/">bukifon.ru</a> (HTTPS, canonical; .com → 301), RU/EN; <a href="#goal">site goal</a>, <a href="#help">how to help</a>, <a href="crowdfunding/">crowdfunding plan</a>; <a href="demo/?lang=en">/demo/</a>; <a href="https://github.com/martiyanov/bukifon/blob/main/STATUS.md">STATUS</a>, <a href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">BACKLOG</a>, <a href="https://github.com/martiyanov/bukifon/blob/main/ARCHITECTURE.md">ARCHITECTURE</a>;</li>
@@ -228,7 +228,7 @@ footer{padding:30px 0 60px;color:var(--mut);font-size:14px}
   Hologram Microcosm is reported to use an ADSP-BF707 Blackfin. Open ESP32-P4 @360 MHz benchmarks show
   ~17 % of a core for reverb, ~9.5 % for chorus, ~4 % for delay and ~2.5 % for bitcrusher — headroom for a
   minimal FX set exists, but it must be measured on our actual project (B-56/B-57).</p>
-  <p><strong>C++ host (v0.62.0):</strong> ReverbFx (Freeverb), CompressorFx (stereo-linked) and <code>Engine::processExternal</code> for AUDIO IN → FX → output. <strong>Firmware UI800 (host, v0.64.0):</strong> the 8th FX tab — 4 shapes/colours, 8 params А–З + macros, digits only on the selected encoder; <strong>417/417 tests</strong>. Remaining: EXT FX on hardware/latency (B-106).</p>
+  <p><strong>C++ host (v0.62.0):</strong> ReverbFx (Freeverb), CompressorFx (stereo-linked) and <code>Engine::processExternal</code> for AUDIO IN → FX → output. <strong>Firmware UI800 (host, v0.65.0):</strong> the 8th FX tab — 4 shapes/colours, 8 params А–З + macros, digits only on the selected encoder; <strong>417/417 tests</strong>. Remaining: EXT FX on hardware/latency (B-106).</p>
   <p><strong>Already working in the web demo:</strong> reverb, compressor, delay and drive on the FX page; the <strong>“EXT FX”</strong> button routes microphone/line input through the effects (use headphones!). <strong>Concept FX page:</strong> reverb as “space”, delay as echo bars, drive as a wave shape, compressor as “squeeze”; digits on Shift.</p>
   <p><img src="../assets/ui-fx.jpg" alt="Demo FX page: reverb, delay, drive, compressor — colour and shape; digits on Shift" loading="lazy"></p>
   <p><a class="cta" href="demo/?lang=en">Try FX in the demo</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/docs/96-effects.md">FX research →</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">Tasks B-56… →</a></p>

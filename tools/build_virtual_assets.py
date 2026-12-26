@@ -46,6 +46,46 @@ encs = SPEC["controls"]["encoders_left"] + SPEC["controls"]["encoders_right"]
 jacks = SPEC["controls"]["jacks"]
 lcd = SPEC["controls"]["lcd"]["active_cutout"]
 faders = SPEC["controls"]["faders"]
+# --- connector anchors (world mm) from hardware/*/rev1 kicad_pcb + board-fit origins ---
+# NOTE: rev1 is a scaffold: connector positions are preliminary; to be confirmed on routed PCB.
+CONNECTORS = [
+    # PANEL-2 left (origin 10,10)
+    {"id": "J12", "board": "panelL", "x": 58.5, "y": 30.5, "z": 45.9, "label": "J12 · FFC-40 LCD", "kind": "ffc40"},
+    {"id": "J13", "board": "panelL", "x": 163.5, "y": 23.5, "z": 45.9, "label": "J13 · IDC-16 цифра/питание", "kind": "idc16"},
+    {"id": "J14", "board": "panelL", "x": 30.5, "y": 23.5, "z": 45.9, "label": "J14 · IDC-26 аналог", "kind": "idc26"},
+    {"id": "J16", "board": "panelL", "x": 107.5, "y": 114.5, "z": 45.9, "label": "J16 · IDC-6 MEMS", "kind": "idc6"},
+    {"id": "J11", "board": "panelL", "x": 149.5, "y": 23.5, "z": 46.0, "label": "J11 · FPC-40 экран", "kind": "fpc"},
+    # CORE-2 (origin 90,51)
+    {"id": "J15", "board": "core", "x": 149.0, "y": 61.0, "z": 23.2, "label": "J15 · FFC-40 LCD", "kind": "ffc40"},
+    {"id": "J16", "board": "core", "x": 208.6, "y": 61.0, "z": 23.2, "label": "J16 · IDC-16 ← J13", "kind": "idc16"},
+    {"id": "J14", "board": "core", "x": 158.8, "y": 61.0, "z": 23.2, "label": "J14 · IDC-26 ← J14", "kind": "idc26"},
+    {"id": "J19", "board": "core", "x": 204.8, "y": 69.8, "z": 23.2, "label": "J19 · IDC-6 ← J16", "kind": "idc6"},
+    {"id": "J17", "board": "core", "x": 185.2, "y": 61.0, "z": 23.2, "label": "J17 · IDC-20 PWR", "kind": "idc20"},
+    {"id": "J18", "board": "core", "x": 276.6, "y": 61.0, "z": 23.2, "label": "J18 · IDC-12 CTRL", "kind": "idc12"},
+    # PWR-2 (origin 145,65)
+    {"id": "J3", "board": "pwr", "x": 162.8, "y": 75.0, "z": 10.5, "label": "J3 · IDC-20 → J17", "kind": "idc20"},
+    {"id": "J4", "board": "pwr", "x": 184.2, "y": 75.0, "z": 10.5, "label": "J4 · IDC-12 → J18", "kind": "idc12"},
+]
+# Cable centre-lines (world mm, z up). "proposed" = not in schematic/rev1 (right PANEL-2).
+CABLES = [
+    {"id": "lcd", "kind": "ffc40", "from": "J12", "to": "J15", "color": "#b58cff",
+     "points": [[58.5, 30.5, 45.7], [61, 42, 40.0], [108, 48, 32.8], [142, 57, 27.0], [149, 61, 23.4]]},
+    {"id": "dig", "kind": "idc16", "from": "J13", "to": "J16", "color": "#52c7e8",
+     "points": [[163.5, 23.5, 45.7], [168, 37, 39.5], [190, 49, 33.0], [203, 57, 28.0], [208.6, 61, 23.4]]},
+    {"id": "ana", "kind": "idc26", "from": "J14", "to": "J14", "color": "#e8b047",
+     "points": [[30.5, 23.5, 45.7], [27, 43, 39.0], [78, 46, 32.0], [140, 55, 27.5], [158.8, 61, 23.4]]},
+    {"id": "mems", "kind": "idc6", "from": "J16", "to": "J19", "color": "#6fe08a",
+     "points": [[107.5, 114.5, 45.7], [112, 122, 41.0], [155, 108, 33.0], [192, 86, 26.2], [202, 74, 24.0], [204.8, 69.8, 23.4]]},
+    {"id": "pwr20", "kind": "idc20", "from": "J17", "to": "J3", "color": "#ff9a4d",
+     "points": [[185.2, 61, 23.2], [183, 66, 18.0], [172, 71, 13.6], [162.8, 75, 11.0]]},
+    {"id": "pwr12", "kind": "idc12", "from": "J18", "to": "J4", "color": "#ff6a5a",
+     "points": [[276.6, 61, 23.2], [281, 71, 18.5], [238, 81, 14.5], [198, 80, 12.3], [184.2, 75, 11.0]]},
+    {"id": "right-dig", "kind": "proposed", "from": "seamL", "to": "seamR", "color": "#ff5ad1", "status": "proposed",
+     "points": [[184.0, 100, 45.7], [187, 97, 50.0], [193, 97, 50.0], [196.0, 100, 45.7]]},
+    {"id": "right-ana", "kind": "proposed", "from": "seamL", "to": "seamR", "color": "#ff5ad1", "status": "proposed",
+     "points": [[184.0, 146, 45.7], [187, 143, 50.0], [193, 143, 50.0], [196.0, 146, 45.7]]},
+]
+
 data = {
   "panel": {"w": 380, "h": 210, "angle_deg": 8.0},
   "keys": [{"id": k["id"], "x": k["center_mm"][0], "y": k["center_mm"][1], "a": k["angle_deg"]} for k in keys],
@@ -54,17 +94,21 @@ data = {
   "lcd": {"x": lcd["center_mm"][0], "y": lcd["center_mm"][1], "w": lcd["opening_size_mm"][0], "h": lcd["opening_size_mm"][1]},
   "faders": [{"id": f["id"], "x": f["slot"]["center_mm"][0], "y": f["slot"]["center_mm"][1]} for f in faders],
   "boards": {
-    "core": dict(board_from_fit("CORE-2", 22.0), tex="pcb_core.jpg", name="CORE-2 rev.1"),
+    "core": dict(board_from_fit("CORE-2", 22.0), tex="pcb_core.jpg", name="CORE-2 rev.3 (PRE-FREEZE)"),
     "pwr": dict(board_from_fit("PWR-2", 9.5), tex="pcb_pwr.jpg", name="PWR-2 rev.1"),
-    "panelL": dict(board_from_fit("PANEL-2-left", _panel_z), tex="pcb_panel_left.jpg", name="PANEL-2 left", mount="parallel_to_panel"),
-    "panelR": dict(board_from_fit("PANEL-2-right", _panel_z), tex="pcb_panel_right.jpg", name="PANEL-2 right", mount="parallel_to_panel")
+    "panelL": dict(board_from_fit("PANEL-2-left", _panel_z), tex="pcb_panel_left.jpg", name="PANEL-2 left rev.3", mount="parallel_to_panel"),
+    "panelR": dict(board_from_fit("PANEL-2-right", _panel_z), tex="pcb_panel_right.jpg", name="PANEL-2 right rev.3", mount="parallel_to_panel")
   },
   "panel_board": {"offset_below_panel_underside_mm": _panel_offset, "thickness_mm": _panel_t, "z_local": _panel_z, "source": "mechanical/board-fit/board-spec.json#mount_plane"},
   "board_fit_source": "mechanical/board-fit/board-spec.json (XY/габариты/толщина); z core/pwr — визуальные",
   "models": {"body_L": "models/body_L.stl", "body_R": "models/body_R.stl", "panel_L": "models/panel_L.stl",
              "panel_R": "models/panel_R.stl", "keycap": "models/keycap_v17.stl"},
   "panel_matrix": json.load(open(os.path.join(ROOT, "mechanical/generator/assembly_v05_B_light.json")))["panel_matrix"],
-  "warn": "Трассы на платах — визуальный концепт (не электрически проверенная разводка)."
+  "connectors": CONNECTORS,
+  "cables": CABLES,
+  "screen_fx": "screen-fx.jpg",
+  "screen_alt": "screen-main.jpg",
+  "warn": "На платах — карта блоков/разъёмов (НЕ трассировка). Кабели — предложение по разъёмам rev1; правая PANEL-2 пока без межплатного шва. Реальная трассировка — после B-09."
 }
 json.dump(data, open(os.path.join(OUT, "model.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
@@ -233,10 +277,116 @@ def panel_pcb(side):
 finish(panel_pcb("L"), os.path.join(OUT,"pcb_panel_left.jpg"))
 finish(panel_pcb("R"), os.path.join(OUT,"pcb_panel_right.jpg"))
 
+# ================= FLOORPLAN TEXTURES (v0.65.0) — no fake traces =================
+# Coordinates: world mm -> board-local mm -> pixels. Image top = world y high (front).
+def _fp_zone(d, x, y, w, h, bw, bh, W, H, ox, oy, label, sub="", col=(22,33,35), outline=(92,112,108), fs=22):
+    x0 = (x - ox) / bw * W; x1 = (x + w - ox) / bw * W
+    y0 = H - (y + h - oy) / bh * H; y1 = H - (y - oy) / bh * H
+    rrect(d, (x0, y0, x1, y1), 12, fill=col, outline=outline, width=2)
+    if fs and label:
+        d.text((x0 + 10, y0 + 8), label, font=font(fs), fill=(238,240,232))
+    if sub:
+        d.text((x0 + 10, y0 + 8 + fs + 2), sub, font=font(max(11, fs - 7), False), fill=(166,182,176))
+
+def _fp_conn(d, c, w, h, W, H, ox, oy, big=True):
+    px = (c["x"] - ox) / w * W; py = H - (c["y"] - oy) / h * H
+    rw, rh = (34, 20) if big else (20, 12)
+    rrect(d, (px - rw, py - rh, px + rw, py + rh), 5, fill=(54,42,20), outline=(255,205,110), width=3)
+    d.text((px + rw + 5, py - 11), c["id"], font=font(19 if big else 13), fill=(255,224,160))
+
+def _fp_key(d, k, W, H, ox, oy):
+    x = (k["center_mm"][0] - ox) / 180.0 * W; y = H - (k["center_mm"][1] - oy) / 190.0 * H
+    sc = W / 180.0
+    a = math.radians(k["angle_deg"]); w = 14.0 * sc; h = 14.0 * sc
+    pts = []
+    for dx, dy in ((-w/2, -h/2), (w/2, -h/2), (w/2, h/2), (-w/2, h/2)):
+        pts.append((x + dx * math.cos(a) - dy * math.sin(a), y + dx * math.sin(a) + dy * math.cos(a)))
+    d.polygon(pts, fill=(17,27,33), outline=(214,176,104), width=3)
+
+def _fp_watermark(d, W, H, text):
+    d.text((24, H - 36), text, font=font(16), fill=(205,214,208))
+
+def make_core_floorplan():
+    w, h, W = 200.0, 108.0, 1600; H = int(W * h / w); ox, oy = 90.0, 51.0
+    im = Image.new("RGB", (W, H), (10,20,19)); d = ImageDraw.Draw(im, "RGBA")
+    for yy in range(0, H, 48): d.line((0, yy, W, yy), fill=(255,255,255,7))
+    for xx in range(0, W, 48): d.line((xx, 0, xx, H), fill=(255,255,255,7))
+    _fp_zone(d, 90, 100, 70, 108, w, h, W, H, ox, oy, "DC-DC / 3V3", "импульсные — вне аналога", col=(36,29,22), outline=(112,90,60), fs=20)
+    _fp_zone(d, 110, 81, 60, 54, w, h, W, H, ox, oy, "ESP32-P4", "RISC-V · PSRAM 32 МБ", fs=24)
+    _fp_zone(d, 176, 67, 42, 32, w, h, W, H, ox, oy, "ESP32-C6", "Wi-Fi 6 / BLE", fs=18)
+    _fp_zone(d, 222, 67, 26, 32, w, h, W, H, ox, oy, "FLASH", "16 МБ", fs=16)
+    _fp_zone(d, 250, 120, 40, 39, w, h, W, H, ox, oy, "DAC / ADC", "PCM5102A · PCM1808", col=(22,31,40), outline=(90,120,150), fs=18)
+    _fp_zone(d, 90, 51, 40, 20, w, h, W, H, ox, oy, "ANT keepout", "", col=(28,22,20), outline=(120,80,60), fs=15)
+    # rear jacks row (approx local y≈94) — small dots only
+    for jx in (20, 36, 52, 68, 84, 100, 116, 132):
+        px = (jx + 90) / w * W; py = H - (94 - 51) / h * H
+        d.ellipse((px - 13, py - 13, px + 13, py + 13), fill=(56,58,60), outline=(170,170,162), width=3)
+    d.text((24, H - 96), "задние разъёмы: MIDI/аудио/CV/USB-C/microSD — см. интерфейсы", font=font(16), fill=(166,182,176))
+    big = [c for c in CONNECTORS if c["board"] == "core"]
+    for c in big:
+        if c["id"] in ("J14", "J15", "J16", "J17", "J18", "J19"): _fp_conn(d, c, w, h, W, H, ox, oy, True)
+    _fp_watermark(d, W, H, "CORE-2 · КАРТА БЛОКОВ И РАЗЪЁМОВ · НЕ ТРАССИРОВКА · кабели — в 3D-слое «Связи»")
+    return im
+
+def make_pwr_floorplan():
+    w, h, W = 90.0, 70.0, 1400; H = int(W * h / w); ox, oy = 145.0, 65.0
+    im = Image.new("RGB", (W, H), (23,18,12)); d = ImageDraw.Draw(im, "RGBA")
+    for yy in range(0, H, 48): d.line((0, yy, W, yy), fill=(255,255,255,7))
+    for xx in range(0, W, 48): d.line((xx, 0, xx, H), fill=(255,255,255,7))
+    _fp_zone(d, 170, 80, 36, 30, w, h, W, H, ox, oy, "TPS61088 +12 В", "330 мА", col=(38,30,20), outline=(130,105,62), fs=20)
+    _fp_zone(d, 170, 107, 36, 28, w, h, W, H, ox, oy, "TPS61088 +5 В", "1.6 А", col=(38,30,20), outline=(130,105,62), fs=20)
+    _fp_zone(d, 147, 107, 22, 28, w, h, W, H, ox, oy, "LMR33630", "−12 В · 95 мА", col=(38,30,20), outline=(130,105,62), fs=16)
+    _fp_zone(d, 205, 100, 28, 24, w, h, W, H, ox, oy, "BQ24074", "заряд", fs=16)
+    _fp_zone(d, 205, 119, 28, 16, w, h, W, H, ox, oy, "MAX17048", "fuel gauge", fs=14)
+    _fp_zone(d, 145, 65, 90, 12, w, h, W, H, ox, oy, "J3/J4 → CORE-2", "IDC-20 · IDC-12", col=(40,26,20), outline=(170,120,70), fs=14)
+    for c in CONNECTORS:
+        if c["board"] == "pwr": _fp_conn(d, c, w, h, W, H, ox, oy, True)
+    _fp_watermark(d, W, H, "PWR-2 · КАРТА БЛОКОВ И РАЗЪЁМОВ · НЕ ТРАССИРОВКА")
+    return im
+
+def make_panel_floorplan(side):
+    w, h, W = 180.0, 190.0, 1400; H = int(W * h / w); ox = 10.0 if side == "L" else 190.0; oy = 10.0
+    im = Image.new("RGB", (W, H), (12,20,32)); d = ImageDraw.Draw(im, "RGBA")
+    for yy in range(0, H, 48): d.line((0, yy, W, yy), fill=(255,255,255,7))
+    for xx in range(0, W, 48): d.line((xx, 0, xx, H), fill=(255,255,255,7))
+    # screen keepout (world x 134..190 left, 190..246 right; y 24.3..93.1)
+    sx0 = 134.0 if side == "L" else 190.0
+    _fp_zone(d, sx0, 24.3, 56.0, 68.8, w, h, W, H, ox, oy, "ЭКРАН 5″ 800×480", "FPC-40 · без меди/высоких", col=(8,12,18), outline=(90,120,160), fs=18)
+    for k in keys:
+        if k["id"].startswith("L_" if side == "L" else "R_"): _fp_key(d, k, W, H, ox, oy)
+    ex = SPEC["controls"]["encoders_left" if side == "L" else "encoders_right"]
+    for e in ex:
+        px = (e["center_mm"][0] - ox) / w * W; py = H - (e["center_mm"][1] - oy) / h * H
+        r = 7.0 * W / 180.0
+        d.ellipse((px-r, py-r, px+r, py+r), outline=(226,186,112), width=3)
+    for j in jacks:
+        if not ((j["center_mm"][0] < 190) if side == "L" else (j["center_mm"][0] >= 190)): continue
+        px = (j["center_mm"][0] - ox) / w * W; py = H - (j["center_mm"][1] - oy) / h * H
+        d.ellipse((px-18, py-18, px+18, py+18), fill=(35,37,40), outline=(200,200,190), width=3)
+    if side == "L":
+        for c in CONNECTORS:
+            if c["board"] == "panelL": _fp_conn(d, c, w, h, W, H, ox, oy, True)
+        d.text((24, H - 58), "PANEL-2 left · клавиши 1–21 / энкодеры A–H / CV-GATE J01–J05 / F1", font=font(16), fill=(190,202,214))
+    else:
+        # battery keepout
+        _fp_zone(d, 291.8, 55.0, 40.4, 67.0, w, h, W, H, ox, oy, "BATTERY 2×18650", "под PANEL-2", col=(28,22,18), outline=(120,90,60), fs=16)
+        d.text((24, H - 110), "⚠ МЕЖПЛАТНЫЙ ШОВ НЕ ЗАВЕДЁН В REV1/СХЕМЕ", font=font(21), fill=(255,150,110))
+        d.text((24, H - 82), "нужны 2 шлейфа (цифра+питание / аналог) или board-to-board — решение до трассировки", font=font(15), fill=(245,190,150))
+        d.text((24, H - 58), "PANEL-2 right · клавиши 22–42 / энкодеры I–P / J06–J10 / F2", font=font(16), fill=(190,202,214))
+    _fp_watermark(d, W, H, f"PANEL-2 {side} · КАРТА БЛОКОВ И РАЗЪЁМОВ · НЕ ТРАССИРОВКА · кабели — в 3D-слое «Связи»")
+    return im
+
+finish(make_core_floorplan(), os.path.join(OUT, "pcb_core.jpg"))
+finish(make_pwr_floorplan(), os.path.join(OUT, "pcb_pwr.jpg"))
+finish(make_panel_floorplan("L"), os.path.join(OUT, "pcb_panel_left.jpg"))
+finish(make_panel_floorplan("R"), os.path.join(OUT, "pcb_panel_right.jpg"))
+
+
 # ---------- copy STL + screen + vendor ----------
 for f in ("body_L.stl","body_R.stl","panel_L.stl","panel_R.stl","keycap_v17.stl"):
     shutil.copyfile(os.path.join(ROOT,"mechanical/stl_v05_B_light",f), os.path.join(MODELS,f))
-shutil.copyfile(os.path.join(ROOT,"docs/assets/ui-theme-night.jpg"), os.path.join(OUT,"screen.jpg"))
+shutil.copyfile(os.path.join(OUT,"screen-main.jpg"), os.path.join(OUT,"screen.jpg"))
+if os.path.exists(os.path.join(OUT,"screen-fx.jpg")): pass
 th="/tmp/vp/node_modules/three"
 for src,dst in ((f"{th}/build/three.module.js","three.module.js"),(f"{th}/build/three.core.js","three.core.js"),
                 (f"{th}/examples/jsm/controls/OrbitControls.js","OrbitControls.js"),

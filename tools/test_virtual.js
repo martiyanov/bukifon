@@ -56,13 +56,15 @@ function serve() {
       const m = await (await fetch('/assets/virtual/model.json')).json();
       const gap = 60 - (m.panel_board.z_local + m.panel_board.thickness_mm / 2);
       return { keys: m.keys.length, enc: m.encoders.length, jacks: m.jacks.length, faders: m.faders.length,
-        gap: +gap.toFixed(2), z: m.panel_board.z_local, lcd: m.lcd };
+        gap: +gap.toFixed(2), z: m.panel_board.z_local, lcd: m.lcd, cables: (m.cables || []).length, connectors: (m.connectors || []).length,
+        keyOverlaps: window.__virtual.state.keyOverlaps };
     });
-    const expect = { keys: 42, enc: 16, jacks: 10, faders: 2 };
+    const expect = { keys: 42, enc: 16, jacks: 10, faders: 2, cables: 8, connectors: 13 };
     for (const k of Object.keys(expect)) if (geo[k] !== expect[k]) fails.push(`${lang}: ${k}=${geo[k]} != ${expect[k]}`);
+    if (geo.keyOverlaps !== 0) fails.push(`${lang}: key-overlap audit = ${geo.keyOverlaps} (должно быть 0)`);
     if (Math.abs(geo.gap - 12) > 0.05) fails.push(`${lang}: зазор PANEL-2 ${geo.gap} мм != 12`);
     console.log(`${lang}: geometry`, JSON.stringify(geo));
-    for (const v of ['hero', 'top', 'rear', 'boards', 'exploded', 'cutaway']) {
+    for (const v of ['hero', 'top', 'rear', 'boards', 'exploded', 'cutaway', 'cables']) {
       await p.evaluate((v) => { window.__virtual.applyView(v); window.__virtual.hideOverlay(true); }, v);
       await p.waitForTimeout(450);
       const file = path.join(OUT, `${lang}-${v}.png`);
@@ -77,11 +79,14 @@ function serve() {
       window.__virtual.setLabels(false); const l = window.__virtual.state.labels;
       window.__virtual.setBoards(false); const b = window.__virtual.state.boards;
       window.__virtual.setUI(false); const u = window.__virtual.state.ui;
-      window.__virtual.setLabels(true); window.__virtual.setBoards(true); window.__virtual.setUI(true);
-      return { l, b, u, labels: document.getElementById('btnLabels').getAttribute('aria-pressed'), boards: document.getElementById('btnBoards').getAttribute('aria-pressed') };
+      window.__virtual.setCables(false); const c = window.__virtual.state.cables;
+      window.__virtual.setLabels(true); window.__virtual.setBoards(true); window.__virtual.setUI(true); window.__virtual.setCables(true);
+      window.__virtual.setScreen('fx'); const sfx = window.__virtual.state.screen; window.__virtual.setScreen('main');
+      return { l, b, u, c, sfx, labels: document.getElementById('btnLabels').getAttribute('aria-pressed'), boards: document.getElementById('btnBoards').getAttribute('aria-pressed'), cables: document.getElementById('btnCables').getAttribute('aria-pressed') };
     });
-    if (toggles.l !== false || toggles.b !== false || toggles.u !== false) fails.push(`${lang}: toggles ${JSON.stringify(toggles)}`);
-    if (toggles.labels !== 'true' || toggles.boards !== 'true') fails.push(`${lang}: aria after toggles ${JSON.stringify(toggles)}`);
+    if (toggles.l !== false || toggles.b !== false || toggles.u !== false || toggles.c !== false) fails.push(`${lang}: toggles ${JSON.stringify(toggles)}`);
+    if (toggles.labels !== 'true' || toggles.boards !== 'true' || toggles.cables !== 'true') fails.push(`${lang}: aria after toggles ${JSON.stringify(toggles)}`);
+    if (toggles.sfx !== 'fx') fails.push(`${lang}: setScreen('fx') не сработал`);
     // auto-rotate off after changing view
     await p.evaluate(() => { window.__virtual.setAuto(true); window.__virtual.applyView('top'); });
     await p.waitForTimeout(200);
@@ -92,5 +97,5 @@ function serve() {
   if (allErrors.length) fails.push('errors: ' + allErrors.slice(0, 6).join(' | '));
   console.log(`\nскриншоты: ${OUT} (${fs.readdirSync(OUT).length} шт.)`);
   if (fails.length) { console.log('FAIL:\n - ' + fails.join('\n - ')); process.exit(1); }
-  console.log('VIRTUAL TEST: PASS (RU/EN, 6 ракурсов, геометрия, toggles, auto-rotate)');
+  console.log('VIRTUAL TEST: PASS (RU/EN, 7 ракурсов, геометрия, 0 пересечений клавиш, cables, screen, toggles, auto-rotate)');
 })().catch((e) => { console.error(e); process.exit(1); });
