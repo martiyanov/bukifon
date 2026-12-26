@@ -11,7 +11,7 @@
 (CORE-2, PANEL-2 left/right, PWR-2) на своих местах, **кабели/разъёмы** и **софт на экране** (UI800
 MAIN/FX). Только после «ок» владельца — заказы. **3D — не электрическая разводка и не для заказа.**
 
-## 2. Текущий срез (v0.65.0, `main = 5ec0b8d`)
+## 2. Текущий срез: release **v0.65.0 = 5ec0b8d**, acceptance head **b64f1c8**, демо-коммиты после релиза (1c03dd8/b64f1c8); с v0.66.0 — см. HEAD
 
 | Что | Где | Статус |
 |---|---|---|
@@ -22,7 +22,7 @@ MAIN/FX). Только после «ок» владельца — заказы. 
 | Текстуры плат | `docs/assets/virtual/pcb_*.jpg` (floorplan) | ✅ карта блоков/разъёмов, **случайные «трассы» убраны**; реальная трассировка — после B-09 |
 | Связи | `docs/108-board-interconnect.md`, `model.json.connectors/cables` | 🟡 **предложение**: координаты разъёмов из каркасов `hardware/*/rev1/*.kicad_pcb` + origin board-fit; уточнить на PCB |
 | Открытый разрыв | PANEL-2 right: в rev1/схеме только джеки J06–J10, **нет разъёмов/связи** с left/CORE | ⚠ **B-148** — решение до трассировки (2 шлейфа через шов / прямые кабели / одна плата / rigid-flex); в 3D — розовые проектные швы |
-| Blender | `docs/assets/virtual/bukifon-b-light-assembly.blend` (3.4 МБ, 162 объекта, 8 NURBS-кабелей) + `mechanical/generator/blend_v05_B_light.py` | ✅ открывается в Blender 4.2+; крутится |
+| Blender | `docs/assets/virtual/bukifon-b-light-assembly.blend` (3.4 МБ, 162 объекта, 8 NURBS-кабелей), **`.glb`** (3.8 МБ) + `mechanical/generator/blend_v05_B_light.py` | ✅ metric units (scale_length=0.001), `BODY_DIMS_MM 380×210×58.5`; GLB экспортирован; открывается в Blender 4.2+ |
 | Рендеры | `docs/assets/virtual/renders/{hero,top,rear,boards,exploded,cutaway,page,wiring}.jpg` | ✅ перегенерированы из исправленного viewer |
 | Софт на экране | `docs/assets/virtual/screen-main.jpg`, `screen-fx.jpg`; переключатель MAIN/FX | ✅ host-рендер UI800; на железе — после P1 |
 | Проверка | `node tools/test_virtual.js` | ✅ PASS (RU/EN, 7 ракурсов, 0 пересечений, cables 8, connectors 13, screen, toggles, auto-rotate) |
@@ -73,7 +73,7 @@ MAIN/FX). Только после «ок» владельца — заказы. 
   `docs/virtual/index.html`, `docs/en/virtual/index.html`.
 - `mechanical/generator/render_v05_light.py`, `mechanical/generator/blend_v05_B_light.py`,
   `docs/assets/virtual/bukifon-b-light-assembly.blend`, `docs/assets/virtual/renders/*.jpg`.
-- `tools/test_virtual.js`.
+- `tools/test_virtual.js`, `tools/test_demo_lapka.js`.
 
 ## 6. Команды проверки
 
@@ -88,11 +88,13 @@ bash tools/security_scan.sh                    # ok
 ~/blender/blender -b -P mechanical/generator/render_v05_light.py -- --only top --gpu 1 --samples 32
 ```
 
-**Критерии приёмки улучшенной модели:** 42 клавиши Lapka-42 (0 пересечений, зазор, углы из spec);
-16 энкодеров/10 джеков/2 фейдера/экран на местах; 4 платы на board-fit позициях; зазор PANEL-2 12 мм;
-13 разъёмов/8 кабелей (или согласованная замена) с подписями; MAIN/FX на экране; `.blend` открывается;
-`test_virtual.js` PASS; дисклеймеры «концепт/не трассировка/не для заказа» сохранены; **B-148** либо
-решён, либо явно оставлен как открытый вопрос владельцу.
+**Критерии приёмки улучшенной модели (после приёмки Codex):** 42 клавиши Lapka-42 (0 пересечений по
+**фактическим mesh transforms**, negative fixture обязана давать FAIL; зазор/углы из spec); 16 энкодеров/
+10 джеков/2 фейдера/экран; 4 платы на board-fit позициях; зазор PANEL-2 12 мм; **уникальные `uid` разъёмов
+(`board:Jxx`), кабели ссылаются на uid, manifest endpoints валиден**, проверка коллизий/радиусов с реальными
+MPN — обязательна до заказа; MAIN/FX; `.blend` + GLB с metric units; `test_virtual.js`/`test_demo_lapka.js` PASS;
+дисклеймеры; B-148 решён или явно открыт; MEMS J16↔J19 — исправить pinout до заказа. Полный отзыв приёмки —
+[docs/reviews/chatgpt-review-2026-12-26-3d-acceptance.md](reviews/chatgpt-review-2026-12-26-3d-acceptance.md) (3D и демо — ACCEPT WITH FIXES; связи — не приняты как электрическое решение).
 
 ## 7. OpenCode (локально, MacBook)
 

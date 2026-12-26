@@ -125,9 +125,11 @@ async function init() {
   addSTL(gPanelL, panelMat, uiLocal); addSTL(gPanelR, panelMat, uiLocal);
 
   // keys (42) from spec
+  const keyMeshes = [];
   for (const k of data.keys) {
     const m = new THREE.Mesh(gKey, keyMat); m.castShadow = true; m.receiveShadow = true;
     m.position.set(k.x, k.y, 63.06); m.rotation.z = THREE.MathUtils.degToRad(k.a); uiLocal.add(m);  // +angle: spec angle is CW in Y-down; fixes key overlaps
+    keyMeshes.push(m);
   }
   // key-overlap audit (SAT, actual angle sign used above): must stay 0.
   function keyRectsOverlap(ka, kb, sign) {
@@ -142,9 +144,12 @@ async function init() {
     }
     return !sep;
   }
-  let keyOverlaps = 0;
-  for (let i = 0; i < data.keys.length; i++) for (let j = i + 1; j < data.keys.length; j++) if (keyRectsOverlap(data.keys[i], data.keys[j], 1)) keyOverlaps++;
-  state.keyOverlaps = keyOverlaps;
+  // Audit reads ACTUAL mesh transforms (position + rotation.z), not spec data:
+  // if the sign used above is flipped, keyOverlaps becomes non-zero and the test fails.
+  const meshKeys = keyMeshes.map((m) => ({ x: m.position.x, y: m.position.y, a: THREE.MathUtils.radToDeg(m.rotation.z) }));
+  const countOverlaps = (sign) => { let n = 0; for (let i = 0; i < meshKeys.length; i++) for (let j = i + 1; j < meshKeys.length; j++) { const a = meshKeys[i], b = meshKeys[j]; if (keyRectsOverlap({ x: a.x, y: a.y, a: a.a * sign }, { x: b.x, y: b.y, a: b.a * sign }, 1)) n++; } return n; };
+  state.keyOverlaps = countOverlaps(1);
+  state.keyOverlapsForSign = (sign) => countOverlaps(sign);   // negative fixture: sign=-1 must be > 0
 
   // encoders (16)
   for (let i = 0; i < data.encoders.length; i++) {
@@ -242,7 +247,7 @@ async function init() {
     const d = document.createElement('div'); d.className = 'lbl ' + cls; d.textContent = text;
     const o = new CSS2DObject(d); o.position.set(x, y, z); parent.add(o); return o;
   }
-  const connById = {}; for (const c of (data.connectors || [])) connById[c.id] = c;
+  const connById = {}; for (const c of (data.connectors || [])) connById[c.uid || c.id] = c;
   // small connector blocks at the anchor positions
   const connMatMajor = new THREE.MeshStandardMaterial({ color: 0x3a3220, emissive: 0x8a6a25, emissiveIntensity: 0.55, roughness: 0.5, metalness: 0.35 });
   const connMatMinor = new THREE.MeshStandardMaterial({ color: 0x2a2c2f, emissive: 0x4a4430, emissiveIntensity: 0.3, roughness: 0.6, metalness: 0.3 });
@@ -263,9 +268,11 @@ async function init() {
     const mid = curve.getPoint(0.5);
     const off = ({ lcd: [0, 15, 8], dig: [8, -17, 8], ana: [-26, 11, 10], mems: [10, 17, 8], pwr20: [-16, -15, 8], pwr12: [20, 13, 8], 'right-dig': [-40, 18, 8], 'right-ana': [-40, 12, 8] })[cb.id] || [0, 12, 8];
     let txt = (CABLE_NAME[cb.kind] || cb.id);
+    const fb = connById[cb.from], tb = connById[cb.to];
+    const fid = fb ? fb.id : cb.from, tid = tb ? tb.id : cb.to;
     if (cb.status === 'proposed') txt = L('⚠ межплатный шов PANEL-2 right — в rev1/схеме НЕТ (проект)', '⚠ PANEL-2 right inter-board link — missing in rev1/schematic (proposal)');
-    else if (cb.from === cb.to) txt = cb.from + ' panel → ' + cb.to + ' core · ' + txt;
-    else txt = cb.from + ' → ' + cb.to + ' · ' + txt;
+    else if (fb && tb && fb.board !== tb.board && fb.id === tb.id) txt = fid + ' (' + fb.board + ') → ' + tid + ' (' + tb.board + ') · ' + txt;
+    else txt = fid + ' → ' + tid + ' · ' + txt;
     const lbl = makeConnLabel(txt, mid.x + off[0], mid.y + off[1], mid.z + off[2], 'cable' + (cb.status === 'proposed' ? ' proposed' : ''), groups.connLabels);
     connLabelObjs.push(lbl);
   }

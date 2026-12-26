@@ -57,11 +57,15 @@ function serve() {
       const gap = 60 - (m.panel_board.z_local + m.panel_board.thickness_mm / 2);
       return { keys: m.keys.length, enc: m.encoders.length, jacks: m.jacks.length, faders: m.faders.length,
         gap: +gap.toFixed(2), z: m.panel_board.z_local, lcd: m.lcd, cables: (m.cables || []).length, connectors: (m.connectors || []).length,
-        keyOverlaps: window.__virtual.state.keyOverlaps };
+        keyOverlaps: window.__virtual.state.keyOverlaps, negOverlaps: window.__virtual.state.keyOverlapsForSign(-1),
+        uids: new Set((m.connectors || []).map(c => c.uid)).size, cableEndpointsOk: (m.cables || []).filter(c => c.status !== 'proposed').every(c => (m.connectors || []).some(x => x.uid === c.from) && (m.connectors || []).some(x => x.uid === c.to)) };
     });
     const expect = { keys: 42, enc: 16, jacks: 10, faders: 2, cables: 8, connectors: 13 };
     for (const k of Object.keys(expect)) if (geo[k] !== expect[k]) fails.push(`${lang}: ${k}=${geo[k]} != ${expect[k]}`);
     if (geo.keyOverlaps !== 0) fails.push(`${lang}: key-overlap audit = ${geo.keyOverlaps} (должно быть 0)`);
+    if (!(geo.negOverlaps > 0)) fails.push(`${lang}: negative fixture: sign=-1 overlaps=${geo.negOverlaps} (ожидается > 0)`);
+    if (geo.uids !== 13) fails.push(`${lang}: connector uids=${geo.uids} != 13`);
+    if (!geo.cableEndpointsOk) fails.push(`${lang}: cable endpoints не все ссылаются на connectors.uid`);
     if (Math.abs(geo.gap - 12) > 0.05) fails.push(`${lang}: зазор PANEL-2 ${geo.gap} мм != 12`);
     console.log(`${lang}: geometry`, JSON.stringify(geo));
     for (const v of ['hero', 'top', 'rear', 'boards', 'exploded', 'cutaway', 'cables']) {
@@ -97,5 +101,5 @@ function serve() {
   if (allErrors.length) fails.push('errors: ' + allErrors.slice(0, 6).join(' | '));
   console.log(`\nскриншоты: ${OUT} (${fs.readdirSync(OUT).length} шт.)`);
   if (fails.length) { console.log('FAIL:\n - ' + fails.join('\n - ')); process.exit(1); }
-  console.log('VIRTUAL TEST: PASS (RU/EN, 7 ракурсов, геометрия, 0 пересечений клавиш, cables, screen, toggles, auto-rotate)');
+  console.log('VIRTUAL TEST: PASS (RU/EN, 7 ракурсов, геометрия, 0 пересечений (mesh audit + negative fixture), unique uids, cables, screen, toggles, auto-rotate)');
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -2,6 +2,36 @@
 
 Формат: [SemVer](https://semver.org/lang/ru/). Даты — локальные (Europe/Moscow).
 
+## [0.66.0] — 2026-12-26 — «Демо-стенд Lapka-42 как в 3D + приёмка Codex (P1-исправления)»
+
+### Добавлено
+- **Демо-стенд:** клавиатура = точная **Lapka-42 из spec/3D** — 42 кнопки `L_K01…L_K21`/`R_K01…R_K21`,
+  точные x/y/углы (−38°…+38°, а не сетка 3×7 с общим ±18°), MIDI 48…68/69…89, подписи/ноты/QWERTY;
+  два `.lapka-pad` 276×291; `docs/assets/demo-lapka.jpg`; `tools/test_demo_lapka.js` (data + **фактическая
+  CSS-геометрия**: центры/углы/размеры/пересечения); `test_demo_ux.js both` PASS, `test_demo_fx.js` PASS.
+- **Приёмка Codex:** `docs/reviews/chatgpt-review-2026-12-26-3d-acceptance.md` — 3D и демо-стенд
+  **ACCEPT WITH FIXES**; связи/B-148 — REJECT как электрическое решение, ACCEPT как визуализация проблемы;
+  Blender/документы — ACCEPT WITH FIXES; P0 нет. B-148 подтверждён; рекомендованы 2 низкопрофильных шва
+  right→left (digital/power + analog).
+
+### Исправлено по P1/P2 приёмки
+- **Viewer:** `state.keyOverlaps` теперь считается по **фактическим transform мешей** (`position`/`rotation.z`),
+  а не по spec; добавлен negative fixture `keyOverlapsForSign(-1)` = **32** пересечения (тест обязан это
+  ловить); `test_virtual.js` проверяет `keyOverlaps===0`, `negOverlaps>0`, `uids=13`, endpoints кабелей.
+- **Уникальные ID разъёмов:** `uid` = `panelL:J12`, `core:J14`, `pwr:J3` и т.д.; кабели ссылаются на `uid`
+  (`from`/`to`); `connById` по `uid`; подписи `J14 (panelL) → J14 (core)`; 13 уникальных, endpoints валидны.
+- **Демо-тест:** проверяет реальные `getBoundingClientRect()`/`DOMMatrix`/`offsetWidth` (центры, углы,
+  размеры, 0 пересечений), а не только `data-*`.
+- **Blender:** явные metric units (`scale_length=0.001`, mm), проверка габаритов `BODY_DIMS_MM 380.0 210.0 58.5`,
+  **GLB** `docs/assets/virtual/bukifon-b-light-assembly.glb` (3.8 МБ) + `.blend` (3.4 МБ); скрипт обновлён.
+- **Документы:** docs/109 — head/release раздельно (`release v0.65.0 = 5ec0b8d`, acceptance head = b64f1c8,
+  демо — post-release); критерии связей — manifest/uid/endpoints, а не только counts; docs/108 — MEMS
+  J16↔J19 помечен **несовместимым по порядку пинов** до исправления; кабельная укладка/зазоры — не доказаны;
+  STATUS — актуальный деплой и приёмка; рендеры перегенерированы с badge v0.65.0+.
+- **B-156…B-159:** pinout MEMS, cable clearance/MPN, Blender units/GLB, acceptance P1 fixes.
+- **Не сделано (честно):** pin-to-pin J16↔J19 физически не исправлен (нужно решение/EE), коллизии кабелей
+  и 12-мм зазор с реальными MPN не проверены, WebXR Quest 3 не реализован (B-152), заказы не делались.
+
 ## [0.65.0] — 2026-12-26 — «3D: исправлены клавиши; карта связей и кабели; Blender-сцена»
 
 ### Исправлено

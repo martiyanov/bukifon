@@ -498,6 +498,7 @@
   {
    "id": "J12",
    "board": "panelL",
+   "uid": "panelL:J12",
    "x": 58.5,
    "y": 30.5,
    "z": 45.9,
@@ -507,6 +508,7 @@
   {
    "id": "J13",
    "board": "panelL",
+   "uid": "panelL:J13",
    "x": 163.5,
    "y": 23.5,
    "z": 45.9,
@@ -516,6 +518,7 @@
   {
    "id": "J14",
    "board": "panelL",
+   "uid": "panelL:J14",
    "x": 30.5,
    "y": 23.5,
    "z": 45.9,
@@ -525,6 +528,7 @@
   {
    "id": "J16",
    "board": "panelL",
+   "uid": "panelL:J16",
    "x": 107.5,
    "y": 114.5,
    "z": 45.9,
@@ -534,6 +538,7 @@
   {
    "id": "J11",
    "board": "panelL",
+   "uid": "panelL:J11",
    "x": 149.5,
    "y": 23.5,
    "z": 46.0,
@@ -543,6 +548,7 @@
   {
    "id": "J15",
    "board": "core",
+   "uid": "core:J15",
    "x": 149.0,
    "y": 61.0,
    "z": 23.2,
@@ -552,6 +558,7 @@
   {
    "id": "J16",
    "board": "core",
+   "uid": "core:J16",
    "x": 208.6,
    "y": 61.0,
    "z": 23.2,
@@ -561,6 +568,7 @@
   {
    "id": "J14",
    "board": "core",
+   "uid": "core:J14",
    "x": 158.8,
    "y": 61.0,
    "z": 23.2,
@@ -570,6 +578,7 @@
   {
    "id": "J19",
    "board": "core",
+   "uid": "core:J19",
    "x": 204.8,
    "y": 69.8,
    "z": 23.2,
@@ -579,6 +588,7 @@
   {
    "id": "J17",
    "board": "core",
+   "uid": "core:J17",
    "x": 185.2,
    "y": 61.0,
    "z": 23.2,
@@ -588,6 +598,7 @@
   {
    "id": "J18",
    "board": "core",
+   "uid": "core:J18",
    "x": 276.6,
    "y": 61.0,
    "z": 23.2,
@@ -597,6 +608,7 @@
   {
    "id": "J3",
    "board": "pwr",
+   "uid": "pwr:J3",
    "x": 162.8,
    "y": 75.0,
    "z": 10.5,
@@ -606,6 +618,7 @@
   {
    "id": "J4",
    "board": "pwr",
+   "uid": "pwr:J4",
    "x": 184.2,
    "y": 75.0,
    "z": 10.5,
@@ -617,8 +630,8 @@
   {
    "id": "lcd",
    "kind": "ffc40",
-   "from": "J12",
-   "to": "J15",
+   "from": "panelL:J12",
+   "to": "core:J15",
    "color": "#b58cff",
    "points": [
     [
@@ -651,8 +664,8 @@
   {
    "id": "dig",
    "kind": "idc16",
-   "from": "J13",
-   "to": "J16",
+   "from": "panelL:J13",
+   "to": "core:J16",
    "color": "#52c7e8",
    "points": [
     [
@@ -685,8 +698,8 @@
   {
    "id": "ana",
    "kind": "idc26",
-   "from": "J14",
-   "to": "J14",
+   "from": "panelL:J14",
+   "to": "core:J14",
    "color": "#e8b047",
    "points": [
     [
@@ -719,8 +732,8 @@
   {
    "id": "mems",
    "kind": "idc6",
-   "from": "J16",
-   "to": "J19",
+   "from": "panelL:J16",
+   "to": "core:J19",
    "color": "#6fe08a",
    "points": [
     [
@@ -758,8 +771,8 @@
   {
    "id": "pwr20",
    "kind": "idc20",
-   "from": "J17",
-   "to": "J3",
+   "from": "core:J17",
+   "to": "pwr:J3",
    "color": "#ff9a4d",
    "points": [
     [
@@ -787,8 +800,8 @@
   {
    "id": "pwr12",
    "kind": "idc12",
-   "from": "J18",
-   "to": "J4",
+   "from": "core:J18",
+   "to": "pwr:J4",
    "color": "#ff6a5a",
    "points": [
     [

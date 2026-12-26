@@ -122,3 +122,18 @@ z-fighting на всех GPU; воспроизводимый smoke есть, в�
 **Что осталось:** утвердить вид и связи (B-87), решить межплатный шов (B-148), уточнить координаты/высоты
 разъёмов после трассировки (B-09), проверить, что шлейфы/IDC влезают в зазор 12 мм; затем — заказы
 (только после утверждения владельцем).
+
+
+## 8. Приёмка Codex и исправления (v0.66.0)
+
+- Полный отзыв: [docs/reviews/chatgpt-review-2026-12-26-3d-acceptance.md](reviews/chatgpt-review-2026-12-26-3d-acceptance.md).
+  **3D/viewer и демо — ACCEPT WITH FIXES; связи — REJECT как электрическое решение (ACCEPT как визуализация);
+  Blender/документы — ACCEPT WITH FIXES; P0 нет.**
+- **Key-audit по фактическим mesh transforms** (position/rotation.z), negative fixture `keyOverlapsForSign(-1)=32`
+  — тест ловит регрессию знака. **Уникальные `uid` разъёмов** (`panelL:J12`…), кабели ссылаются на uid,
+  `test_virtual.js` проверяет endpoints и 13 uid. **Демо-тест** — по фактическим CSS центрам/углам/размерам.
+- **Blender:** metric units (`scale_length=0.001`), `BODY_DIMS_MM 380.0 210.0 58.5`, добавлен **GLB**
+  `docs/assets/virtual/bukifon-b-light-assembly.glb` (3.8 МБ); `.blend` 3.4 МБ.
+- **Открыто:** B-148 (рекомендация Codex — 2 низкопрофильных шва right→left), pinout MEMS J16↔J19
+  (несовместим — B-156), коллизии/радиусы кабелей и зазор 12 мм с реальными MPN (B-157), WebXR Quest 3 (B-152),
+  заказы не делались.
