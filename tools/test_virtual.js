@@ -1,0 +1,96 @@
+#!/usr/bin/env node
+/* Smoke/визуальный тест 3D-прототипа (RU/EN): загрузка, 0 ошибок, 6 ракурсов, скриншоты, геометрия.
+ * Запуск: node tools/test_virtual.js [--headed]
+ * Требования: Node 18+, Chrome/Chromium, playwright-core (env PLAYWRIGHT_PATH или стандартные пути).
+ * Результаты: dist/virtual-test/*.png + отчёт в stdout; exit 0/1.
+ */
+const fs = require('fs'), path = require('path'), http = require('http'), os = require('os');
+const ROOT = path.dirname(__dirname);
+const DOCS = path.join(ROOT, 'docs');
+const OUT = path.join(ROOT, 'dist', 'virtual-test');
+fs.mkdirSync(OUT, { recursive: true });
+const HEADED = process.argv.includes('--headed');
+
+function loadPlaywright() {
+  const cands = [process.env.PLAYWRIGHT_PATH, '/tmp/vp/node_modules/playwright-core',
+    path.join(os.homedir(), '.openclaw/workspace/node_modules/playwright'), 'playwright', 'playwright-core'].filter(Boolean);
+  for (const c of cands) { try { return require(c); } catch (e) {} }
+  console.error('playwright-core не найден. Установите: npm i playwright-core  (или PLAYWRIGHT_PATH=...)');
+  process.exit(2);
+}
+const { chromium } = loadPlaywright();
+function chromePath() {
+  const c = [process.env.CHROME_PATH, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].filter(Boolean);
+  for (const p of c) if (fs.existsSync(p)) return p;
+  return undefined;
+}
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.css': 'text/css; charset=utf-8', '.stl': 'application/octet-stream', '.svg': 'image/svg+xml', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8' };
+function serve() {
+  return new Promise((res) => {
+    const srv = http.createServer((req, r) => {
+      let p = decodeURIComponent(req.url.split('?')[0]);
+      if (p.endsWith('/')) p += 'index.html';
+      const f = path.join(DOCS, p);
+      if (!f.startsWith(DOCS) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end('not found'); return; }
+      r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
+    });
+    srv.listen(0, '127.0.0.1', () => res(srv));
+  });
+}
+(async () => {
+  const srv = await serve(); const port = srv.address().port;
+  const browser = await chromium.launch({ executablePath: chromePath(), headless: !HEADED, args: ['--no-sandbox', '--use-angle=metal', '--enable-webgl', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
+  const fails = []; const allErrors = [];
+  const p = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
+  p.on('pageerror', (e) => allErrors.push('pageerror: ' + e.message));
+  p.on('console', (m) => { if (m.type() === 'error' && !/favicon/i.test(m.text())) allErrors.push('console: ' + m.text()); });
+  p.on('requestfailed', (r) => allErrors.push('requestfailed: ' + r.url()));
+  for (const lang of ['ru', 'en']) {
+    const url = `http://127.0.0.1:${port}/${lang === 'en' ? 'en/' : ''}virtual/?shot=1`;
+    await p.goto(url, { waitUntil: 'networkidle' });
+    let ready = false;
+    try { await p.waitForFunction(() => window.__virtual && window.__virtual.state && window.__virtual.state.ready, { timeout: 30000 }); ready = true; } catch (e) {}
+    if (!ready) { fails.push(`${lang}: __virtual.state.ready не стал true`); continue; }
+    const geo = await p.evaluate(async () => {
+      const m = await (await fetch('/assets/virtual/model.json')).json();
+      const gap = 60 - (m.panel_board.z_local + m.panel_board.thickness_mm / 2);
+      return { keys: m.keys.length, enc: m.encoders.length, jacks: m.jacks.length, faders: m.faders.length,
+        gap: +gap.toFixed(2), z: m.panel_board.z_local, lcd: m.lcd };
+    });
+    const expect = { keys: 42, enc: 16, jacks: 10, faders: 2 };
+    for (const k of Object.keys(expect)) if (geo[k] !== expect[k]) fails.push(`${lang}: ${k}=${geo[k]} != ${expect[k]}`);
+    if (Math.abs(geo.gap - 12) > 0.05) fails.push(`${lang}: зазор PANEL-2 ${geo.gap} мм != 12`);
+    console.log(`${lang}: geometry`, JSON.stringify(geo));
+    for (const v of ['hero', 'top', 'rear', 'boards', 'exploded', 'cutaway']) {
+      await p.evaluate((v) => { window.__virtual.applyView(v); window.__virtual.hideOverlay(true); }, v);
+      await p.waitForTimeout(450);
+      const file = path.join(OUT, `${lang}-${v}.png`);
+      const buf = await p.screenshot({ path: file });
+      if (!buf || buf.length < 15000) fails.push(`${lang}/${v}: подозрительно пустой скриншот (${buf ? buf.length : 0} B)`);
+      const vis = await p.evaluate((v) => ({ view: window.__virtual.state.view, ready: window.__virtual.state.ready, active: document.querySelectorAll('[data-view].active').length, pressed: [...document.querySelectorAll('[data-view]')].filter(b => b.getAttribute('aria-pressed') === 'true').length }), v);
+      if (vis.view !== v) fails.push(`${lang}/${v}: state.view=${vis.view}`);
+      if (vis.pressed !== 1) fails.push(`${lang}/${v}: aria-pressed=${vis.pressed}`);
+    }
+    // layer toggles
+    const toggles = await p.evaluate(() => {
+      window.__virtual.setLabels(false); const l = window.__virtual.state.labels;
+      window.__virtual.setBoards(false); const b = window.__virtual.state.boards;
+      window.__virtual.setUI(false); const u = window.__virtual.state.ui;
+      window.__virtual.setLabels(true); window.__virtual.setBoards(true); window.__virtual.setUI(true);
+      return { l, b, u, labels: document.getElementById('btnLabels').getAttribute('aria-pressed'), boards: document.getElementById('btnBoards').getAttribute('aria-pressed') };
+    });
+    if (toggles.l !== false || toggles.b !== false || toggles.u !== false) fails.push(`${lang}: toggles ${JSON.stringify(toggles)}`);
+    if (toggles.labels !== 'true' || toggles.boards !== 'true') fails.push(`${lang}: aria after toggles ${JSON.stringify(toggles)}`);
+    // auto-rotate off after changing view
+    await p.evaluate(() => { window.__virtual.setAuto(true); window.__virtual.applyView('top'); });
+    await p.waitForTimeout(200);
+    const auto = await p.evaluate(() => ({ auto: window.__virtual.state.auto, checked: document.getElementById('auto').checked }));
+    if (auto.auto || auto.checked) fails.push(`${lang}: auto-rotate не выключен после смены ракурса`);
+  }
+  await browser.close(); srv.close();
+  if (allErrors.length) fails.push('errors: ' + allErrors.slice(0, 6).join(' | '));
+  console.log(`\nскриншоты: ${OUT} (${fs.readdirSync(OUT).length} шт.)`);
+  if (fails.length) { console.log('FAIL:\n - ' + fails.join('\n - ')); process.exit(1); }
+  console.log('VIRTUAL TEST: PASS (RU/EN, 6 ракурсов, геометрия, toggles, auto-rotate)');
+})().catch((e) => { console.error(e); process.exit(1); });

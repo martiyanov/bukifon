@@ -111,3 +111,44 @@ bash tools/security_scan.sh
 
 ## Ответ
 
+> Codex CLI в этой сессии писал финальный ответ в stderr; он извлечён и сохранён ниже.
+> Статус: **ревью получено 26.12.2026**; major/minor исправлены в v0.60.1 (см. CHANGELOG, docs/99 §6).
+
+## 1. Вердикт
+
+Владельцу показывать можно как черновик для визуальной оценки, сообществу — только после исправления двух major: PANEL-2 находится на 9 мм вместо требуемых 12 мм под панелью, а воспроизводимого browser smoke-теста в репозитории нет.  
+Координаты 42 клавиш, 16 энкодеров, 10 джеков, LCD, двух фейдеров и XY-габариты плат совпадают с каноническими JSON. Матрица панели также перенесена без расхождений.  
+Дисклеймеры в целом честные и заметные. Патчи не вносились.
+
+## 2. Находки
+
+| severity | Файл:строка | Суть | Как воспроизвести | Предлагаемое исправление |
+|---|---|---|---|---|
+| **major** | [viewer.js:166](../assets/virtual/viewer.js), [viewer.js:171](../assets/virtual/viewer.js), [board-spec.json:1040](../../mechanical/board-fit/board-spec.json) | PANEL-2 фактически стоит на **9 мм**, а не 12 мм ниже нижней поверхности панели. Панель снизу `z=60`; верх платы при центре `50.2` и толщине `1.6` равен `51.0`: `60−51=9`. Комментарий в коде утверждает обратное. | Открыть exploded/boards либо вычислить локальные Z. | Центр платы должен быть `60−12−0.8 = 47.2`. Лучше передавать толщину и offset через `model.json`, рассчитанные из board-fit. |
+| **major** | [build_virtual_assets.py:36](../../tools/build_virtual_assets.py), [build_virtual_assets.py:43](../../tools/build_virtual_assets.py) | Генератор не читает `board-spec.json`: размеры, XY и Z плат продублированы вручную. Именно этот контур не обнаружил ошибку 9/12 мм и будет молча расходиться с board-fit после следующей ревизии. | Изменить копию board-fit и пересобрать: `model.json` останется прежним. | Парсить `boards[].outline`, `thickness` и `mount_plane` из board-fit; завершаться ошибкой при неизвестном/неполном board ID. |
+| **major** | [99-virtual-prototype.md:50](../99-virtual-prototype.md), [99-virtual-prototype.md:55](../99-virtual-prototype.md) | Единственный заявленный Playwright smoke-тест лежит в `/tmp/vp/shot_final.js`, то есть не версионируется и невоспроизводим. В репозитории тестов `window.__virtual.state.ready`, console/page errors и ракурсов не найдено. | На чистом checkout выполнить документированную команду — файла нет. | Добавить `tools/test_virtual.js`: RU/EN, ожидание `state.ready`, `pageerror`/console/404, WebGL, шесть ракурсов и скриншоты. |
+| **major** | [viewer.js:33](../assets/virtual/viewer.js), [viewer.js:35](../assets/virtual/viewer.js), [viewer.js:256](../assets/virtual/viewer.js) | Производительность не ограничена по активности: `preserveDrawingBuffer`, DPR до 2, тени 2048² и непрерывный `requestAnimationFrame` даже в неподвижной сцене. Ассеты viewer — около **5 МБ** без скриншотов. Цель ≤1,5 с не доказана. | Открыть mobile performance trace и оставить сцену неподвижной — GPU продолжает рендерить каждый кадр. | Рендерить по invalidation при выключенном auto/damping; отключить `preserveDrawingBuffer` вне screenshot-режима; адаптировать DPR/тени по устройству. |
+| **minor** | [viewer.js:30](../assets/virtual/viewer.js), [viewer.js:23](../assets/virtual/viewer.js) | `fetch(model.json)` не проверяет `response.ok`; нет обработки `webglcontextlost`. При 404 пользователь получает ошибку JSON вместо точной причины, при потере контекста сцена не восстанавливается. | Переименовать `model.json` либо вызвать потерю WebGL-контекста DevTools. | Проверять HTTP status с именем ассета; добавить явную проверку WebGL и обработчики context lost/restored. |
+| **minor** | [index.html:53](../en/virtual/index.html), [index.html:54](../en/virtual/index.html), [viewer.js:270](../assets/virtual/viewer.js) | EN-страница содержит русские `aria-label` и loading-текст. Toggle-кнопки не имеют `aria-pressed`, range — связанного `<label>`, выбранный ракурс сообщается только цветом; нет `:focus-visible`. | Пройти страницу клавиатурой/скринридером на EN. | Локализовать скрытые строки; синхронизировать `aria-pressed`; добавить label/output слайдеру и видимый focus ring. |
+| **minor** | [viewer.js:232](../assets/virtual/viewer.js), [viewer.js:242](../assets/virtual/viewer.js) | При выборе ракурса код снимает checkbox auto-rotate, но не сбрасывает `state.auto`; следующий кадр снова включает вращение. `prefers-reduced-motion` также не учитывается. | Включить авто-вращение, затем выбрать «Сверху»: checkbox выключится, модель продолжит вращаться. | В `applyView()` вызвать `setAuto(false)`; при reduced-motion не включать автоматическое движение без отдельного подтверждения. |
+
+## 3. Что исправлено
+
+Ничего: режим read-only соблюдён.
+
+Статически проверено:
+
+- `model.json` полностью совпадает со spec для 42 клавиш, 16 энкодеров, 10 джеков, LCD и двух фейдеров;
+- L/R-наборы не зеркально перепутаны;
+- `panel_matrix` байт-в-байт соответствует assembly JSON с углом 8°;
+- CORE-2 `200×108 @ 90,51`, PWR-2 `90×70 @ 145,65`, PANEL-2 `2×180×190` совпадают с board-fit;
+- `node --check viewer.js` прошёл;
+- локальные runtime-ассеты присутствуют;
+- `eval`, `innerHTML` и внешние runtime-CDN не обнаружены;
+- дисклеймеры явно называют трассы декоративными и модель «не для заказа».
+
+Конкретные минимальные патчи: `50.2 → 47.2`, генерация плат из board-fit, репозиторный Playwright smoke, event-driven render loop, исправление a11y/EN и корректное выключение auto-rotate.
+
+## 4. Остаточные риски / что не проверено
+
+Браузерный WebGL-прогон, мобильный layout, фактическое время до интерактива, console errors, визуальные z-fighting/ориентация экрана и `check_all`/`security_scan` в этой read-only сессии не запускались. Существующие JPEG-скриншоты подтверждают наличие ракурсов, но не являются воспроизводимым тестом текущего кода. Также не проверялся Blender GPU-рендер на `pole`.

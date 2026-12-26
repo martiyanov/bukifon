@@ -13,6 +13,8 @@ const el = (id) => document.getElementById(id);
 const stage = el('stage');
 const statusEl = el('status');
 
+const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let needsRender = true; const requestRender = () => { needsRender = true; };
 const state = { view: 'hero', caseMode: 0, explode: 0, labels: true, boards: true, ui: true, auto: false, ready: false, hidePanelPCB: false };
 
 let renderer, labelRenderer, scene, camera, controls, root, groups = {}, pcbMats = [], screenMesh, keyMat, caseMat, panelMat, labelObjs = [];
@@ -27,11 +29,17 @@ function fail(err) {
 }
 
 async function init() {
-  const data = await (await fetch(A + 'model.json')).json();
+  const mres = await fetch(A + 'model.json');
+  if (!mres.ok) throw new Error('model.json: HTTP ' + mres.status);
+  const data = await mres.json();
   window.__model = data;
 
-  renderer = new THREE.WebGLRenderer({ canvas: stage, antialias: true, preserveDrawingBuffer: true, alpha: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const SHOT = new URLSearchParams(location.search).has('shot');
+  let rendererTry; try { rendererTry = new THREE.WebGLRenderer({ canvas: stage, antialias: true, preserveDrawingBuffer: SHOT, alpha: false, powerPreference: 'high-performance' }); } catch (e) { throw new Error(L('WebGL недоступен: ', 'WebGL unavailable: ') + e.message); }
+  renderer = rendererTry;
+  stage.addEventListener('webglcontextlost', (e) => { e.preventDefault(); setStatus(L('WebGL-контекст потерян. Перезагрузите страницу.', 'WebGL context lost. Reload the page.')); });
+  stage.addEventListener('webglcontextrestored', () => location.reload());
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 900 ? 1.5 : 1.75));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -57,11 +65,13 @@ async function init() {
   controls.minDistance = 180; controls.maxDistance = 2400;
   controls.maxPolarAngle = Math.PI * 0.495;
   controls.update();
+  controls.addEventListener('change', requestRender);
 
   // lights
   scene.add(new THREE.HemisphereLight(0xf4f7ff, 0x14161a, 1.0));
   const key = new THREE.DirectionalLight(0xfff1dc, 3.0); key.position.set(-360, -520, 900); key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048); key.shadow.camera.left = -480; key.shadow.camera.right = 480;
+  const sm = window.innerWidth < 900 ? 1024 : 2048;
+  key.shadow.mapSize.set(sm, sm); key.shadow.camera.left = -480; key.shadow.camera.right = 480;
   key.shadow.camera.top = 480; key.shadow.camera.bottom = -480; key.shadow.camera.near = 100; key.shadow.camera.far = 2400;
   key.shadow.bias = -0.0008; key.shadow.normalBias = 1.2; scene.add(key);
   const fill = new THREE.DirectionalLight(0x9cc4ff, 1.1); fill.position.set(700, -240, 380); scene.add(fill);
@@ -168,7 +178,7 @@ async function init() {
   const panelPcbLocal = new THREE.Group(); panelPcbLocal.matrixAutoUpdate = false; panelPcbLocal.matrix.copy(M); groups.panelPCB.add(panelPcbLocal);
   for (const side of ['panelL', 'panelR']) {
     const b = data.boards[side]; const g = makeBoard(side, b.w, b.h);
-    g.position.set(b.x + b.w / 2, b.y + b.h / 2, 50.2); panelPcbLocal.add(g);
+    g.position.set(b.x + b.w / 2, b.y + b.h / 2, b.z); panelPcbLocal.add(g);
   }
   // core + pwr horizontal
   groups.core = new THREE.Group(); root.add(groups.core);
@@ -202,7 +212,7 @@ async function init() {
   setBoards(state.boards);
   setLabels(state.labels);
   applyView('hero', true);
-  state.ready = true;
+  state.ready = true; requestRender();
   el('loading')?.classList.add('hidden');
   setStatus('');
   onResize(); window.addEventListener('resize', onResize);
@@ -216,11 +226,12 @@ function setCaseMode(mode) {
   if (groups.body) groups.body.visible = mode !== 2;
   if (groups.ui) groups.ui.visible = (mode !== 2) && state.ui;
   const b = el('btnCase'); if (b) b.textContent = L('Корпус: ', 'Case: ') + [L('непрозр.', 'solid'), L('прозрачн.', 'ghost'), L('скрыт', 'off')][mode];
+  syncAria(); requestRender();
 }
 function applyOpacity(mat, o) { if (!mat) return; mat.transparent = o < 1; mat.opacity = o; mat.depthWrite = o > 0.5; mat.needsUpdate = true; }
-function setBoards(on) { state.boards = !!on; for (const k of ['core', 'pwr']) if (groups[k]) groups[k].visible = state.boards; if (groups.panelPCB) groups.panelPCB.visible = state.boards && !state.hidePanelPCB; }
-function setUI(on) { state.ui = !!on; if (groups.ui) groups.ui.visible = state.ui && state.caseMode !== 2; }
-function setLabels(on) { state.labels = !!on; for (const o of labelObjs) o.visible = state.labels; if (groups.labels) groups.labels.visible = state.labels; }
+function setBoards(on) { state.boards = !!on; for (const k of ['core', 'pwr']) if (groups[k]) groups[k].visible = state.boards; if (groups.panelPCB) groups.panelPCB.visible = state.boards && !state.hidePanelPCB; syncAria(); requestRender(); }
+function setUI(on) { state.ui = !!on; if (groups.ui) groups.ui.visible = state.ui && state.caseMode !== 2; syncAria(); requestRender(); }
+function setLabels(on) { state.labels = !!on; for (const o of labelObjs) o.visible = state.labels; if (groups.labels) groups.labels.visible = state.labels; syncAria(); requestRender(); }
 function setExplode(v) {
   state.explode = Math.max(0, Math.min(1, +v || 0)); const e = state.explode;
   if (groups.ui) groups.ui.position.z = 72 * e;
@@ -228,8 +239,19 @@ function setExplode(v) {
   if (groups.core) groups.core.position.z = 16 * e;
   if (groups.pwr) groups.pwr.position.z = 3 * e;
   if (el('explode')) el('explode').value = Math.round(e * 100);
+  requestRender();
 }
-function setAuto(on) { state.auto = !!on; controls.autoRotate = state.auto; controls.autoRotateSpeed = 0.7; if (el('btnAuto')) el('btnAuto').textContent = L('Авто-вращение: ', 'Auto-rotate: ') + (state.auto ? L('вкл', 'on') : L('выкл', 'off')); }
+function setAuto(on) {
+  const want = !!on && !reduceMotion;
+  state.auto = want; controls.autoRotate = want; controls.autoRotateSpeed = 0.6;
+  if (el('auto')) el('auto').checked = want;
+  syncAria(); requestRender();
+}
+function syncAria() {
+  document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === state.view ? 'true' : 'false'));
+  const map = { btnCase: true, btnLabels: state.labels, btnBoards: state.boards, btnUI: state.ui };
+  for (const [id, v] of Object.entries(map)) { const b = el(id); if (b) b.setAttribute('aria-pressed', v === undefined ? 'false' : (id === 'btnCase' ? 'false' : (v ? 'true' : 'false'))); }
+}
 
 const VIEWS = {
   hero: { pos: [-235, -310, 410], target: [178, 105, 40], caseMode: 0, explode: 0, ui: true, boards: true, labels: false },
@@ -241,14 +263,14 @@ const VIEWS = {
 };
 function applyView(name, instant = false) {
   const v = VIEWS[name] || VIEWS.hero; state.view = name;
-  controls.autoRotate = state.auto && false;
-  if (el('auto')) el('auto').checked = false;
+  setAuto(false);
   state.hidePanelPCB = (name === 'cutaway' || name === 'boards');
   camera.up.set(0, name === 'top' ? -1 : 0, name === 'top' ? 0 : 1);
   if (groups.pwr) { groups.pwr.position.x = (name === 'cutaway') ? 120 : 0; groups.pwr.position.y = (name === 'cutaway') ? 55 : 0; }
   setCaseMode(v.caseMode); setExplode(v.explode); setBoards(v.boards); setUI(v.ui); setLabels(v.labels);
   camera.position.set(...v.pos); controls.target.set(...v.target); controls.update();
   document.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === name));
+  syncAria(); requestRender();
   window.__virtual && (window.__virtual.view = name);
 }
 

@@ -67,3 +67,23 @@
 **Что нужно от владельца:** открыть `/virtual/`, покрутить ракурсы «Платы»/«Разнести», написать
 замечания (пропорции, расположение, цвет, читаемость) в issue/бэклог. После утверждения — итерации
 B-87, затем можно показывать сообществу/партнёрам.
+
+## 6. Ревью 3D-кода (ChatGPT/Codex, 26.12.2026) и исправления v0.60.1
+
+Полный отчёт: [docs/reviews/chatgpt-review-2026-12-26-virtual-3d.md](reviews/chatgpt-review-2026-12-26-virtual-3d.md)
+(промт — `CODEX.md`). **Вердикт:** показывать владельцу можно как черновик; для сообщества нужно
+исправить major. Найдено и исправлено:
+
+| Находка | Что сделано |
+|---|---|
+| **major:** PANEL-2 была на 9 мм под панелью вместо 12 мм (`z=50.2` при низе панели 60) | `z_local=47.2` (60−12−1.6/2); зазор 12.0 мм; проверяется тестом |
+| **major:** генератор не читал board-fit — XY/размеры/Z дублировались вручную | `build_virtual_assets.py` читает `mechanical/board-fit/board-spec.json` (outline/thickness/mount_plane); z PANEL-2 выводится из offset 12 мм; `board_fit_source` в `model.json` |
+| **major:** Playwright smoke лежал в `/tmp`, не в репозитории | добавлен `tools/test_virtual.js`: RU/EN, `state.ready`, 0 ошибок, 6 ракурсов, скриншоты в `dist/virtual-test/`, проверка 42/16/10/2, зазора 12 мм, toggles, aria-pressed, auto-rotate; **PASS** |
+| perf: постоянный rAF, DPR 2, shadow 2048, preserveDrawingBuffer | render-on-demand (по `controls.update()`/изменениям), DPR ≤1.75 (моб. 1.5), shadow 1024 на моб., `preserveDrawingBuffer` только при `?shot=1` |
+| minor: нет проверки `fetch.ok`, WebGL context lost | HTTP-ошибка с именем ассета; проверка WebGL; обработчики context lost/restored |
+| minor: EN aria/loading на русском; нет aria-pressed/focus | EN-строки, `aria-pressed` синхронизируются, `focus-visible`, `aria-label` слайдеру |
+| minor: auto-rotate не выключался при смене ракурса; reduced-motion | `applyView` вызывает `setAuto(false)`; `prefers-reduced-motion` уважается |
+| CORE/PWR z и задние разъёмы | z CORE/PWR — визуальные (не из board-fit; отмечено); задние разъёмы — условные (отмечено) |
+
+**Не проверено (честно):** мобильный layout на реальном устройстве, фактическое время до интерактива,
+z-fighting на всех GPU; воспроизводимый smoke есть, визуальная оценка — за владельцем (B-87).

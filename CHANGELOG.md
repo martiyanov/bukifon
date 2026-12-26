@@ -2,6 +2,22 @@
 
 Формат: [SemVer](https://semver.org/lang/ru/). Даты — локальные (Europe/Moscow).
 
+## [0.60.1] — 2026-12-26 — «3D: исправления по ревью ChatGPT»
+
+### Исправлено (ревью по CODEX.md)
+- **PANEL-2**: зазор под панелью 9 → **12.0 мм** (`z_local=47.2` = 60−12−1.6/2); проверяется тестом.
+- `tools/build_virtual_assets.py` теперь читает `mechanical/board-fit/board-spec.json` (габариты,
+  толщина, `mount_plane`/offset), z PANEL-2 выводится; `board_fit_source` в `model.json`.
+- Добавлен **`tools/test_virtual.js`** (Playwright smoke): RU/EN, `state.ready`, 0 ошибок, 6 ракурсов,
+  скриншоты в `dist/virtual-test/`, геометрия 42/16/10/2 + зазор 12 мм, toggles, aria-pressed,
+  auto-rotate; **PASS**.
+- Производительность: render-on-demand, DPR ≤1.75 (моб. 1.5), shadow 1024 на моб.,
+  `preserveDrawingBuffer` только при `?shot=1`.
+- Надёжность: проверка `fetch.ok`, WebGL-check, `webglcontextlost/restored`.
+- Доступность/EN: локализованы aria/loading, `aria-pressed` синхронизируется, `focus-visible`,
+  `aria-label` слайдеру; auto-rotate гаснет при смене ракурса; `prefers-reduced-motion`.
+- Отчёт: `docs/reviews/chatgpt-review-2026-12-26-virtual-3d.md`; docs/99 §6; рендеры обновлены.
+
 ## [0.60.0] — 2026-12-26 — «Виртуальный 3D-прототип, MIDI-станция и шины»
 
 ### Добавлено

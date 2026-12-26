@@ -14,6 +14,19 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPEC = json.load(open(os.path.join(ROOT, "spec/panel-spec-v0.4.json"), encoding="utf-8"))
+BOARD_FIT = json.load(open(os.path.join(ROOT, "mechanical/board-fit/board-spec.json"), encoding="utf-8"))
+BF = {b["id"]: b for b in BOARD_FIT["boards"]}
+
+def board_from_fit(bid, z=0.0):
+    """XY/габарит/толщина — из board-fit (единственный источник), z — визуальная высота."""
+    b = BF[bid]; o = b["outline"]["origin_world"]; w, h = b["outline"]["size"]
+    return {"x": o[0], "y": o[1], "w": w, "h": h, "thickness": b.get("thickness", 1.6), "z": z}
+
+# PANEL-2: низ панели в локальных координатах STL = 60 мм; плата на 12 мм ниже (board-fit mount_plane)
+_pm = BF["PANEL-2-left"]["mount_plane"]
+_panel_offset = _pm["offset_below_panel_underside_mm"]; _panel_t = _pm.get("board_thickness_mm", 1.6)
+_panel_z = 60.0 - _panel_offset - _panel_t / 2.0   # центр платы; верх = 60-12 = 48 => 12 мм зазор
+
 OUT = os.path.join(ROOT, "docs/assets/virtual")
 MODELS = os.path.join(OUT, "models")
 VENDOR = os.path.join(OUT, "vendor")
@@ -41,11 +54,13 @@ data = {
   "lcd": {"x": lcd["center_mm"][0], "y": lcd["center_mm"][1], "w": lcd["opening_size_mm"][0], "h": lcd["opening_size_mm"][1]},
   "faders": [{"id": f["id"], "x": f["slot"]["center_mm"][0], "y": f["slot"]["center_mm"][1]} for f in faders],
   "boards": {
-    "core": {"x": 90, "y": 51, "w": 200, "h": 108, "z": 22.0, "tex": "pcb_core.jpg", "name": "CORE-2 rev.1"},
-    "pwr": {"x": 145, "y": 65, "w": 90, "h": 70, "z": 9.5, "tex": "pcb_pwr.jpg", "name": "PWR-2 rev.1"},
-    "panelL": {"x": 10, "y": 10, "w": 180, "h": 190, "tex": "pcb_panel_left.jpg", "name": "PANEL-2 left"},
-    "panelR": {"x": 190, "y": 10, "w": 180, "h": 190, "tex": "pcb_panel_right.jpg", "name": "PANEL-2 right"}
+    "core": dict(board_from_fit("CORE-2", 22.0), tex="pcb_core.jpg", name="CORE-2 rev.1"),
+    "pwr": dict(board_from_fit("PWR-2", 9.5), tex="pcb_pwr.jpg", name="PWR-2 rev.1"),
+    "panelL": dict(board_from_fit("PANEL-2-left", _panel_z), tex="pcb_panel_left.jpg", name="PANEL-2 left", mount="parallel_to_panel"),
+    "panelR": dict(board_from_fit("PANEL-2-right", _panel_z), tex="pcb_panel_right.jpg", name="PANEL-2 right", mount="parallel_to_panel")
   },
+  "panel_board": {"offset_below_panel_underside_mm": _panel_offset, "thickness_mm": _panel_t, "z_local": _panel_z, "source": "mechanical/board-fit/board-spec.json#mount_plane"},
+  "board_fit_source": "mechanical/board-fit/board-spec.json (XY/габариты/толщина); z core/pwr — визуальные",
   "models": {"body_L": "models/body_L.stl", "body_R": "models/body_R.stl", "panel_L": "models/panel_L.stl",
              "panel_R": "models/panel_R.stl", "keycap": "models/keycap_v17.stl"},
   "panel_matrix": json.load(open(os.path.join(ROOT, "mechanical/generator/assembly_v05_B_light.json")))["panel_matrix"],

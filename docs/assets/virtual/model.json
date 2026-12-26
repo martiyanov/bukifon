@@ -412,40 +412,55 @@
  ],
  "boards": {
   "core": {
-   "x": 90,
-   "y": 51,
-   "w": 200,
-   "h": 108,
+   "x": 90.0,
+   "y": 51.0,
+   "w": 200.0,
+   "h": 108.0,
+   "thickness": 1.6,
    "z": 22.0,
    "tex": "pcb_core.jpg",
    "name": "CORE-2 rev.1"
   },
   "pwr": {
-   "x": 145,
-   "y": 65,
-   "w": 90,
-   "h": 70,
+   "x": 145.0,
+   "y": 65.0,
+   "w": 90.0,
+   "h": 70.0,
+   "thickness": 1.6,
    "z": 9.5,
    "tex": "pcb_pwr.jpg",
    "name": "PWR-2 rev.1"
   },
   "panelL": {
-   "x": 10,
-   "y": 10,
-   "w": 180,
-   "h": 190,
+   "x": 10.0,
+   "y": 10.0,
+   "w": 180.0,
+   "h": 190.0,
+   "thickness": 1.6,
+   "z": 47.2,
    "tex": "pcb_panel_left.jpg",
-   "name": "PANEL-2 left"
+   "name": "PANEL-2 left",
+   "mount": "parallel_to_panel"
   },
   "panelR": {
-   "x": 190,
-   "y": 10,
-   "w": 180,
-   "h": 190,
+   "x": 190.0,
+   "y": 10.0,
+   "w": 180.0,
+   "h": 190.0,
+   "thickness": 1.6,
+   "z": 47.2,
    "tex": "pcb_panel_right.jpg",
-   "name": "PANEL-2 right"
+   "name": "PANEL-2 right",
+   "mount": "parallel_to_panel"
   }
  },
+ "panel_board": {
+  "offset_below_panel_underside_mm": 12.0,
+  "thickness_mm": 1.6,
+  "z_local": 47.2,
+  "source": "mechanical/board-fit/board-spec.json#mount_plane"
+ },
+ "board_fit_source": "mechanical/board-fit/board-spec.json (XY/габариты/толщина); z core/pwr — визуальные",
  "models": {
   "body_L": "models/body_L.stl",
   "body_R": "models/body_R.stl",
