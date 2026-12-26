@@ -165,3 +165,30 @@
 debounce 120 мс при смене размера реверба; макрос `CRSH` заменён на `REV` (реверб-микс).
 Не сделано (P2): доказательство прохождения сигнала через `OfflineAudioContext` (сейчас тест проверяет
 граф/состояние); crossfade старого/нового IR; C++ — B-105.
+
+## 10. C++ host: ReverbFx, CompressorFx, `processExternal` (v0.62.0)
+
+**Сделано (B-105, host-тесты):**
+- `ReverbFx` (`firmware/src/dsp/effects.*`): Freeverb-стиль — 8 combs + 4 allpass на канал (разные
+  длины L/R), параметры mix (0…1), size (0…1 → feedback 0.70…0.98), damping (0…1); `mix=0` —
+  **bit-exact pass-through**; буферы ~164 КБ. FDN/plate — позже (B-63), как и обещано в ревью.
+- `CompressorFx`: stereo-linked peak-детектор, общий gain для L/R; threshold −60…0 дБ, ratio 1…20,
+  attack 10 мс, release 120 мс, makeup 0 дБ; при threshold=0 дБ и сигнале ниже 0 дБ — прозрачен
+  (тест). `gainReductionDb()` — телеметрия.
+- **Новые глобальные параметры:** `FxReverbMix` (0…1, default 0), `FxReverbSize` (0…1, 0.5),
+  `FxCompThr` (−60…0 дБ, default **0** — прозрачно), `FxCompRatio` (1…20, 4). Defaults выбраны так,
+  чтобы старые проекты/тесты звучали как раньше.
+- **Цепь:** `drive → chorus → delay → reverb → compressor → master → limiter` (лимитер — последний).
+- **`Engine::processExternal(inL, inR, outL, outR, n)`** — live FX для AUDIO IN: вход → та же цепь →
+  выход; синтез/секвенсор не рендерятся; параметры берутся из `globalBase_`; без аллокаций, n ≤ kBlockSize.
+- **Тесты:** `firmware/tests/test_fx_ext.cpp` — 6 тестов: dry-bypass реверба, хвост+стерео, компрессор
+  (одинаковый gain L/R, −15.4 дБ на 0.8 при −20 дБ/8:1), прозрачность при 0 дБ, external bypass
+  (лимитер даёт ~5 % soft-knee), external chain + хвост после тишины. **413/413 host PASS.**
+
+**Что осталось (B-106, следующий блок):** UI-страница FX в прошивке (8 параметров: mix/fb/time/drive/
+reverb/revSize/compThr/compRatio — как в демо), маппинг на `Fx*` параметры, EXT FX режим на железе
+(PCM1808→P4→DAC, bypass), замер CPU/латентности на P4 (B-56), FDN (B-63), co-processor — только при
+нехватке (B-60). Демо: реверб = Convolver; C++ = Freeverb-стиль (разные алгоритмы — честно).
+
+**P4-сборка (ci_p4_remote, 26.12.2026):** host GCC **413/413 PASS**, `bukifon_p4.bin` **0x5a390 (369 552 Б)**,
+factory 0x100000 (65 % free) — размер не изменился; 0 warnings. UI-маппинг FX и железный EXT FX — B-106.

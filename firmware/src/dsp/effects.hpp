@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Global stereo FX: delay, chorus (re-used Ensemble), drive, bitcrush, limiter.
+// Global stereo FX: delay, chorus (re-used Ensemble), drive, bitcrush, reverb, compressor, limiter.
 #pragma once
 
 #include <cstdint>
@@ -65,6 +65,58 @@ class BitcrushFx {
   float mix_ = 0.0f;
   int holdCounter_ = 0;
   float holdL_ = 0.0f, holdR_ = 0.0f;
+};
+
+
+// Stereo Freeverb-style reverb (8 combs + 4 allpasses per channel).
+// Dry signal is preserved; mix=0 is bit-exact pass-through.
+class ReverbFx {
+ public:
+  void init(float sampleRate = static_cast<float>(kSampleRate));
+  void reset();
+  void setMix(float mix);          // 0..1
+  void setSize(float size);        // 0..1 -> feedback
+  void setDamping(float damp);     // 0..1
+  void process(float* l, float* r, int n);
+
+ private:
+  static constexpr int kCombs = 8;
+  static constexpr int kAllpasses = 4;
+  static constexpr int kCombMax = 2048;
+  static constexpr int kApMax = 1024;
+  float sampleRate_ = static_cast<float>(kSampleRate);
+  float mix_ = 0.0f, size_ = 0.5f, damping_ = 0.5f;
+  float feedback_ = 0.82f, dampCoef_ = 0.4f;
+  int combLen_[2][kCombs] = {};
+  int apLen_[2][kAllpasses] = {};
+  float combBuf_[2][kCombs][kCombMax] = {};
+  float apBuf_[2][kAllpasses][kApMax] = {};
+  float combFilt_[2][kCombs] = {};
+  int combIdx_[2][kCombs] = {};
+  int apIdx_[2][kAllpasses] = {};
+  void updateParams();
+};
+
+// Stereo-linked feed-forward compressor (peak detector, soft-ish knee none).
+// threshold=0 dB and ratio=1 are transparent. Shared gain for L/R.
+class CompressorFx {
+ public:
+  void init(float sampleRate = static_cast<float>(kSampleRate));
+  void reset();
+  void setThresholdDb(float db);   // -60..0
+  void setRatio(float ratio);      // 1..20
+  void setAttackMs(float ms);
+  void setReleaseMs(float ms);
+  void setMakeupDb(float db);
+  void process(float* l, float* r, int n);
+  float gainReductionDb() const { return gainReductionDb_; }
+
+ private:
+  float sampleRate_ = static_cast<float>(kSampleRate);
+  float thresholdDb_ = 0.0f, ratio_ = 4.0f, attackMs_ = 10.0f, releaseMs_ = 120.0f, makeupDb_ = 0.0f;
+  float attackCoef_ = 0.0f, releaseCoef_ = 0.0f, makeup_ = 1.0f;
+  float env_ = 0.0f, gain_ = 1.0f, gainReductionDb_ = 0.0f;
+  void updateCoefs();
 };
 
 class Limiter {

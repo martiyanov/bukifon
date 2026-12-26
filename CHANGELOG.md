@@ -2,6 +2,23 @@
 
 Формат: [SemVer](https://semver.org/lang/ru/). Даты — локальные (Europe/Moscow).
 
+## [0.62.0] — 2026-12-26 — «C++ FX: ReverbFx, CompressorFx, processExternal»
+
+### Добавлено (firmware host, B-105)
+- **ReverbFx** (`firmware/src/dsp/effects.*`): Freeverb-стиль — 8 комбов + 4 allpass на канал,
+  разные длины L/R; mix/size/damping; `mix=0` — bit-exact pass-through; ~164 КБ буферов.
+- **CompressorFx**: stereo-linked peak-компрессор, общий gain для L/R; threshold −60…0 дБ,
+  ratio 1…20, attack 10 мс, release 120 мс; прозрачен при 0 дБ.
+- **Параметры:** `FxReverbMix` (default 0), `FxReverbSize` (0.5), `FxCompThr` (0 дБ — прозрачно),
+  `FxCompRatio` (4) — добавлены в глобальный список; старые проекты звучат как раньше.
+- **Цепь:** drive → chorus → delay → reverb → compressor → master → limiter.
+- **`Engine::processExternal(inL, inR, outL, outR, n)`** — live FX для AUDIO IN: вход → та же цепь →
+  выход, без синтеза/секвенсора, параметры из `globalBase_`.
+- **Тесты:** `firmware/tests/test_fx_ext.cpp` — 6 тестов (dry-bypass реверба, хвост/стерео, компрессор
+  −15.4 дБ при 0.8/−20 дБ/8:1, прозрачность 0 дБ, external bypass, external chain + хвост);
+  **413/413 PASS**. docs/96 §10; BACKLOG B-105 ✅; B-57/B-58 обновлены.
+- Осталось (B-106): FX-страница/маппинг в прошивке, EXT FX на железе (PCM1808→FX→DAC), замер P4.
+
 ## [0.61.0] — 2026-12-26 — «Софт-демо: реверб, компрессор, EXT FX»
 
 ### Добавлено (веб-демо, блок «софт»)

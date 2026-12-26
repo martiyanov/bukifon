@@ -143,6 +143,10 @@ struct ParamMeta {
   X(FxDrive, "FX DRIVE", 0.0f, 1.0f, 0.1f, PF_NONE)                   \
   X(FxLimiterThreshold, "LIMITER", 0.3f, 1.0f, 0.95f, PF_NONE)        \
   X(FxLimiterRelease, "LIM REL", 0.01f, 1.0f, 0.2f, PF_SECONDS)       \
+  X(FxReverbMix, "REV MIX", 0.0f, 1.0f, 0.0f, PF_NONE)               \
+  X(FxReverbSize, "REV SIZE", 0.0f, 1.0f, 0.5f, PF_NONE)             \
+  X(FxCompThr, "COMP THR", -60.0f, 0.0f, 0.0f, PF_NONE)              \
+  X(FxCompRatio, "COMP RATIO", 1.0f, 20.0f, 4.0f, PF_NONE)           \
   X(SeqMode, "SEQ MODE", 0.0f, 4.0f, 0.0f, PF_DISCRETE)               \
   X(SeqLength, "SEQ LEN", 1.0f, 16.0f, 16.0f, PF_DISCRETE)            \
   X(SeqSwing, "SWING", 0.0f, 0.7f, 0.0f, PF_NONE)                     \

@@ -129,7 +129,131 @@ void Limiter::process(float* l, float* r, int n) {
   }
 }
 
+// --- ReverbFx (Freeverb-style) ---------------------------------------------
+void ReverbFx::init(float sampleRate) {
+  sampleRate_ = sampleRate > 0.0f ? sampleRate : static_cast<float>(kSampleRate);
+  reset();
+  updateParams();
+}
+
+void ReverbFx::reset() {
+  for (int c = 0; c < 2; ++c) {
+    for (int k = 0; k < kCombs; ++k) {
+      combIdx_[c][k] = 0;
+      combFilt_[c][k] = 0.0f;
+      for (int i = 0; i < kCombMax; ++i) combBuf_[c][k][i] = 0.0f;
+    }
+    for (int a = 0; a < kAllpasses; ++a) {
+      apIdx_[c][a] = 0;
+      for (int i = 0; i < kApMax; ++i) apBuf_[c][a][i] = 0.0f;
+    }
+  }
+}
+
+void ReverbFx::updateParams() {
+  size_ = math::clamp(size_, 0.0f, 1.0f);
+  damping_ = math::clamp(damping_, 0.0f, 1.0f);
+  feedback_ = 0.70f + 0.28f * size_;
+  dampCoef_ = 0.15f + 0.65f * damping_;
+  static const int kCombBase[kCombs] = {1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617};
+  static const int kApBase[kAllpasses] = {556, 441, 341, 225};
+  const float scale = sampleRate_ / 44100.0f;
+  for (int c = 0; c < 2; ++c) {
+    for (int k = 0; k < kCombs; ++k) {
+      int len = static_cast<int>(static_cast<float>(kCombBase[k]) * scale) + c * 23;
+      combLen_[c][k] = math::clampInt(len, 32, kCombMax - 1);
+    }
+    for (int a = 0; a < kAllpasses; ++a) {
+      int len = static_cast<int>(static_cast<float>(kApBase[a]) * scale) + c * 23;
+      apLen_[c][a] = math::clampInt(len, 16, kApMax - 1);
+    }
+  }
+}
+
+void ReverbFx::setMix(float mix) { mix_ = math::clamp(mix, 0.0f, 1.0f); }
+void ReverbFx::setSize(float size) { size_ = math::clamp(size, 0.0f, 1.0f); updateParams(); }
+void ReverbFx::setDamping(float damp) { damping_ = math::clamp(damp, 0.0f, 1.0f); updateParams(); }
+
+void ReverbFx::process(float* l, float* r, int n) {
+  if (mix_ <= 0.0005f) return;  // dry only, bit-exact
+  for (int i = 0; i < n; ++i) {
+    const float dryL = l[i], dryR = r[i];
+    const float in = (dryL + dryR) * 0.5f * 0.03f;
+    float wet[2] = {0.0f, 0.0f};
+    for (int c = 0; c < 2; ++c) {
+      float sum = 0.0f;
+      for (int k = 0; k < kCombs; ++k) {
+        const int idx = combIdx_[c][k];
+        const float out = combBuf_[c][k][idx];
+        combFilt_[c][k] = out * (1.0f - dampCoef_) + combFilt_[c][k] * dampCoef_;
+        combBuf_[c][k][idx] = in + combFilt_[c][k] * feedback_;
+        combIdx_[c][k] = idx + 1 >= combLen_[c][k] ? 0 : idx + 1;
+        sum += out;
+      }
+      for (int a = 0; a < kAllpasses; ++a) {
+        const int idx = apIdx_[c][a];
+        const float bufOut = apBuf_[c][a][idx];
+        const float out = -sum + bufOut;
+        apBuf_[c][a][idx] = sum + bufOut * 0.5f;
+        apIdx_[c][a] = idx + 1 >= apLen_[c][a] ? 0 : idx + 1;
+        sum = out;
+      }
+      wet[c] = sum * 0.5f;
+    }
+    l[i] = dryL * (1.0f - mix_) + wet[0] * mix_;
+    r[i] = dryR * (1.0f - mix_) + wet[1] * mix_;
+  }
+}
+
+// --- CompressorFx (stereo-linked peak compressor) --------------------------
+void CompressorFx::init(float sampleRate) {
+  sampleRate_ = sampleRate > 0.0f ? sampleRate : static_cast<float>(kSampleRate);
+  reset();
+  updateCoefs();
+}
+
+void CompressorFx::reset() {
+  env_ = 0.0f;
+  gain_ = 1.0f;
+  gainReductionDb_ = 0.0f;
+}
+
+void CompressorFx::updateCoefs() {
+  attackMs_ = math::clamp(attackMs_, 0.1f, 200.0f);
+  releaseMs_ = math::clamp(releaseMs_, 5.0f, 2000.0f);
+  ratio_ = math::clamp(ratio_, 1.0f, 20.0f);
+  thresholdDb_ = math::clamp(thresholdDb_, -60.0f, 0.0f);
+  attackCoef_ = std::exp(-1.0f / (attackMs_ * 0.001f * sampleRate_));
+  releaseCoef_ = std::exp(-1.0f / (releaseMs_ * 0.001f * sampleRate_));
+  makeup_ = std::pow(10.0f, makeupDb_ / 20.0f);
+}
+
+void CompressorFx::setThresholdDb(float db) { thresholdDb_ = db; updateCoefs(); }
+void CompressorFx::setRatio(float ratio) { ratio_ = ratio; updateCoefs(); }
+void CompressorFx::setAttackMs(float ms) { attackMs_ = ms; updateCoefs(); }
+void CompressorFx::setReleaseMs(float ms) { releaseMs_ = ms; updateCoefs(); }
+void CompressorFx::setMakeupDb(float db) { makeupDb_ = db; updateCoefs(); }
+
+void CompressorFx::process(float* l, float* r, int n) {
+  for (int i = 0; i < n; ++i) {
+    const float peak = std::fmax(std::fabs(l[i]), std::fabs(r[i]));
+    const float coef = peak > env_ ? attackCoef_ : releaseCoef_;
+    env_ = coef * env_ + (1.0f - coef) * peak;
+    const float envDb = 20.0f * std::log10(std::fmax(env_, 1e-9f));
+    const float over = envDb - thresholdDb_;
+    float grDb = 0.0f;
+    if (over > 0.0f) grDb = -over * (1.0f - 1.0f / ratio_);
+    const float target = std::pow(10.0f, grDb / 20.0f);
+    const float gcoef = target < gain_ ? attackCoef_ : releaseCoef_;
+    gain_ = gcoef * gain_ + (1.0f - gcoef) * target;
+    gainReductionDb_ = 20.0f * std::log10(std::fmax(gain_, 1e-9f));
+    l[i] *= gain_ * makeup_;
+    r[i] *= gain_ * makeup_;
+  }
+}
+
 // --- Dither ----------------------------------------------------------------
+
 float Dither::tick() {
   rng_ ^= rng_ << 13;
   rng_ ^= rng_ >> 17;

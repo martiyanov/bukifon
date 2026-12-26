@@ -52,6 +52,9 @@ class Engine : public SequencerSink, public ArpSink {
   // Renders `n` stereo samples (n <= kBlockSize) into outL/outR (additive is NOT
   // used: buffers are overwritten).
   void process(float* outL, float* outR, int n);
+  // External-input FX path: input → drive/chorus/delay/reverb/compressor → master → limiter.
+  // Does not render synth voices/sequencer; intended for AUDIO IN → FX → DAC (live FX mode).
+  void processExternal(const float* inL, const float* inR, float* outL, float* outR, int n);
 
   // --- telemetry / event plumbing ------------------------------------------
   EventQueue& eventQueue() { return events_; }
@@ -138,8 +141,12 @@ class Engine : public SequencerSink, public ArpSink {
   DriveFx drive_;
   Ensemble chorus_;
   StereoDelay delay_;
+  ReverbFx reverb_;
+  CompressorFx compressor_;
   Limiter limiter_;
   Dither dither_;
+  void configureFx(const GlobalParams& g);
+  void runFxChain(int n, const GlobalParams& g);
 
   EventQueue events_;
   TelemetryQueue telemetry_;

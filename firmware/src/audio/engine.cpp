@@ -71,6 +71,8 @@ void Engine::init(float sampleRate) {
   drive_.init();
   chorus_.init(sampleRate_);
   delay_.init(sampleRate_);
+  reverb_.init(sampleRate_);
+  compressor_.init(sampleRate_);
   limiter_.init(sampleRate_);
   dither_.seed(0xC0FFEEu);
   reset();
@@ -92,6 +94,8 @@ void Engine::reset() {
   drive_.reset();
   chorus_.reset();
   delay_.reset();
+  reverb_.reset();
+  compressor_.reset();
   limiter_.reset();
   for (int i = 0; i < kNumGlobalParams; ++i) globalOffsets_[i] = 0.0f;
   for (int ch = 0; ch < 16; ++ch) {
@@ -478,6 +482,55 @@ void Engine::handleEvent(const Event& e) {
 }
 
 // --- rendering -------------------------------------------------------------
+void Engine::configureFx(const GlobalParams& g) {
+  drive_.setAmount(g.v[FxDrive]);
+  drive_.setTone(0.55f);
+  drive_.setMix(1.0f);
+  chorus_.setAmount(math::clamp(g.v[FxChorusMix], 0.0f, 1.0f));
+  chorus_.setRate(g.v[FxChorusRate]);
+  delay_.setTime(g.v[FxDelayTime]);
+  delay_.setFeedback(g.v[FxDelayFb]);
+  delay_.setMix(g.v[FxDelayMix]);
+  delay_.setDamping(6500.0f);
+  reverb_.setMix(g.v[FxReverbMix]);
+  reverb_.setSize(g.v[FxReverbSize]);
+  reverb_.setDamping(0.5f);
+  compressor_.setThresholdDb(g.v[FxCompThr]);
+  compressor_.setRatio(g.v[FxCompRatio]);
+  compressor_.setAttackMs(10.0f);
+  compressor_.setReleaseMs(120.0f);
+  limiter_.setThreshold(g.v[FxLimiterThreshold]);
+  limiter_.setRelease(g.v[FxLimiterRelease]);
+}
+
+void Engine::runFxChain(int n, const GlobalParams& g) {
+  drive_.process(busL_, busR_, n);
+  if (g.v[FxChorusMix] > 0.001f) chorus_.process(busL_, busR_, n);
+  if (g.v[FxDelayMix] > 0.001f) delay_.process(busL_, busR_, n);
+  if (g.v[FxReverbMix] > 0.0005f) reverb_.process(busL_, busR_, n);
+  compressor_.process(busL_, busR_, n);
+  const float master = g.v[MasterVolume];
+  for (int i = 0; i < n; ++i) {
+    busL_[i] *= master;
+    busR_[i] *= master;
+  }
+  limiter_.process(busL_, busR_, n);
+}
+
+void Engine::processExternal(const float* inL, const float* inR, float* outL, float* outR, int n) {
+  if (n <= 0 || n > kBlockSize) return;
+  for (int i = 0; i < n; ++i) {
+    busL_[i] = inL ? inL[i] : 0.0f;
+    busR_[i] = inR ? inR[i] : 0.0f;
+  }
+  configureFx(globalBase_);
+  runFxChain(n, globalBase_);
+  for (int i = 0; i < n; ++i) {
+    outL[i] = busL_[i];
+    outR[i] = busR_[i];
+  }
+}
+
 void Engine::process(float* outL, float* outR, int n) {
   if (n <= 0) return;
   if (n > kBlockSize) n = kBlockSize;
@@ -497,17 +550,7 @@ void Engine::process(float* outL, float* outR, int n) {
   updateModulation(n);
 
   // Push modulated global values into the FX units.
-  drive_.setAmount(globalMod_.v[FxDrive]);
-  drive_.setTone(0.55f);
-  drive_.setMix(1.0f);
-  chorus_.setAmount(math::clamp(globalMod_.v[FxChorusMix], 0.0f, 1.0f));
-  chorus_.setRate(globalMod_.v[FxChorusRate]);
-  delay_.setTime(globalMod_.v[FxDelayTime]);
-  delay_.setFeedback(globalMod_.v[FxDelayFb]);
-  delay_.setMix(globalMod_.v[FxDelayMix]);
-  delay_.setDamping(6500.0f);
-  limiter_.setThreshold(globalMod_.v[FxLimiterThreshold]);
-  limiter_.setRelease(globalMod_.v[FxLimiterRelease]);
+  configureFx(globalMod_);
 
   for (int p = 0; p < kNumParts; ++p) {
     std::memset(partL_[p], 0, sizeof(float) * static_cast<size_t>(n));
@@ -565,16 +608,7 @@ void Engine::process(float* outL, float* outR, int n) {
     }
   }
 
-  drive_.process(busL_, busR_, n);
-  if (globalMod_.v[FxChorusMix] > 0.001f) chorus_.process(busL_, busR_, n);
-  if (globalMod_.v[FxDelayMix] > 0.001f) delay_.process(busL_, busR_, n);
-
-  const float master = globalMod_.v[MasterVolume];
-  for (int i = 0; i < n; ++i) {
-    busL_[i] *= master;
-    busR_[i] *= master;
-  }
-  limiter_.process(busL_, busR_, n);
+  runFxChain(n, globalMod_);
 
   // --- output + telemetry --------------------------------------------------
   Telemetry& t = lastTelemetry_;

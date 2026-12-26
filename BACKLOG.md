@@ -99,7 +99,7 @@ open-source reference build или продаваемый пилот 10–20? Д
 | ID | Задача | Зависит | Владелец | Оценка | Статус |
 |---|---|---|---|---:|---|
 | B-56 | **FX-бюджет**: бенчмарк текущей цепи + reverb/compressor/EQ на host, затем P4 EV; max/p99 block, xmem, латентность, xrun; **только host-часть на этой неделе** (ревью) | B-01 (P4 EV) | agent | 2–3 | ⏳ host — сейчас; P4 — после B-01 |
-| B-57 | **Минимальный FX-пак**: reverb (Freeverb/plate), compressor, 5-band EQ, flanger; тесты, `FX`-страница | B-56 | agent | 4–7 | ⏳ после P4-замера |
+| B-57 | **Минимальный FX-пак**: reverb, compressor — ✅ host (B-105); осталось: 5-band EQ, flanger, пресеты; тесты | B-56 | agent | 4–7 | ⏳ EQ/flanger — позже |
 | B-58 | **Внешний FX-режим**: AUDIO IN → PCM1808 → P4 → FX → DAC; bypass, dry/wet, латентность ≤10 мс, MIDI CC/footswitch | B-56 | agent | 3–5 | ⏳ после P4-замера |
 | B-59 | **FX-пресеты и мастер-цепь**: bypass, лимит длины, сохранение в project v2, UI | B-57 | agent | 2–3 | ⏳ после P4-замера |
 | B-60 | **Co-processor research**: Daisy/SHARC/BF707 — цена, I2S, питание, rev.2; решение D-109 | B-56 (отрицательный) | agent | 1–2 | ⏳ отложено до провала B-56 |
@@ -195,7 +195,7 @@ B-20/B-21/B-22 — остаются заморожены; B-39 — только 
 - B-93/B-94 — прошивка, можно делать после/параллельно RC; B-96/B-100 — новое железо, не в v1.0-rc.
 - См. [docs/100-external-midi-bus.md](docs/100-external-midi-bus.md), docs/96 (FX).
 
-| B-105 | **C++ FX**: `ReverbFx` (FDN/Freeverb), `CompressorFx` (stereo-linked), `Engine::processExternal(inL/inR→out)` + host-тесты/бенчмарк; встроить в глобальную цепь и параметры FX-страницы | B-56 | agent | 4–6 | ⏳ следующий блок |
+| B-105 | **C++ FX**: `ReverbFx` (Freeverb), `CompressorFx` (stereo-linked), `Engine::processExternal(inL/inR→out)` + host-тесты; встроено в цепь, 4 новых глобальных параметра | B-56 | agent | 4–6 | ✅ v0.62.0 (413 тестов) |
 | B-106 | **Прошивка: FX-страница UI + внешний input**: маппинг 8 параметров (reverb, revSize, compThr, compRatio, drive, delay×3), режим EXT FX (PCM1808→FX→DAC), bypass, латентность | B-105, B-12 | agent | 3–5 | ⏳ после B-105 |
 
 ## 1g. USB-флешка (добавлено 26.12.2026)
