@@ -72,7 +72,7 @@ body.panels-hidden #controls,body.panels-hidden #info{display:none!important}
 <div id="status"></div>
 <div class="topbar">
   <div class="brand">БУКИФОН <small>3D-прототип · визуальный концепт</small></div>
-  <div class="topnav"><span class="badge">v0.73.0 · не для заказа</span><a href="../">← сайт</a><a href="../#crowdfunding">краудфандинг</a><a href="../demo/">Демо</a><a href="https://bukifon.com/en/virtual/" hreflang="en">English</a><button id="btnPanels" class="t" title="Скрыть/показать панели">Панели</button></div>
+  <div class="topnav"><span class="badge">v0.74.0 · не для заказа</span><a href="../">← сайт</a><a href="../#crowdfunding">краудфандинг</a><a href="../demo/">Демо</a><a href="https://bukifon.com/en/virtual/" hreflang="en">English</a><button id="btnPanels" class="t" title="Скрыть/показать панели">Панели</button></div>
 </div>
 <div class="panel" id="controls">
   <div class="row"><strong style="width:100%;font-size:12px;color:#979ea6">РАКУРС</strong>
@@ -82,7 +82,7 @@ body.panels-hidden #controls,body.panels-hidden #info{display:none!important}
     <button class="t" id="btnCase" aria-pressed="false">Корпус: непрозр.</button><button class="t" id="btnBoards" aria-pressed="false">Платы</button><button class="t" id="btnLabels" aria-pressed="false">Подписи</button><button class="t" id="btnUI" aria-pressed="true">Клавиши</button><button class="t" id="btnCables" aria-pressed="false">Кабели</button>
   </div>
   <div class="row" style="align-items:center"><span class="small" style="width:100%">Разнести слои</span><input id="explode" type="range" min="0" max="100" value="0" aria-label="Разнести слои"></div>
-  <div class="row" style="margin-bottom:0"><label class="small">Экран: <select id="screenSel" aria-label="Экран прошивки: MAIN или FX"><option value="main">MAIN (UI800)</option><option value="fx">FX (UI800)</option></select></label><label class="small" style="margin-left:10px"><input type="checkbox" id="auto"> авто-вращение</label></div>
+  <div class="row" style="margin-bottom:0"><label class="small"><input type="checkbox" id="auto"> авто-вращение</label></div>
   <div class="small" style="margin-top:8px">Мышь/палец — вращение · колесо — зум · правая кнопка — сдвиг.</div>
 </div>
 <div class="panel" id="info">
@@ -96,9 +96,10 @@ body.panels-hidden #controls,body.panels-hidden #info{display:none!important}
   <p><strong>Проверено геометрически (`tools/test_3d_assembly.py`):</strong> стык стенок и крышки — контуры совпадают (380×210, R10), контакт 99.9% кромки, зазор 0; все стойки вертикальны; стойки вне нижних компонентов реальных плат; 8 жгутов — 0 пересечений с корпусом/панелью/платами; вырез POWER; корпус 53 + панель 3 = 56. <b>Не проверено:</b> прочность/печать/допуски, трассировка, крепёж KEY (B-191).</p>
   <p><strong>«Связи»</strong> — 8 жгутов и разъёмы; <b>«Сервис»</b> — карточки замены плат. <b>LED-кольца под ручками убраны</b> (решение владельца, «без них пока»); per-key LED — проект B-161/B-193, в 3D не показан. Кнопка <b>«Снизу»</b> — подписи для сборки снизу.</p>
   <p><strong>Включение:</strong> тумблер <b>POWER</b> на задней стенке справа, рядом с USB-C (в 3D — красный рокер + зелёный LED); вырез 18×13 в flat-STL есть (B-190).</p>
+  <p><strong>Софт на экране:</strong> на 3D-экране — рендер прошивки UI800, экран <strong>MAIN</strong>. Экран <strong>FX</strong> (8-я вкладка, цифры на выбранном энкодере) проверяется в <a href="../demo/">демо</a>. Это host-рендер; на железе — после P1.</p>
   <p class="small"><a href="../assets/virtual/renders/hero.jpg">Статичный рендер (flat 0°)</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/118a-real-board-models.md">Реальные модели плат</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/118b-real-knob-models.md">Ручки/энкодеры</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/117-3d-validation.md">3D-аудит</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/108-board-interconnect.md">Карта связей</a></p>
 </div>
 <script type="importmap">{"imports":{"three":"../assets/virtual/vendor/three.module.js"}}</script>
-<script type="module" src="../assets/virtual/viewer.js?v=0.73.0"></script>
+<script type="module" src="../assets/virtual/viewer.js?v=0.74.0"></script>
 </body>
 </html>

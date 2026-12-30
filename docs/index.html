@@ -146,27 +146,27 @@ h2{letter-spacing:-.01em}
   <div class="hero-copy">
     <p class="eyebrow">Открытое железо · открытая прошивка · 3D-печать</p>
     <h1>Букифон</h1>
-    <p class="hero-lead">Настольный <strong>синтезатор, сэмплер и эффектор</strong>, который можно собрать самому. Сначала — увидеть и потрогать: <strong>3D-модель</strong>, <strong>живое демо</strong> и <strong>LED-язык</strong>. Железо — после утверждения.</p>
+    <p class="hero-lead">Настольный <strong>синтезатор, сэмплер и эффектор</strong>, который можно собрать самому. Сначала — увидеть и потрогать: <strong>3D-модель</strong> и <strong>живое демо</strong>. Железо — после виртуального freeze и утверждения.</p>
     <div class="hero-actions"><a class="cta" href="demo/?lang=ru">Смотреть демо</a><a class="cta alt" href="virtual/">3D-прототип</a><a class="cta alt" href="#help">Как помочь</a></div>
-    <p class="hero-meta"><span class="dot"></span>v0.73.0 · софт-прототип · железо не заказано</p>
+    <p class="hero-meta"><span class="dot"></span>v0.74.0 · софт-прототип · железо не заказано</p>
   </div>
-  <figure class="hero-art"><a href="virtual/"><img src="assets/virtual/renders/hero.jpg" alt="3D-прототип Букифона: корпус B-light, клавиши Lapka-42, ручки и экран"></a><figcaption>B-light · 380×210 мм · 42 клавиши Lapka-42 · 16 энкодеров · 5″ экран</figcaption></figure>
+  <figure class="hero-art"><a href="virtual/"><img src="assets/virtual/renders/hero.jpg" alt="3D-прототип Букифона: плоский корпус, 10 модульных плат, клавиши Lapka-42, ручки и экран"></a><figcaption>flat-light 0° · 380×210 мм · 10 модульных плат · 42 клавиши Lapka-42 · 16 энкодеров · 5″ экран MAIN</figcaption></figure>
 </div>
 <div class="wrap status-strip">
-  <a class="stat" href="virtual/"><b>3D-прототип</b><span>клавиши без пересечений · карта плат · 8 кабелей · Blender/GLB</span></a>
-  <a class="stat" href="demo/?lang=ru"><b>Демо</b><span>Lapka-42 · LED ШАГ/ГАММА · FX: реверб, компрессор, EXT FX</span></a>
-  <a class="stat" href="#status"><b>Железо</b><span>не заказано · первый звук ≈ $128–200 · стенды ≈ $800</span></a>
+  <a class="stat" href="virtual/"><b>3D-прототип</b><span>один экран MAIN · 10 модульных плат · 8 жгутов · честный аудит</span></a>
+  <a class="stat" href="demo/?lang=ru"><b>Демо</b><span>верхняя панель 1:1 · Night · 3 режима · FX: зеркальная карта</span></a>
+  <a class="stat" href="#status"><b>Железо</b><span>не заказано · стенды ≈ $747 (к оплате ≈ $713) · первый звук ≈ $148–218</span></a>
 </div></section>
 
 <main class="wrap">
 <section id="virtual">
   <h2>3D-прототип: сначала увидеть, потом собирать</h2>
-  <p>Интерактивная 3D-модель <strong>B-light</strong>: настоящий корпус (STL), 42 клавиши Lapka-42, 16 энкодеров,
-  экран 5″, фейдеры, джеки и <strong>все платы</strong> — CORE-2, две PANEL-2 (∥ панели) и PWR-2 — с визуальным
-  с картой блоков/разъёмов и предложенными кабелями. Вращайте, включайте «Прозрачный корпус», «Платы», «Связи», «Ядро»; на экране — MAIN/FX прошивки.</p>
+  <p>Интерактивная 3D-модель <strong>flat-light 0°</strong> (380×210×56 мм): настоящий корпус (STL), 42 клавиши Lapka-42, 16 энкодеров,
+  один экран 5″ (MAIN), фейдеры, джеки и <strong>10 модульных плат</strong> — KEY-L/R, ENC-L/R, FADER, JACKS, MEMS, LCD-ADP, CORE-2, PWR-2 — с картой
+  блоков/разъёмов и 8 жгутами. Вращайте, включайте «Прозрачный корпус», «Платы», «Связи», «Сервис»; на экране — только MAIN (FX — в демо).</p>
   <p><a class="cta" href="virtual/">Открыть 3D-прототип</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/docs/99-virtual-prototype.md">Как сделано →</a></p>
   <p><img src="assets/virtual/renders/hero.jpg" alt="3D-прототип Букифона: корпус, клавиши, ручки, экран" loading="lazy"></p>
-  <p class="small"><strong>Честно:</strong> корпус, клавиши и раскладка — настоящие (STL + spec v0.4); пересечений клавиш 0. На платах — карта блоков и разъёмов, <strong>не трассировка</strong> (реальная — после B-09). Кабели — предложение по разъёмам rev1; <strong>у PANEL-2 right пока нет межплатного шва</strong> — нужно решение (B-148).</p>
+  <p class="small"><strong>Честно:</strong> корпус, клавиши и раскладка — настоящие (STL + spec v0.4); пересечений клавиш 0. Платы — <strong>CAD-контуры/детали + реконструкции</strong>, трассы/медь не показаны (реальная разводка — после B-09/B-191). <strong>8 жгутов — незавершённая сборка</strong> (PWR↔CORE не трассирован, B-210). Аудит: обычный прогон — `audit ok`, но <strong>6 известных блокеров</strong>; `--strict` → <strong>exit 1, приёмка запрещена</strong> (B-207…B-211, B-214).</p>
   Модель — визуальный концепт, не для заказа.</p>
 </section>
 
@@ -211,8 +211,8 @@ h2{letter-spacing:-.01em}
     <div class="card"><h3>Инженерам</h3><p>Ревью схем питания/аудио/USB, footprint и stackup, SI/PI/RF, трассировка PCB, DSP-эффекты. Смотрите B-15/B-16/B-44…B-47 и B-56… в бэклоге.</p></div>
     <div class="card"><h3>Разработчикам</h3><p>C++17: движок, секвенсор, UI, DSP/FX, менеджер модулей. 407 host-тестов — можно начать без железа. Задачи B-56… и P1 в бэклоге.</p></div>
     <div class="card"><h3>Дизайнерам</h3><p>Иконки, темы 800×480, обложки и баннеры для кампании, читаемость 5″ экрана. Присылайте макеты или PR.</p></div>
-    <div class="card"><h3>Тестировщикам</h3><p>Blind UX-тест: <a href="demo/?test=1">/demo/?test=1</a> — 8 задач, 20 минут. Нужны 5 человек; результаты — в JSON и заметках.</p></div>
-    <div class="card"><h3>Сборщикам</h3><p>Печать корпуса B-light (228.9 г/11.0 ч), примерка, сборка, честные фото и замечания. Инструкции — docs/35 и docs/72.</p></div>
+    <div class="card"><h3>Тестировщикам</h3><p>Blind UX-тест: <a href="demo/?test=1">/demo/?test=1</a> — 7 задач, ~15 минут. Нужны 5 человек; результаты — в JSON и заметках.</p></div>
+    <div class="card"><h3>Сборщикам</h3><p>Печать корпуса flat-light 0° (56 мм), примерка, сборка, честные фото и замечания. B-light 8° — история. Инструкции — docs/35 и docs/72.</p></div>
     <div class="card"><h3>Переводчикам и авторам</h3><p>EN/DE/中文, вычитка, пресс-кит, статьи, демо-треки, помощь с текстами кампании.</p></div>
   </div>
   <p><strong>Как начать:</strong> 1) выберите задачу в <a href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">BACKLOG.md</a>;
@@ -253,16 +253,17 @@ h2{letter-spacing:-.01em}
 </section>
 
 <section id="status">
-  <h2>Статус (v0.73.0) · 30.12.2026</h2>
+  <h2>Статус (v0.74.0) · 30.12.2026</h2>
     <ul>
     <li><strong>Коротко:</strong> есть 3D-модель, веб-демо и host-прошивка; <strong>физического инструмента нет</strong> — стенды не заказаны. Приёмка Codex 26.12: 3D и демо — <em>приняты с замечаниями</em>, связи/B-148 — открытый вопрос; v1.0-rc не выпущен.</li>
-    <li>✅ <strong>3D (v0.72.0):</strong> <strong>flat-light 0° 56 мм</strong>; <strong>10 модульных плат с реальными 3D-моделями из CAD</strong> (Lapka-42 Choc/hot-swap/nice!nano, CORE-2/PWR-2 rev1, EC11E, PJ398SM) + ручки Ø18×15; <strong>LED-кольца убраны</strong>; <strong>8 жгутов/16 разъёмов</strong> (PWR↔CORE открыт); стык стенок/крышки — контуры R10, контакт <strong>99.91%</strong>; стойки вертикальны и вне нижних компонентов; <strong>0 коллизий</strong> в аудите; кэш/старые 8°-ассеты исправлены. <strong>Открыто:</strong> ход клавиш/колодцы, крепёж KEY (нет M3 в Lapka), PWR↔CORE, MEMS звуковод — B-191/B-207/B-208/B-210.</li>
-    <li>✅ <strong>демо (v0.73.0):</strong> <strong>верхняя панель синтезатора, вид сверху, 1:1 с 3D</strong> — 42 клавиши Lapka-42, 16 энкодеров Ø18, экран 5″ в реальном масштабе (+ «Экран крупно»), 2 фейдера, 10 джеков, MIC; <strong>ручки крутятся, клавиши нажимаются, фейдеры едут</strong>; LED-кольца не рисуются; вторичный пульт/«Демо-настройки»; 4 партии×16, GEN, FM, реверб/компрессор/дилей/драйв + EXT FX; UX-тест RU/EN 8/8 PASS.</li>
+    <li>✅ <strong>Канон v0.74.0 (30.12):</strong> <strong>один дисплей Newhaven NHD-5.0-800480AF-ASXP ×2</strong>; тема <strong>Night</strong>; режимы <strong>SYNTH / SAMPLER / ВНЕШ MIDI</strong>; фейдеры <strong>TRACK</strong>; <strong>без per-key LED</strong>; в 3D — только экран <strong>MAIN</strong>; <strong>10 модульных плат</strong> — единственная целевая архитектура; телефон-экран — <strong>parked</strong>. HotLCD/EJ/DSI сняты. Ревью — docs/reviews/chatgpt-review-2026-12-30-screen-release.md.</li>
+    <li>✅ <strong>3D (v0.74.0):</strong> <strong>flat-light 0° 56 мм</strong>; <strong>10 плат: CAD-контуры/детали + реконструкции</strong> (Lapka-42 Choc/hot-swap/nice!nano, CORE-2/PWR-2 rev1, EC11E, PJ398SM) + ручки Ø18×15; LED-кольца и per-key LED не показаны; <strong>8 жгутов/16 разъёмов</strong> (PWR↔CORE — незавершённая сборка, B-210); стык <strong>99.91%</strong>; 33 стойки; <strong>0 коллизий</strong>; <strong>аудит без ложного зелёного: `--strict` → exit 1</strong>. <strong>Открыто:</strong> B-207…B-211 (сборка), B-214 (LCD-адаптер), B-197 (генератор).</li>
+    <li>✅ <strong>демо (v0.74.0):</strong> <strong>верхняя панель синтезатора, вид сверху, 1:1 с 3D</strong> — 42 клавиши Lapka-42, 16 энкодеров Ø18, экран 5″ в реальном масштабе (+ «Экран крупно»), 2 фейдера, 10 джеков, MIC; <strong>ручки крутятся, клавиши нажимаются, фейдеры едут</strong>; <strong>Night, 3 режима, TRACK, без LED</strong>; FX — <strong>зеркальная карта 4×2+4×2</strong>, текст ≥12 px, BPM/STEP 21 px, вкладки кликабельны; 4 партии×16, GEN, FM, реверб/компрессор/дилей/драйв + EXT FX; UX-тест RU/EN <strong>7/7</strong> PASS.</li>
     <li>✅ <strong>прошивка:</strong> 417/417 host-тестов, 8 вкладок (включая FX), 12 треков, GEN, project v2, self-test 21, SDK v0.2; P4 bin 369 552 Б (65 % free); C++ ReverbFx/CompressorFx/processExternal.</li>
-    <li>✅ <strong>платы/корпуса:</strong> CORE-2/PANEL-2/PWR-2 — PRE-FREEZE (ERC 0/0, 0/6w, 0/0); PCB rev.1 — каркасы, DRC 0/0, не для заказа; B-light 228.9 г; PANEL-2 ∥ панели, зазор 12 мм.</li>
-    <li>⏳ <strong>Железо:</strong> полный стенд ≈$800; <strong>минимальный «первый звук» ≈$128–200</strong> (P4 EV + PCM5102A + PCM1808 + экран + Corne); бюджет до EVT0 ≈$3,6–4,6k (оценка). Нужно решение владельца — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/107-first-sound-decision.md">docs/107</a>.</li>
-    <li>⏳ <strong>До заказа:</strong> B-148 (шов right PANEL-2), B-156 (pinout MEMS J16↔J19), B-157 (кабели/MPN/зазор), B-160 (утверждение 3D+софта), B-13 (UX-тест 5 людей).</li>
-    <li>💡 <strong>LED:</strong> демо уже показывает целевое поведение; в железе сейчас 17 WS2812B (кольца+статус) — <strong>per-key LED нет</strong>; +42 LED/прозрачные колпачки — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/110-key-led-language.md">docs/110</a>, B-161.</li>
+    <li>✅ <strong>платы/корпуса:</strong> CORE-2/PANEL-2/PWR-2 — PRE-FREEZE (ERC 0/0, 0/6w, 0/0); PCB rev.1 — каркасы, DRC 0/0, не для заказа; <strong>канон корпуса — flat-light 0° 56 мм</strong> (body 53 + панель 3); B-light 8° — история.</li>
+    <li>⏳ <strong>Железо:</strong> полный стенд ≈$747 (к оплате ≈$713); <strong>минимальный «первый звук» ≈$148–218</strong> (P4 EV + PCM5102A + PCM1808 + экран + Corne); бюджет до EVT0 ≈$3,6–4,6k (оценка). Нужно решение владельца — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/107-first-sound-decision.md">docs/107</a>.</li>
+    <li>⏳ <strong>До заказа:</strong> <strong>блок M «Собираемый виртуальный прототип»</strong> — B-197, B-207…B-211, B-214 (LCD-адаптер под Newhaven; плату адаптера не заказывать до проверки); B-160 (утверждение 3D+софта), B-13 (UX-тест 5 людей).</li>
+    <li>💡 <strong>LED/телефон:</strong> per-key LED и LED-язык — <strong>вне v1.0</strong> (D-132); телефон-экран — <strong>parked</strong>; идея и история — docs/110, docs/116, B-161/B-193, B-198…B-202.</li>
   </ul>
   <p><img src="assets/compare.jpg" alt="Сравнение концепта и раскладки v0.4" loading="lazy"></p>
 </section>
@@ -294,7 +295,7 @@ h2{letter-spacing:-.01em}
   <h2>Попробуйте интерфейс в браузере</h2>
   <a href="demo/" class="hero-link"><img src="assets/web-demo.jpg" alt="Веб-демо Букифона: верхняя панель синтезатора — 42 клавиши, 16 энкодеров, экран, фейдеры, джеки" class="hero-img" loading="lazy"></a>
   <p><strong>Интерактивное демо — верхняя панель как у реального синтезатора (вид сверху, 1:1 с 3D):</strong> 10 джеков сверху, 16 энкодеров Ø18 (4×2 слева А–З, 4×2 справа И–П) вокруг экрана 5″ 108×64.8, 42 клавиши Lapka-42 точно по spec/3D, 2 фейдера 60 мм между ними, MIC-порт. Ручки крутятся, клавиши нажимаются, фейдеры едут; для читаемости — «Экран крупно». 4 партии × 16 шагов, GEN-страница, FM-звук и Web MIDI. Это модель UI/UX, а не прошивка.</p>
-  <p><a class="cta" href="demo/">Открыть демо →</a> <a class="cta" href="demo/?test=1">Пройти UX-тест (8 задач) →</a></p>
+  <p><a class="cta" href="demo/">Открыть демо →</a> <a class="cta" href="demo/?test=1">Пройти UX-тест (7 задач) →</a></p>
   <p style="color:#6f969b;font-size:12px">Философия и «зеркальная карта» ручка↔ячейка — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/68-interface-philosophy.md">docs/68</a>; читаемость на 5″ 800×480 — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/69-screen-legibility.md">docs/69</a>. Внешнее ревью: <strong>8,5/10</strong>; топология панели совпадает (<a href="https://github.com/martiyanov/bukifon/blob/main/docs/67-panel-demo-layout.md">docs/67</a>).</p>
   <p style="color:#6f969b;font-size:12px">В демо: страницы MAIN/FM/ENV/FX/GEN, макросы выбранных партий, фейдеры TRACK/SCENE/DJ + Shift, REC-ресемплинг, пресеты/COMPARE, 4 темы, share паттерна.</p>
 </section>
@@ -312,7 +313,7 @@ h2{letter-spacing:-.01em}
   <h2>FAQ</h2>
   <div class="grid three">
     <div class="card"><h3>Сколько стоит?</h3><p>Цель: P4 Standard <strong>$299</strong> (Full $399), S3-lite $199. Пока не продаётся — ждём PWR 13/13, P1 и PCB rev.1 (docs/75).</p></div>
-    <div class="card"><h3>Можно собрать самому?</h3><p>Да: KiCad + C++ + STL + paperkit 1:1. Корпус B-light 228.9 г / 11.0 ч; мастерские — docs/72.</p></div>
+    <div class="card"><h3>Можно собрать самому?</h3><p>Да: KiCad + C++ + STL + paperkit 1:1. Корпус flat-light 0° 56 мм; мастерские — docs/72.</p></div>
     <div class="card"><h3>Микрофон?</h3><p>Запись голоса → пэд, битбокс → шаги; вокодер v1.1. Аппаратный mute + LED.</p></div>
     <div class="card"><h3>P4 или S3?</h3><p>P4 — RGB565/USB HS 8×8; S3-lite — SPI-экран и стерео USB. Решение после P1 (docs/56).</p></div>
     <div class="card"><h3>Чем лучше Digitakt/Move?</h3><p>42 клавиши, 16 энкодеров, CV/GATE, микрофон, открытые схемы/прошивка/STL за $299 (docs/79).</p></div>
@@ -334,19 +335,19 @@ h2{letter-spacing:-.01em}
 
 <section id="design">
   <h2>Дизайн: концепты панели и темы экрана</h2>
-  <p>Панель одна и та же — меняются материалы, цвет и тема экрана. Ниже — концепты внешнего вида
-     и 4 зафиксированные темы экрана 800×480 (палитра — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/62-screen-palette.md">docs/62</a>).</p>
+  <p>Панель одна и та же — меняются материалы и цвет. Ниже — концепты внешнего вида (история).
+     <strong>Канон v0.74.0 — одна тема экрана: Night</strong>; остальные палитры 800×480 сняты с релизной конфигурации (история/исследование — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/62-screen-palette.md">docs/62</a>).</p>
   <div class="grid three">
     <div class="card"><img src="assets/design-panel-1.jpg" alt="Концепт панели: светлая, красные акценты" loading="lazy"><h3>Concept A · light</h3><p>Светлая панель, красные акценты, тёмные ручки.</p></div>
     <div class="card"><img src="assets/design-panel-2.jpg" alt="Концепт панели: бежевая с янтарным экраном" loading="lazy"><h3>Concept B · beige</h3><p>Бежевая панель, янтарный экран, тёплый характер.</p></div>
     <div class="card"><img src="assets/design-panel-3.jpg" alt="Концепт панели: тёмная с зелёным экраном" loading="lazy"><h3>Concept C · dark</h3><p>Тёмная панель, фосфорный зелёный экран.</p></div>
   </div>
-  <h3 style="margin-top:22px">Темы экрана 800×480 (одинаковые в демо и на железе)</h3>
+  <h3 style="margin-top:22px">Темы экрана 800×480: канон Night; Amber/Phosphor/Cream — история</h3>
   <div class="grid four">
     <div class="card"><img src="assets/ui-theme-night.jpg" alt="Тема Night" loading="lazy"><h3>Night</h3></div>
-    <div class="card"><img src="assets/ui-theme-amber.jpg" alt="Тема Amber" loading="lazy"><h3>Amber</h3></div>
-    <div class="card"><img src="assets/ui-theme-green.jpg" alt="Тема Phosphor" loading="lazy"><h3>Phosphor</h3></div>
-    <div class="card"><img src="assets/ui-theme-cream.jpg" alt="Тема Cream" loading="lazy"><h3>Cream</h3></div>
+    <div class="card"><img src="assets/ui-theme-amber.jpg" alt="Тема Amber (история)" loading="lazy"><h3>Amber · история</h3></div>
+    <div class="card"><img src="assets/ui-theme-green.jpg" alt="Тема Phosphor (история)" loading="lazy"><h3>Phosphor · история</h3></div>
+    <div class="card"><img src="assets/ui-theme-cream.jpg" alt="Тема Cream (история)" loading="lazy"><h3>Cream · история</h3></div>
   </div>
   <p><a class="cta" href="demo/">Попробовать темы в демо →</a></p>
 </section>
@@ -369,7 +370,7 @@ h2{letter-spacing:-.01em}
 <section id="downloads">
   <h2>Скачать</h2>
   <div class="grid three">
-    <div class="card"><h3>Корпус B-light</h3><p>STL/3MF/STEP, 228.9 г / 11.0 ч. Также A, B, C, B_mic/C_mic.</p><a class="cta" href="https://github.com/martiyanov/bukifon/tree/main/mechanical/stl_v05_B_light">STL/3MF →</a></div>
+    <div class="card"><h3>Корпус flat-light 0°</h3><p>STL/3MF, 380×210×56 мм, 33 стойки, POWER-вырез. B-light 8° и другие варианты — история.</p><a class="cta" href="https://github.com/martiyanov/bukifon/tree/main/mechanical/stl_v05_F_light">STL/3MF →</a></div>
     <div class="card"><h3>Панель 1:1</h3><p>A3 1:1 или 4×A4 с перекрытием (83 выреза, Lapka-42).</p><a class="cta" href="https://github.com/martiyanov/bukifon/blob/main/renders/templates/bukifon_v04_panel_1to1.pdf">PDF →</a></div>
     <div class="card"><h3>BOM и прошивка</h3><p>BOM-p4.csv, схема/платы, исходники прошивки и SDK.</p><a class="cta" href="https://github.com/martiyanov/bukifon/blob/main/BOM-p4.csv">BOM →</a> <a class="cta" href="https://github.com/martiyanov/bukifon/tree/main/firmware">Прошивка →</a></div>
   </div>
@@ -379,7 +380,7 @@ h2{letter-spacing:-.01em}
   <h2>Варианты корпуса</h2>
   <img src="assets/case-profiles.jpg" alt="Профили корпусов 0°, 8°, 12°" class="hero-img" loading="lazy">
   <div class="grid two"><img src="assets/side-profile-panel.jpg" alt="Боковой профиль: PANEL-2 параллельна панели" loading="lazy"><img src="assets/rear-ports.jpg" alt="Задняя стенка: MIDI TRS, DC, аудио, CV" loading="lazy"></div>
-  <p><strong>PANEL-2 параллельна верхней панели</strong> (0.00°, зазор 12 мм): оси энкодеров/клавиш перпендикулярны панели, на любом наклоне ручки одинаковы. Одна панель v0.4 (380×210, 42 клавиши Lapka-42 по upstream-геометрии, 16 энкодеров) в четырёх корпусах:
+  <p><strong>Канон 30.12.2026 — flat-light 0° 56 мм</strong> (body 53 + панель 3): 10 модульных плат, 33 стойки, POWER-вырез. Ранее: PANEL-2 параллельна панели (0.00°, зазор 12 мм), одна панель v0.4 в четырёх корпусах (история):
      <strong>A</strong> — плоский 301 г (студия/стол), <strong>B</strong> — клин 8° 275.5 г,
      <strong>B-light</strong> — 228.9 г / 11.0 ч (народная версия), <strong>C</strong> — 12° 313.2 г
      с закрытым отсеком 1S2P, складной подставкой и кабельным каналом. Fitcheck — 0 конфликтов.</p>

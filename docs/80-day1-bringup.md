@@ -127,7 +127,7 @@ I (xxx) bukifon: P4 bring-up sequence complete; heartbeat every 10 s
   (версия IDF 5.5) и `i2s_std_config_t` — API уже подобран под 5.5, но это
   первый реальный build.
 - Timings RGB565 (PCLK 16 МГц, porches), полярность `pclk_active_neg`, порядок
-  data_gpio_nums, HotLCD/ST7262 pinout; BL_PWM 49 (LEDC 5 кГц) и LCD_DISP 50.
+  data_gpio_nums; **Newhaven ST7262 pinout (B-214)** — старый HotLCD-пинаут не использовать; BL_PWM 49 (LEDC 5 кГц), LCD_DISP 50 → у Newhaven pin 31 STBYB (перепроверить в B-214).
 - I2S MEMS: 24-бит left-justified в 32-бит слоте (`>>8`); если RMS нулевой —
   проверить J19/MIC_SEL/SW3/LED и формат слота.
 - SW3 mute/LED и MAX9814 (line/mic) — day-2/factory self-test, не в этом app.

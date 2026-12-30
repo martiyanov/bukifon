@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Независимый аудит 3D-конструкции Букифона v0.71.0 (flat-light 0°, 56 мм, 10 модульных плат).
+"""Независимый аудит 3D-конструкции Букифона (v0.71.0 и текущее дерево; flat-light 0°, 56 мм, 10 модульных плат).
 
 Скрипт НЕ использует tools/test_3d_assembly.py и не переписывает его логику:
 свои сечения (shapely, даже-нечётная реконструкция), свои булевы пересечения
 (trimesh + manifold3d), свои проверки стоек/плат/жгутов/панели/кэша.
+
+Это диагностический отчёт, а не приёмка: приёмка — tools/test_3d_assembly.py --strict.
+B-212: ошибки булевых объёмов не считаются нулём. vol_inter при исключении возвращает
+None (а не 0.0); контекст пишется в volume_errors, audit_integrity становится ERROR,
+скрипт завершается с exit 1 (нельзя принять отчёт за PASS при проглоченной ошибке).
 
 Запуск (из корня репозитория):
     /tmp/msvenv/bin/python tools/audit_3d_independent.py [--json /tmp/audit.json]
@@ -53,6 +58,11 @@ CONN_DIMS = {"idc26": [13, 5.5, 3.6], "idc20": [11, 5.5, 3.6], "idc16": [9.5, 5,
 FIN = [("idc26", 5.5, 12, 3.6), ("idc20", 5.5, 11, 3.6), ("idc16", 49, 9.5, 3.2)]  # не используется (справочно)
 
 TOL_FIT = 0.05  # мм, допуск совпадения плоскостей/контуров
+VOL_ERRORS = []  # B-212: ошибки булевых объёмов (не глотаем и не трактуем None как 0.0)
+
+
+def note_vol_error(ctx, err):
+    VOL_ERRORS.append({"context": ctx, "error": str(err)[:200]})
 
 
 class Log:
@@ -176,6 +186,28 @@ def vol_inter(a, b):
     v = abs(float(i.volume))
     b = [float(x) for x in i.bounds.ravel()] if not i.is_empty else None
     return (v if v > 1e-6 else 0.0), b
+
+
+def vol_inter_ctx(a, b, ctx):
+    """vol_inter с контекстом: ошибка → None + запись в VOL_ERRORS (не 0.0, B-212)."""
+    v, e = vol_inter(a, b)
+    if v is None:
+        note_vol_error(ctx, e)
+    return v, e
+
+
+def sum_boxes_vs(boxes, target, ctx):
+    """Сумма объёмов пересечения boxes×target; ошибка → запись в VOL_ERRORS и errs (не 0.0)."""
+    total = 0.0
+    errs = []
+    for k, b in enumerate(boxes):
+        v, e = vol_inter(b, target)
+        if v is None:
+            note_vol_error(f"{ctx} [box {k}]", e)
+            errs.append(e)
+        else:
+            total += v
+    return total, errs
 
 
 def fp(mod):
@@ -335,9 +367,9 @@ def part_A_fit(bL, bR, pL, pR, body, panel):
 
     # --- булевы пересечения узлов
     out["booleans"] = {
-        "bodyL_x_bodyR_mm3": r(vol_inter(bL, bR)[0], 3),
-        "panelL_x_panelR_mm3": r(vol_inter(pL, pR)[0], 3),
-        "body_x_panel_mm3": r(vol_inter(body, panel)[0], 3),
+        "bodyL_x_bodyR_mm3": r(vol_inter_ctx(bL, bR, "body_L vs body_R")[0], 3),
+        "panelL_x_panelR_mm3": r(vol_inter_ctx(pL, pR, "panel_L vs panel_R")[0], 3),
+        "body_x_panel_mm3": r(vol_inter_ctx(body, panel, "body vs panel")[0], 3),
     }
 
     # --- шов x=190: зазор и профиль шипа/паза панели
@@ -620,26 +652,28 @@ def part_C_boards_cables(body, panel, bL, bR):
         m = meshes[mid]
         for nm, obj in (("body", body), ("panel", panel)):
             if nm == "body":
-                v1, b1 = vol_inter(m, bL)
-                v2, b2 = vol_inter(m, bR)
+                v1, b1 = vol_inter_ctx(m, bL, f"board {mid} vs body_L")
+                v2, b2 = vol_inter_ctx(m, bR, f"board {mid} vs body_R")
                 if v1 is None or v2 is None:
                     v, b = None, None
                 else:
                     v = v1 + v2
                     b = b1 or b2
             else:
-                v, b = vol_inter(m, obj)
+                v, b = vol_inter_ctx(m, obj, f"board {mid} vs {nm}")
             if v is None or v > 0.01:
-                hits.append({"a": mid, "b": nm, "volume_mm3": None if v is None else r(v, 3), "bbox": b})
+                hits.append({"a": mid, "b": nm, "volume_mm3": None if v is None else r(v, 3),
+                             "bbox": None if v is None else b})
     ids = [m["id"] for m in mods]
     for i in range(len(ids)):
         for j in range(i + 1, len(ids)):
             a, b = meshes[ids[i]], meshes[ids[j]]
             if ids[i] == "core" and ids[j] == "pwr":
                 pass
-            v, bb = vol_inter(a, b)
+            v, bb = vol_inter_ctx(a, b, f"board {ids[i]} vs board {ids[j]}")
             if v is None or v > 0.01:
-                hits.append({"a": ids[i], "b": ids[j], "volume_mm3": None if v is None else r(v, 3), "bbox": bb})
+                hits.append({"a": ids[i], "b": ids[j], "volume_mm3": None if v is None else r(v, 3),
+                             "bbox": None if v is None else bb})
     # батарея 2×18650 (параметры params_v05) против плат
     cells = []
     for bx in P.BAT_X:
@@ -649,9 +683,10 @@ def part_C_boards_cables(body, panel, bL, bR):
         cells.append(c)
     battery = trimesh.util.concatenate(cells)
     for mod in mods:
-        v, bb = vol_inter(meshes[mod["id"]], battery)
+        v, bb = vol_inter_ctx(meshes[mod["id"]], battery, f"board {mod['id']} vs battery")
         if v is None or v > 0.01:
-            hits.append({"a": mod["id"], "b": "battery", "volume_mm3": None if v is None else r(v, 3), "bbox": bb})
+            hits.append({"a": mod["id"], "b": "battery", "volume_mm3": None if v is None else r(v, 3),
+                         "bbox": None if v is None else bb})
     out["board_collisions"] = hits
 
     # --- все стойки: контакт с платой (площадь кольца/диска), батарея, рёбра, другие стойки
@@ -683,29 +718,39 @@ def part_B2_extra(body, bL, bR, meshes, cells, battery):
     out["battery"] = {"cells_x": P.BAT_X, "d": P.BAT_D, "y": [P.BAT_Y0, P.BAT_Y1], "z": [P.BAT_Z0, P.BAT_Z0 + P.BAT_D]}
     per = []
     tot = 0.0
+    batt_err = False
     for i, c in enumerate(cells):
-        v1, b1 = vol_inter(bL, c)
-        v2, b2 = vol_inter(bR, c)
-        v = None if (v1 is None or v2 is None) else v1 + v2
-        bb = b1 or b2
-        if b1 and b2 and b1 != b2:
-            bb = [min(b1[0], b2[0]), min(b1[1], b2[1]), min(b1[2], b2[2]), max(b1[3], b2[3]), max(b1[4], b2[4]), max(b1[5], b2[5])]
-        if v:
+        v1, b1 = vol_inter_ctx(bL, c, f"battery cell {i + 1} vs body_L")
+        v2, b2 = vol_inter_ctx(bR, c, f"battery cell {i + 1} vs body_R")
+        if v1 is None or v2 is None:
+            v, bb = None, None
+            batt_err = True
+        else:
+            v = v1 + v2
+            bb = b1 or b2
+            if b1 and b2 and b1 != b2:
+                bb = [min(b1[0], b2[0]), min(b1[1], b2[1]), min(b1[2], b2[2]), max(b1[3], b2[3]), max(b1[4], b2[4]), max(b1[5], b2[5])]
             tot += v
         per.append({"cell": i + 1, "x": P.BAT_X[i], "volume_mm3": None if v is None else r(v, 3), "bbox": bb})
     out["battery"]["body_x_cell"] = per
-    out["battery"]["body_x_battery_mm3"] = r(tot, 3)
+    out["battery"]["body_x_battery_mm3"] = None if batt_err else r(tot, 3)
+    out["battery"]["body_x_volume_error"] = batt_err
     out["battery"]["body_x_battery_bbox"] = [min(p["bbox"][0] for p in per if p["bbox"]), min(p["bbox"][1] for p in per if p["bbox"]), min(p["bbox"][2] for p in per if p["bbox"]), max(p["bbox"][3] for p in per if p["bbox"]), max(p["bbox"][4] for p in per if p["bbox"]), max(p["bbox"][5] for p in per if p["bbox"])] if any(p["bbox"] for p in per) else None
     hits = []
+    post_cell_err = False
     for p in all_posts:
         cyl = trimesh.creation.cylinder(radius=p["r"], height=p["z1"] - p["z0"], sections=24)
         cyl.apply_translation([p["x"], p["y"], (p["z0"] + p["z1"]) / 2])
         for i, c in enumerate(cells):
             v, bb = vol_inter(cyl, c)
-            if v is not None and v > 0.01:
+            if v is None:
+                note_vol_error(f"post ({p['x']},{p['y']}) {p['board']} vs battery cell {i + 1}", bb)
+                post_cell_err = True
+            elif v > 0.01:
                 hits.append({"post": [p["x"], p["y"]], "board": p["board"], "cell": i + 1,
                              "volume_mm3": r(v, 2), "bbox": bb})
     out["battery"]["post_x_cell"] = hits
+    out["battery"]["post_x_cell_volume_error"] = post_cell_err
     # --- альтернативная высота: фактическое дно flat-light = 1.8 мм (LF в case_v05_light),
     #     а params_v05.BAT_Z0 = FLOOR_T = 3.0 (от P17, не обновлено под light-дно)
     LF = 1.8
@@ -716,19 +761,22 @@ def part_B2_extra(body, bL, bR, meshes, cells, battery):
         c.apply_translation([bx, (P.BAT_Y0 + P.BAT_Y1) / 2, LF + P.BAT_D / 2])
         alt_cells.append(c)
     alt_batt = trimesh.util.concatenate(alt_cells)
-    av1, abb1 = vol_inter(bL, alt_batt)
-    av2, abb2 = vol_inter(bR, alt_batt)
-    av = None if (av1 is None or av2 is None) else av1 + av2
-    abb = abb1 or abb2
+    av1, abb1 = vol_inter_ctx(bL, alt_batt, "battery(light-floor) vs body_L")
+    av2, abb2 = vol_inter_ctx(bR, alt_batt, "battery(light-floor) vs body_R")
+    alt_err = av1 is None or av2 is None
+    av = None if alt_err else av1 + av2
+    abb = None if alt_err else (abb1 or abb2)
     out["battery"]["light_floor_variant"] = {
         "note": "банки на дне flat-light z0=1.8 (как седла в case_v05_light: центр канала z=11.2, R=9.4)",
         "z": [LF, LF + P.BAT_D], "body_x_battery_mm3": None if av is None else r(av, 3), "bbox": abb,
+        "volume_error": alt_err,
         "params_BAT_Z0": P.BAT_Z0, "params_FLOOR_T": P04.FLOOR_T, "light_floor_LF": LF,
         "saddle_channel_center_z": r(LF + P.BAT_D / 2 + 0.2, 2),
         "params_battery_center_z": r(P.BAT_Z0 + P.BAT_D / 2, 2),
         "saddle_mismatch_mm": r((P.BAT_Z0 + P.BAT_D / 2) - (LF + P.BAT_D / 2 + 0.2), 2),
     }
     alt_hits = []
+    alt_post_err = False
     for p in all_posts:
         if p["board"] not in ("keyR",):
             continue
@@ -736,9 +784,13 @@ def part_B2_extra(body, bL, bR, meshes, cells, battery):
         cyl.apply_translation([p["x"], p["y"], (p["z0"] + p["z1"]) / 2])
         for i, c in enumerate(alt_cells):
             v, bb = vol_inter(cyl, c)
-            if v is not None and v > 0.01:
+            if v is None:
+                note_vol_error(f"post ({p['x']},{p['y']}) keyR vs battery(light-floor) cell {i + 1}", bb)
+                alt_post_err = True
+            elif v > 0.01:
                 alt_hits.append({"post": [p["x"], p["y"]], "cell": i + 1, "volume_mm3": r(v, 2), "bbox": bb})
     out["battery"]["light_floor_variant"]["post_x_cell"] = alt_hits
+    out["battery"]["light_floor_variant"]["post_x_cell_volume_error"] = alt_post_err
 
     # --- рёбра (геометрия генератора): стеновые x=60,110,290,340 (y 1.4..6.2 и 203.8..208.6, z 1.2..53),
     #     локальные x=128,252 (y20..46), x=160,222 (y165..190), x=186,194 (y170..195), z 1.2..38
@@ -869,6 +921,7 @@ def part_C2_cables(meshes, cells, battery, body, panel):
 
     # --- разъёмы: коробки 3D по коду viewer.js
     conn_res = []
+    conn_vol_error_count = 0
     for c in conns:
         boxes = cboxes[c["uid"]]
         zb = [min(b.bounds[0][2] for b in boxes), max(b.bounds[1][2] for b in boxes)]
@@ -876,14 +929,12 @@ def part_C2_cables(meshes, cells, battery, body, panel):
         yb = [min(b.bounds[0][1] for b in boxes), max(b.bounds[1][1] for b in boxes)]
         item = {"uid": c["uid"], "board": c["board"], "kind": c["kind"], "anchor": [c["x"], c["y"], c["z"]],
                 "bbox": [r(xb[0]), r(yb[0]), r(zb[0]), r(xb[1]), r(yb[1]), r(zb[1])]}
+        conn_vol_err = []
         own = boards.get(c["board"])
         if own is not None:
-            vol = 0.0
-            for b in boxes:
-                v, _ = vol_inter(b, own)
-                if v:
-                    vol += v
-            item["inter_own_board_mm3"] = r(vol, 2)
+            vol, errs = sum_boxes_vs(boxes, own, f"connector {c['uid']} ({c['kind']}) vs own board {c['board']}")
+            conn_vol_err += errs
+            item["inter_own_board_mm3"] = None if errs else r(vol, 2)
             item["own_board_top"] = r(float(own.bounds[1][2]), 2)
             item["gap_to_own_board_top_mm"] = r(zb[0] - float(own.bounds[1][2]), 2)
         # прочие платы
@@ -891,37 +942,35 @@ def part_C2_cables(meshes, cells, battery, body, panel):
         for mid, bm in boards.items():
             if mid == c["board"]:
                 continue
-            vol = 0.0
-            for b in boxes:
-                v, _ = vol_inter(b, bm)
-                if v:
-                    vol += v
-            if vol > 0.01:
+            vol, errs = sum_boxes_vs(boxes, bm, f"connector {c['uid']} ({c['kind']}) vs board {mid}")
+            if errs:
+                conn_vol_err += errs
+                others.append({"board": mid, "volume_mm3": None, "volume_error": True})
+            elif vol > 0.01:
                 others.append({"board": mid, "volume_mm3": r(vol, 2)})
         item["inter_other_boards"] = others
         # корпус
-        vb = 0.0
-        for b in boxes:
-            v, _ = vol_inter(b, body)
-            if v:
-                vb += v
-        item["inter_body_mm3"] = r(vb, 2)
+        vb, errs = sum_boxes_vs(boxes, body, f"connector {c['uid']} ({c['kind']}) vs body")
+        conn_vol_err += errs
+        item["inter_body_mm3"] = None if errs else r(vb, 2)
         # панель
-        vp = 0.0
-        for b in boxes:
-            v, _ = vol_inter(b, panel)
-            if v:
-                vp += v
-        item["inter_panel_mm3"] = r(vp, 2)
+        vp, errs = sum_boxes_vs(boxes, panel, f"connector {c['uid']} ({c['kind']}) vs panel")
+        conn_vol_err += errs
+        item["inter_panel_mm3"] = None if errs else r(vp, 2)
+        if conn_vol_err:
+            item["volume_errors"] = conn_vol_err[:20]
+            conn_vol_error_count += 1
         # опора на плату: пересечение XY с footprint
         fp_own = fp(next(m for m in MODEL["modules"] if m["id"] == c["board"]))
         foot = box(xb[0], yb[0], xb[1], yb[1])
         item["xy_overhang_mm2"] = r(max(0.0, foot.area - foot.intersection(fp_own).area), 2)
         conn_res.append(item)
     out["connectors"] = conn_res
+    out["connector_volume_error_count"] = conn_vol_error_count
 
     # --- жгуты: капсулы по CatmullRom (40 сегментов, как TubeGeometry в viewer.js)
     cable_res = []
+    cable_vol_error_count = 0
     for cb in cables:
         rad = R.get(cb["kind"], 1.4)
         pts_cat = catmull(cb["points"], 40)
@@ -931,15 +980,19 @@ def part_C2_cables(meshes, cells, battery, body, panel):
                 "z_range_catmull": [r(float(pts_cat[:, 2].min()), 2), r(float(pts_cat[:, 2].max()), 2)]}
         # против корпуса, панели, плат, батареи
         hits = []
+        cvol_err = []
         for nm, obj in [("body", body), ("panel", panel)] + list(boards.items()) + [("battery", battery)]:
             vol = 0.0
             bb = None
-            t0 = pts_cat[:1]
             for i in range(len(pts_cat) - 1):
                 cap = capsule(pts_cat[i], pts_cat[i + 1], rad)
                 if cap is None:
                     continue
                 v, b = vol_inter(cap, obj)
+                if v is None:
+                    cvol_err.append({"target": nm, "path": "catmull", "segment": i + 1, "error": b})
+                    note_vol_error(f"cable {cb['id']} vs {nm} (catmull seg {i + 1})", b)
+                    continue
                 if v:
                     vol += v
                     if bb is None:
@@ -956,7 +1009,11 @@ def part_C2_cables(meshes, cells, battery, body, panel):
                     cap = capsule(pts_str[i], pts_str[i + 1], rad)
                     if cap is None:
                         continue
-                    v, _ = vol_inter(cap, obj)
+                    v, e2 = vol_inter(cap, obj)
+                    if v is None:
+                        cvol_err.append({"target": nm, "path": "straight", "segment": i + 1, "error": e2})
+                        note_vol_error(f"cable {cb['id']} vs {nm} (straight seg {i + 1})", e2)
+                        continue
                     if v:
                         vol2 += v
                 if vol2 > 0.01:
@@ -974,22 +1031,31 @@ def part_C2_cables(meshes, cells, battery, body, panel):
                 if cap is None:
                     continue
                 for b in cboxes[c["uid"]]:
-                    v, _ = vol_inter(cap, b)
+                    v, e2 = vol_inter(cap, b)
+                    if v is None:
+                        cvol_err.append({"target": f"connector {c['uid']}", "path": "catmull", "segment": i + 1, "error": e2})
+                        note_vol_error(f"cable {cb['id']} vs connector {c['uid']} (seg {i + 1})", e2)
+                        continue
                     if v:
                         vol += v
             if vol > 0.01:
                 chits.append({"connector": c["uid"], "volume_mm3": r(vol, 2)})
         item["collisions_foreign_connectors"] = chits
+        if cvol_err:
+            item["volume_errors"] = cvol_err[:20]
+            cable_vol_error_count += len(cvol_err)
         cable_res.append(item)
     out["cables"] = cable_res
     out["cable_collision_count"] = sum(len(c["collisions"]) for c in cable_res)
     out["cable_foreign_connector_count"] = sum(len(c["collisions_foreign_connectors"]) for c in cable_res)
     out["cable_straight_collision_count"] = sum(len(c.get("straight_hits", [])) for c in cable_res)
+    out["cable_volume_error_count"] = cable_vol_error_count
 
     # --- жгуты между собой: мин. расстояние осевых (Catmull, 80 точек) + булева проверка кандидатов
     samples = np.array([catmull(cb["points"], 80) for cb in cables])  # (n,81,3)
     n = len(cables)
     near = []
+    pair_vol_error_count = 0
     for i in range(n):
         for j in range(i + 1, n):
             d = np.linalg.norm(samples[i][:, None, :] - samples[j][None, :, :], axis=2)
@@ -999,6 +1065,7 @@ def part_C2_cables(meshes, cells, battery, body, panel):
                 # булева проверка (CatmullRom, как TubeGeometry viewer.js)
                 vol = 0.0
                 bb = None
+                pair_errs = []
                 for a in range(40):
                     ca = capsule(samples[i][2 * a], samples[i][2 * a + 2], R.get(cables[i]["kind"], 1.4))
                     if ca is None:
@@ -1010,11 +1077,16 @@ def part_C2_cables(meshes, cells, battery, body, panel):
                         if cb_ is None:
                             continue
                         v, bbx = vol_inter(ca, cb_)
+                        if v is None:
+                            pair_errs.append({"segment_a": a + 1, "segment_b": b + 1, "error": bbx})
+                            note_vol_error(f"cable pair {cables[i]['id']}×{cables[j]['id']} (seg {a + 1}/{b + 1})", bbx)
+                            continue
                         if v:
                             vol += v
                             if bbx is not None:
                                 bb = bbx if bb is None else [min(bb[0], bbx[0]), min(bb[1], bbx[1]), min(bb[2], bbx[2]),
                                                              max(bb[3], bbx[3]), max(bb[4], bbx[4]), max(bb[5], bbx[5])]
+                pair_vol_error_count += len(pair_errs)
                 # прямая полилиния (как в tools/test_3d_assembly.py) — для сравнения
                 st = np.array([np.linspace(cables[i]["points"][a], cables[i]["points"][a + 1], 10, endpoint=False)
                                for a in range(len(cables[i]["points"]) - 1)]).reshape(-1, 3)
@@ -1023,8 +1095,10 @@ def part_C2_cables(meshes, cells, battery, body, panel):
                 dstr = float(np.linalg.norm(st[:, None, :] - st2[None, :, :], axis=2).min())
                 near.append({"a": cables[i]["id"], "b": cables[j]["id"], "centerline_min_mm": r(dmin, 2),
                              "straight_centerline_min_mm": r(dstr, 2), "sum_radius_mm": r(need, 2),
-                             "overlap_volume_mm3": r(vol, 3), "bbox": bb})
+                             "overlap_volume_mm3": r(vol, 3), "bbox": bb,
+                             "volume_error": bool(pair_errs), "volume_errors": pair_errs[:10]})
     out["cable_pairs"] = near
+    out["cable_pairs_volume_error_count"] = pair_vol_error_count
     return out
 
 
@@ -1481,6 +1555,8 @@ def main():
 
     res = {"meta": {"variant": "F flat-light 0° 56 мм", "version": open(os.path.join(REPO, "VERSION")).read().strip(),
                     "audit_ref": args.ref or "working-tree",
+                    "role": "diagnostic (not acceptance; приёмка — tools/test_3d_assembly.py --strict)",
+                    "cables_checked": not args.skip_cables,
                     "data_root": ROOT, "repo_root": REPO,
                     "resources": {"trimesh": trimesh.__version__, "shapely": shapely.__version__, "numpy": np.__version__}}}
 
@@ -1519,7 +1595,9 @@ def main():
               and B["inclined_up_faces_5_53_5"]["count"] == 0)
     B2 = res["B2_posts_extra"]
     bey = B2["battery"]
-    b_batt_ok = (bey["body_x_battery_mm3"] or 0) < 0.01 and not bey["post_x_cell"]
+    b_batt_ok = (bey["body_x_battery_mm3"] is not None and bey["body_x_battery_mm3"] < 0.01
+                 and not bey.get("body_x_volume_error") and not bey.get("post_x_cell_volume_error")
+                 and not bey["post_x_cell"])
     b_ctrl_ok = len(B2["post_x_controls"]) == 0
     b_ribs_ok = len(B2["post_x_ribs"]) == 0
     mems_sup = B2["support"]["mems"]
@@ -1527,7 +1605,16 @@ def main():
     C = res["C_boards"]
     c_ok = len(C["board_collisions"]) == 0
     C2 = res.get("C2_cables_connectors", {})
-    c2_ok = C2.get("cable_collision_count", 0) == 0 and C2.get("cable_foreign_connector_count", 0) == 0 and not C2.get("cable_pairs")
+    if C2:
+        c2_ok = (C2.get("cable_collision_count", 0) == 0 and C2.get("cable_foreign_connector_count", 0) == 0
+                 and not C2.get("cable_pairs")
+                 and C2.get("cable_volume_error_count", 0) == 0
+                 and C2.get("cable_pairs_volume_error_count", 0) == 0
+                 and C2.get("connector_volume_error_count", 0) == 0)
+        c2_verdict = "PASS" if c2_ok else "FAIL"
+    else:
+        c2_ok = False
+        c2_verdict = "SKIPPED (--skip-cables) — не проверено (не PASS)"
     D = res["D_panel"]
     d_ok = (len(D["keycap_overlaps"]) == 0 and D["cutouts_matched"] >= 42 + 16 + 10 + 2 + 1 + 4
             and D["summary"]["keys"]["matched"] == 42 and D["summary"]["encoders"]["matched"] == 16
@@ -1535,7 +1622,17 @@ def main():
     E = res["E_consistency_legacy"]
     e_md5_ok = all(v["equal"] for v in E["md5_stl"].values() if v["equal"] is not None)
     e_ok = e_md5_ok and E["assembly_vs_model"]["matrix_equal"]
+    cw = E["cache"]["working_tree_now"]
+    cache_ok = bool(cw.get("viewer_has_bust") and cw.get("model_fetch_busted") and cw.get("stl_load_busted")
+                    and cw.get("index_has_v_on_viewer") and E["cache"]["version_vs_working_BUILD"]["match"])
+    bva8 = bool(E.get("build_virtual_assets", {}).get("working_tree", {}).get("panel_angle_8"))
+    e_cache_verdict = ("PASS" if cache_ok else "FAIL/WARN — cache-busting неполный (см. E.cache)")
+    if bva8:
+        e_cache_verdict += "; WARN: tools/build_virtual_assets.py всё ещё 8°/B-light — не запускать (перезапишет model.json)"
+    res["volume_errors"] = VOL_ERRORS
+    integrity = "PASS" if not VOL_ERRORS else "ERROR: %d ошибок вычисления объёма (не 0.0) — не PASS, не принимать" % len(VOL_ERRORS)
     res["verdict"] = {
+        "audit_integrity": integrity,
         "A_fit_body_panel": "PASS" if a_main else "FAIL",
         "A_usb_window": "WARN" if a_usb > 0.5 else "PASS",
         "A_usb_window_symdiff_mm2": a_usb,
@@ -1545,10 +1642,10 @@ def main():
         "B_posts_ribs": "PASS" if b_ribs_ok else "FAIL",
         "B_posts_board_support": ("PASS" if b_sup_ok else "FAIL") if not (len(B2["unsupported_or_partial"]) == 1 and B2["unsupported_or_partial"][0] == "mems" and b_sup_ok) else "PASS (WARN: MEMS — частичная опора)",
         "C_boards": "PASS" if c_ok else "FAIL",
-        "C_cables_connectors": "PASS" if c2_ok else "FAIL",
+        "C_cables_connectors": c2_verdict,
         "D_panel_cutouts_and_keys": "PASS" if d_ok else "FAIL",
         "E_consistency_md5_matrix": "PASS" if e_ok else "FAIL",
-        "E_cache_legacy": "FAIL/WARN — см. E (в v0.71.0 нет cache-busting; старый 8° GLB/render; build_virtual_assets.py 8°)",
+        "E_cache_legacy": e_cache_verdict,
     }
 
     txt = json.dumps(res, ensure_ascii=False, indent=1, default=lambda o: None)
@@ -1557,8 +1654,11 @@ def main():
     # компактная сводка в stdout
     print("=" * 78)
     print("БУКИФОН · независимый 3D-аудит · flat-light F 0°/56 мм · v" + res["meta"]["version"])
+    print("Диагностический отчёт (не приёмка); приёмка — tools/test_3d_assembly.py --strict.")
     print("=" * 78)
     print(json.dumps(res["verdict"], ensure_ascii=False, indent=1))
+    if not C2:
+        print("ВНИМАНИЕ: --skip-cables — жгуты/разъёмы не проверялись (C_cables_connectors = SKIPPED, не PASS).")
     print("\n--- A: стык body/panel")
     print(json.dumps({k: A[k] for k in ("outline", "contact", "booleans", "seam", "usb_c")}, ensure_ascii=False, indent=1)[:2600])
     print("\n--- B: стойки (сводка)")
@@ -1574,6 +1674,9 @@ def main():
         print("\n--- C2: жгуты/разъёмы")
         print(json.dumps({"cable_collision_count": C2["cable_collision_count"], "cable_straight_collision_count": C2["cable_straight_collision_count"],
                           "cable_foreign_connector_count": C2["cable_foreign_connector_count"],
+                          "cable_volume_error_count": C2.get("cable_volume_error_count", 0),
+                          "cable_pairs_volume_error_count": C2.get("cable_pairs_volume_error_count", 0),
+                          "connector_volume_error_count": C2.get("connector_volume_error_count", 0),
                           "cables": [{"id": c["id"], "collisions": c["collisions"], "straight": c.get("straight_hits"),
                                       "foreign_conn": c["collisions_foreign_connectors"]} for c in C2["cables"]],
                           "cable_pairs": C2["cable_pairs"]}, ensure_ascii=False, indent=1)[:4000])
@@ -1591,7 +1694,12 @@ def main():
                       "build_virtual_assets": E["build_virtual_assets"], "legacy_linked_on_page": E["legacy_linked_on_page"],
                       "og_image_release_HEAD": E.get("og_image_release_HEAD"),
                       "b_light_8deg": E.get("b_light_8deg")}, ensure_ascii=False, indent=1)[:4500])
+    if VOL_ERRORS:
+        print("\n--- ОШИБКИ ВЫЧИСЛЕНИЯ ОБЪЁМА (B-212; не 0.0):", len(VOL_ERRORS))
+        print(json.dumps(VOL_ERRORS[:20], ensure_ascii=False, indent=1))
     print("\nJSON полностью:", args.json or "(укажите --json)")
+    if VOL_ERRORS:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

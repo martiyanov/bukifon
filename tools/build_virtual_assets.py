@@ -6,8 +6,11 @@
   docs/assets/virtual/pcb_*.jpg             — КОНЦЕПТ-текстуры плат (трассы декоративные!)
   docs/assets/virtual/models/*.stl          — копии STL корпуса/клавиш
   docs/assets/virtual/vendor/*              — three.js + OrbitControls/STLLoader/CSS2DRenderer
-  docs/assets/virtual/screen.jpg            — экран 800×480 (UI-рендер)
+  docs/assets/virtual/screen-main.jpg       — экран MAIN 800×480 (UI-рендер; грузит viewer)
 ВНИМАНИЕ: трассы на текстурах — художественная визуализация, НЕ электрически проверенная разводка.
+ВНИМАНИЕ (B-197): генератор устарел — актуальный model.json (flat 0°, 10 модульных плат,
+8 жгутов, реальные GLB, один экран MAIN без переключателя; FX — в демо) поддерживается
+вручную. Не пересобирайте model.json этим скриптом без сверки с docs/115, 117, 118a.
 """
 import json, math, os, random, shutil, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -112,8 +115,6 @@ data = {
   "panel_matrix": json.load(open(os.path.join(ROOT, "mechanical/generator/assembly_v05_B_light.json")))["panel_matrix"],
   "connectors": CONNECTORS,
   "cables": CABLES,
-  "screen_fx": "screen-fx.jpg",
-  "screen_alt": "screen-main.jpg",
   "warn": "На платах — карта блоков/разъёмов (НЕ трассировка). Кабели — предложение по разъёмам rev1; правая PANEL-2: сервисный вариант right→CORE (2 жгута) — ПРОЕКТ, B-148 не утверждён. Реальная трассировка — после B-09."
 }
 json.dump(data, open(os.path.join(OUT, "model.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -388,11 +389,9 @@ finish(make_panel_floorplan("L"), os.path.join(OUT, "pcb_panel_left.jpg"))
 finish(make_panel_floorplan("R"), os.path.join(OUT, "pcb_panel_right.jpg"))
 
 
-# ---------- copy STL + screen + vendor ----------
+# ---------- copy STL + vendor ----------
 for f in ("body_L.stl","body_R.stl","panel_L.stl","panel_R.stl","keycap_v17.stl"):
     shutil.copyfile(os.path.join(ROOT,"mechanical/stl_v05_B_light",f), os.path.join(MODELS,f))
-shutil.copyfile(os.path.join(OUT,"screen-main.jpg"), os.path.join(OUT,"screen.jpg"))
-if os.path.exists(os.path.join(OUT,"screen-fx.jpg")): pass
 th="/tmp/vp/node_modules/three"
 for src,dst in ((f"{th}/build/three.module.js","three.module.js"),(f"{th}/build/three.core.js","three.core.js"),
                 (f"{th}/examples/jsm/controls/OrbitControls.js","OrbitControls.js"),

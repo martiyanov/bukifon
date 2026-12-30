@@ -1,3 +1,5 @@
+> **Статус v0.74.0 (30.12.2026):** per-key LED и LED-язык **сняты с релизной конфигурации** (решение 30.12, ChatGPT-ревью; scope freeze). В каноническом демо нет селектора LED/ШАГ/ГАММА/ВЫКЛ и подсветки клавиш; `tools/test_demo_led.js` удалён. Документ — история идеи и материал для B-161/B-193 (per-key LED — вне v1.0).
+
 # 110. LED-язык Букифона: подсветка клавиш, энкодеров и статуса
 
 **Идея владельца (26.12.2026):** клавиши светятся разными цветами (как в раздельных клавиатурах — QMK/Vial,
@@ -105,7 +107,7 @@ red; значения — cyan→amber. Не вводить больше 5–6 �
 
 - `docs/demo/demo.js`: `LAPKA`-клавиши → 16 групп по X (`LED_STEP`); `updateLeds()` в loop; режимы
   `seq`/`scale`/`off`; нажатие — белая (`.on`, `!important`); LED-селектор `#ledMode`, легенда, aria.
-- Кнопки: `data-led` = `hot|dim|note|off`; inline background/glow; `test_demo_led.js` проверяет 42 клавиши,
+- Кнопки: `data-led` = `hot|dim|note|off`; inline background/glow; `test_demo_led.js` (удалён в v0.74.0) проверял 42 клавиши,
   16 групп (2–3), hot = группа текущего шага, scale/note/off, нажатие, изменение `--led` у ручки при
   вращении. `test_demo_ux.js both` PASS, `test_demo_fx.js` PASS, `test_demo_lapka.js` PASS.
 - Скриншот: `docs/assets/demo-led.jpg` (ШАГ; текущая группа яркая, остальные тускло-зелёные; кольца светятся).

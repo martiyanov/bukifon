@@ -56,9 +56,7 @@ async function runLang(browser, run) {
   await p.keyboard.press("Control+z"); await p.waitForTimeout(300);
   // 6: REC → подождать → стоп
   await p.locator("#btnRec").click(); await p.waitForTimeout(1800); await p.locator("#btnRec").click(); await p.waitForTimeout(400);
-  // 7: SCENE
-  await p.locator('[data-fmode="SCENE"]').click(); await p.waitForTimeout(300);
-  // 8: HOME
+  // 7: HOME
   await p.locator("#btnHome").click(); await p.waitForTimeout(500);
 
   const res = await p.evaluate(() => (window.state && window.state.test) ? { done: state.test.done, results: state.test.results } : null);
@@ -111,7 +109,7 @@ async function runLang(browser, run) {
     ch: state.extTracks[0].ch, prog: state.extTracks[0].prog,
     p0: state.parts[state.selPart].pages[0][0], p1: state.parts[state.selPart].pages[0][1],
   }));
-  await clickCanvas(660, 20); await p.waitForTimeout(350); // таб EXT в шапке экрана
+  await clickCanvas(450, 20); await p.waitForTimeout(350); // таб EXT в шапке экрана (3 видимых режима)
   const extMode = await p.evaluate(() => state.mode);
   const extKnob0 = await knobs.nth(0).boundingBox();
   await p.mouse.move(extKnob0.x + extKnob0.width / 2, extKnob0.y + extKnob0.height / 2); await p.mouse.down();
@@ -162,7 +160,7 @@ async function runLang(browser, run) {
   const expectChips = LANGS[run.lang];
   const opt = probe.a11y;
   const fail = [];
-  if (!(res.done && ok === 8 && res.results.length === 8)) fail.push(`UX ${ok}/8 done=${res.done}`);
+  if (!(res.done && ok === 7 && res.results.length === 7)) fail.push(`UX ${ok}/7 done=${res.done}`);
   if (errors.length) fail.push(`pageErrors=${errors.length}`);
   if (probe.lang !== run.lang || probe.htmlLang !== run.lang) fail.push(`lang=${probe.lang}/${probe.htmlLang}`);
   if (probe.i18n.missingEn.length || probe.i18n.missingRu.length || probe.i18n.empty.length || probe.i18n.usedMissing.length) fail.push("i18n table: " + JSON.stringify(probe.i18n));

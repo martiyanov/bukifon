@@ -15,12 +15,33 @@ Outputs (all in hardware/panel2/adapter-lcd/):
   README.md                                         — what it is, how to order/use
   ../../docs/49-lcd-adapter.md                       — full doc (pinout, FFC rules, bench)
 
+**P0 / B-214 (30.12.2026): STALE — DO NOT RUN.** Канон дисплея — Newhaven
+NHD-5.0-800480AF-ASXP (ST7262, FPC-40, без тача); этот генератор всё ещё описывает
+старый HotLCD pinout (TFT-H050A1SVIST4R40) и при запуске перезаписал бы канонические
+docs/49-lcd-adapter.md и README.md устаревшим содержимым. Переделка генератора/схемы
+под Newhaven — B-214 (требования: docs/49 §3–5, docs/47). Запуск заблокирован guard'ом
+ниже; аварийный запуск только для отладки: B214_OLD_GENERATOR=1.
+
 Licence: CERN-OHL-S-2.0
 """
 import csv
 import json
 import os
 import sys
+
+# --------------------------------------------------------------------------
+# P0 / B-214 GUARD (30.12.2026): генератор устарел (HotLCD pinout) и не должен
+# перезаписывать канонические docs/49-lcd-adapter.md и README.md. Снять guard
+# можно только после переделки генератора/схемы под Newhaven в рамках B-214.
+# --------------------------------------------------------------------------
+if os.environ.get('B214_OLD_GENERATOR') != '1':
+    sys.stderr.write(
+        'P0 / B-214: генератор LCD-адаптера устарел (старый HotLCD pinout) — запуск заблокирован.\n'
+        'Он перезаписал бы docs/49-lcd-adapter.md и README.md старым HotLCD-вариантом.\n'
+        'Канон — Newhaven NHD-5.0-800480AF-ASXP; требования — docs/49, docs/47; переделка — B-214.\n'
+        'Аварийный запуск (только для отладки): B214_OLD_GENERATOR=1 python3 tools/gen_lcd_adapter.py\n'
+    )
+    sys.exit(2)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 AD = os.path.abspath(os.path.join(HERE, '..'))          # hardware/panel2/adapter-lcd

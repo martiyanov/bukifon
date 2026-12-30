@@ -72,7 +72,7 @@ body.panels-hidden #controls,body.panels-hidden #info{display:none!important}
 <div id="status"></div>
 <div class="topbar">
   <div class="brand">BUKIFON <small>3D prototype · visual concept</small></div>
-  <div class="topnav"><span class="badge">v0.73.0 · not for order</span><a href="../">← site</a><a href="../#crowdfunding">crowdfunding</a><a href="../demo/">Demo</a><a href="https://bukifon.ru/virtual/" hreflang="ru">Русский</a><button id="btnPanels" class="t" title="Hide/show panels">Panels</button></div>
+  <div class="topnav"><span class="badge">v0.74.0 · not for order</span><a href="../">← site</a><a href="../#crowdfunding">crowdfunding</a><a href="../../demo/?lang=en">Demo</a><a href="https://bukifon.ru/virtual/" hreflang="ru">Русский</a><button id="btnPanels" class="t" title="Hide/show panels">Panels</button></div>
 </div>
 <div class="panel" id="controls">
   <div class="row"><strong style="width:100%;font-size:12px;color:#979ea6">VIEW</strong>
@@ -82,7 +82,7 @@ body.panels-hidden #controls,body.panels-hidden #info{display:none!important}
     <button class="t" id="btnCase" aria-pressed="false">Case: solid</button><button class="t" id="btnBoards" aria-pressed="false">Boards</button><button class="t" id="btnLabels" aria-pressed="false">Labels</button><button class="t" id="btnUI" aria-pressed="true">Keys</button><button class="t" id="btnCables" aria-pressed="false">Cables</button>
   </div>
   <div class="row" style="align-items:center"><span class="small" style="width:100%">Explode layers</span><input id="explode" type="range" min="0" max="100" value="0" aria-label="Explode layers"></div>
-  <div class="row" style="margin-bottom:0"><label class="small">Screen: <select id="screenSel" aria-label="Firmware screen: MAIN or FX"><option value="main">MAIN (UI800)</option><option value="fx">FX (UI800)</option></select></label><label class="small" style="margin-left:10px"><input type="checkbox" id="auto"> auto-rotate</label></div>
+  <div class="row" style="margin-bottom:0"><label class="small"><input type="checkbox" id="auto"> auto-rotate</label></div>
   <div class="small" style="margin-top:8px">Drag — orbit · wheel — zoom · right-drag — pan.</div>
 </div>
 <div class="panel" id="info">
@@ -96,13 +96,13 @@ body.panels-hidden #controls,body.panels-hidden #info{display:none!important}
   <p><strong>Verified geometrically (`tools/test_3d_assembly.py`):</strong> body/lid seam — contours match (380×210, R10), 99.9% rim contact, zero gap; every standoff is vertical; standoffs clear real bottom components; 8 harnesses — 0 collisions with body/panel/boards; POWER cutout; body 53 + panel 3 = 56. <b>Not verified:</b> strength/print/tolerances, routing, KEY fastening (B-191).</p>
   <p><strong>“Wiring”</strong> — 8 harnesses and connectors; <b>“Service”</b> — board swap cards. <b>LED rings under knobs are removed</b> (owner decision, “none for now”); per-key LEDs are B-161/B-193, not shown in 3D. The <b>Bottom</b> view shows underside labels for assembly.</p>
   <p><strong>Power on:</strong> the <b>POWER</b> switch on the rear wall, right side near USB-C (red rocker + green LED in 3D); the 18×13 cutout is in the flat STL (B-190).</p>
-  <p><strong>Software on screen:</strong> the “Screen” switch shows a render of the firmware UI800 — <strong>MAIN</strong> or <strong>FX</strong> (8th tab, digits on the selected encoder). This is a host render; on hardware — after P1.</p>
+  <p><strong>Software on screen:</strong> a render of the firmware UI800 — the <strong>MAIN</strong> screen. The <strong>FX</strong> screen (8th tab, digits on the selected encoder) is checked in the <a href="../../demo/?lang=en">demo</a>. This is a host render; on hardware — after P1.</p>
   <h3>What to approve</h3>
-  <ul><li>Case look and proportions</li><li>Placement of knobs, keys, screen, faders, jacks</li><li>Legibility and character of the front panel</li><li>10-board layout: KEY-L/R, ENC-L/R, FADER, JACKS, MEMS, LCD-ADP, CORE-2, PWR-2</li><li><strong>Wiring:</strong> 8 harnesses; PWR↔CORE is an open issue (B-191)</li><li><strong>Service/upgrade:</strong> every board is removable via keyed harnesses (B-185); what else is needed for easy replacement?</li><li><strong>Software:</strong> MAIN / FX (UI800) on the screen</li></ul>
+  <ul><li>Case look and proportions</li><li>Placement of knobs, keys, screen, faders, jacks</li><li>Legibility and character of the front panel</li><li>10-board layout: KEY-L/R, ENC-L/R, FADER, JACKS, MEMS, LCD-ADP, CORE-2, PWR-2</li><li><strong>Wiring:</strong> 8 harnesses; PWR↔CORE is an open issue (B-191)</li><li><strong>Service/upgrade:</strong> every board is removable via keyed harnesses (B-185); what else is needed for easy replacement?</li><li><strong>Software:</strong> MAIN (UI800) on the screen; FX — in the <a href="../../demo/?lang=en">demo</a></li></ul>
   <p class="small">Feedback — via <a href="https://github.com/martiyanov/bukifon/issues">GitHub Issues</a> or <a href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">backlog</a> (B-85…).</p>
   <p class="small"><a href="../../assets/virtual/renders/hero.jpg">Still render (flat 0°)</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/118a-real-board-models.md">Real board models</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/118b-real-knob-models.md">Knobs/encoders</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/117-3d-validation.md">3D audit</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/108-board-interconnect.md">Wiring map</a></p>
 </div>
 <script type="importmap">{"imports":{"three":"../../assets/virtual/vendor/three.module.js"}}</script>
-<script type="module" src="../../assets/virtual/viewer.js?v=0.73.0"></script>
+<script type="module" src="../../assets/virtual/viewer.js?v=0.74.0"></script>
 </body>
 </html>

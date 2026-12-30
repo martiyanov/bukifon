@@ -7,6 +7,13 @@ workload: [docs/05](05-benchmark-workload.md), howto: [docs/05a](05a-benchmark-h
 
 > **Единый закупочный лист** (P1 + PWR + LCD-адаптер + печать, итоги A–D, порядок
 > и пересечения) — [`docs/54-shopping-list.md`](54-shopping-list.md).
+>
+> **Дисплей — канон 30.12.2026:** один MPN на весь проект — **Newhaven
+> NHD-5.0-800480AF-ASXP** (5.0″ 800×480 IPS, RGB565, FPC-40, ST7262, без тача), **2 шт.
+> (рабочий + запас)**. HotLCD `TFT-H050A1SVIST4R40` (резистивный тач), EJ050NA-01G и DSI
+> сняты с активного пути; DSI заморожен вне v1.0. Детали и факты — [`docs/47`](47-display-selection.md).
+> ⚠️ **B-214:** LCD-адаптер и пин-аут под Newhaven не верифицированы (pin 30 = CLKIN, а не GND;
+> подсветка 60 мА / 21.1 В) — см. [`docs/49`](49-lcd-adapter.md).
 
 ## 1. Обязательный минимум (без него нет вердикта)
 
@@ -31,8 +38,8 @@ workload: [docs/05](05-benchmark-workload.md), howto: [docs/05a](05a-benchmark-h
 |---|---|---|---:|
 | 11 | **ESP32-S3-DevKitC-1** (N16R8: 16 МБ flash, 8 МБ PSRAM) | Espressif store/LCSC | 10–13 |
 | 13 | microSD-модуль (SPI/SDIO) + карта 32 ГБ | любой | 6–10 |
-| 13a | **TFT 5.0″ 800×480 RGB, FPC-40, ST7262** — TFT-H050A1SVIST4R40 (HotLCD) ×2; резерв: NHD-5.0-800480AF-ASXP ×1 (Newhaven), EJ050NA-01G ×1 (50-pin, Innolux) | HotLCD/AliExpress/LCSC; Newhaven/DigiKey; Ali | 60–120 |
-| 13b | FPC-40 шлейфы/адаптер (same/opposite side) + ответный разъём Hirose FH12-40S | Ali/LCSC | 8–15 |
+| 13a | **Newhaven NHD-5.0-800480AF-ASXP ×2** (рабочий + запас) — 5.0″ 800×480 IPS, ST7262, RGB565, FPC-40 0.5 мм, без тача, подсветка 60 мА / 21.1 В; цена-оценка $39.70/шт (Newhaven) — $48.58/шт (DigiKey), к уточнению. **Альтернатив нет:** HotLCD/EJ/DSI сняты ([docs/47](47-display-selection.md)) | Newhaven / DigiKey / Mouser | 80–100 |
+| 13b | FFC-40 0.5 мм (same/opposite side) + ZIF 40-pin 0.5 мм; **плату LCD-адаптера не заказывать до B-214** (перепроверка пин-аута/контактной стороны под Newhaven; см. [docs/49](49-lcd-adapter.md)) | Ali/LCSC/Mouser | 8–15 |
 | 14 | Логический анализатор 8–16 каналов | AliExpress | 10–20 |
 | 15 | INA219/INA226 токовый датчик | LCSC | 2–4 |
 
@@ -42,7 +49,11 @@ workload: [docs/05](05-benchmark-workload.md), howto: [docs/05a](05a-benchmark-h
 
 1. Сначала **1–4 + 5–6** (ядро стенда) — можно тестировать host-бенч на железе.
 2. Потом **7–8** (питание/нагрузка) — для P2 и питания PWR-2.
-3. Дисплей (13a/13b; строка 12 заменена ими) — **MPN зафиксирован** (O-15/O-19: TFT-H050A1SVIST4R40, 40-pin ST7262, 2–3 образца; резерв NHD/EJ; DSI — опция rev.3). Заказать сразу после 1–4.
+3. Дисплей (13a/13b; строка 12 заменена ими) — **канон: Newhaven NHD-5.0-800480AF-ASXP ×2**
+   (5.0″ 800×480 IPS, ST7262, FPC-40, без тача; O-19 — MPN/product-строка). HotLCD/EJ и DSI
+   из заказа и резерва убраны (DSI заморожен вне v1.0, D-72/D-75). Заказать 13a сразу после 1–4;
+   13b (FFC/ZIF) — после сверки контактной стороны FPC; плату адаптера — только после B-214
+   (см. [docs/49](49-lcd-adapter.md)).
 4. S3 (11) — параллельно, для «народной» CORE-S3.
 
 ## 4. Что проверить сразу после распаковки

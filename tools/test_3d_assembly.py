@@ -1,21 +1,32 @@
 #!/usr/bin/env node
-// 3D-аудит сборки v0.72.0: flat-light 0°, 10 модульных плат (реальные GLB), стойки, жгуты, стык.
-// Инструменты: trimesh + manifold3d (boolean), shapely, scipy; внешний CAD — KiCad/marbastlib.
-// Запуск: node tools/test_3d_assembly.py  (или python-часть напрямую)
+// 3D-аудит сборки flat-light 0° (56 мм): 10 модульных плат (GLB: CAD + реконструкции), стойки, жгуты, стык.
+// Инструменты: trimesh + manifold3d (boolean), shapely; внешний CAD — KiCad/marbastlib.
+// Запуск: node tools/test_3d_assembly.py [--strict]
+//   без --strict — аудит: exit 0 при 0 fails, известные блокеры печатаются, но приёмку не разрешают;
+//   --strict     — приёмка: непустой known (известные блокеры) → exit 1 «приёмка запрещена».
+// Ошибка вычисления объёма пересечения — FAIL с контекстом (кабель/пара/сегмент), а не 0.0 (B-212).
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const ROOT = path.dirname(__dirname);
 const PY = process.env.PYTHON || '/tmp/msvenv/bin/python';
+const args = process.argv.slice(2);
 const script = String.raw`
-import json, sys, numpy as np, trimesh, time
+import json, os, sys, numpy as np, trimesh, time
 from shapely.geometry import Polygon, Point, LineString
 from shapely.ops import unary_union, polygonize
 ROOT=sys.argv[1]
+FLAGS=sys.argv[2:]
+if '--help' in FLAGS or '-h' in FLAGS:
+    print('usage: node tools/test_3d_assembly.py [--strict]'); sys.exit(0)
+extra=[a for a in FLAGS if a != '--strict']
+if extra:
+    print('unknown args: %r (usage: test_3d_assembly.py [--strict])' % extra, file=sys.stderr); sys.exit(2)
+STRICT=('--strict' in FLAGS) or os.environ.get('BUKIFON_3D_STRICT','').lower() in ('1','true','yes')
 sys.path.insert(0, ROOT+'/mechanical/generator')
 import params_v05 as P
 m=json.load(open(ROOT+'/docs/assets/virtual/model.json')); M=np.array(m['panel_matrix'])
 body=trimesh.load(ROOT+'/docs/assets/virtual/models/body_L.stl')+trimesh.load(ROOT+'/docs/assets/virtual/models/body_R.stl')
 panel=trimesh.load(ROOT+'/docs/assets/virtual/models/panel_L.stl')+trimesh.load(ROOT+'/docs/assets/virtual/models/panel_R.stl'); panel.apply_transform(M)
-fails=[]; known=[]; R={}
+fails=[]; known=[]; caveats=[]; R={}
 def chk(cond,msg):
     if not cond: fails.append(msg)
 # ---------- 1. base
@@ -198,7 +209,7 @@ modboxes={}
 for bid in ['keyL','keyR','encL','encR','fader','jacks','mems','lcdAdp','core','pwr']:
     md=mods[bid]
     modboxes[bid]=trimesh.creation.box(extents=[md['w'],md['h'],1.6]); modboxes[bid].apply_translation([md['x']+md['w']/2,md['y']+md['h']/2,md['z']])
-cbad=0; cend_ok=0; ccoll=[]
+cbad=0; cend_ok=0; ccoll=[]; cerrors=[]
 for cb in cables:
     f=conns[cb['from']]; t=conns[cb['to']]
     if np.linalg.norm(np.array(cb['points'][0])-np.array([f['x'],f['y'],f['z']]))<0.02 and np.linalg.norm(np.array(cb['points'][-1])-np.array([t['x'],t['y'],t['z']]))<0.02: cend_ok+=1
@@ -209,35 +220,72 @@ for cb in cables:
         cap=capsule(pts[i],pts[i+1],rad)
         for nm,obj in [('body',body),('panel',panel)]+list(modboxes.items()):
             if not (np.all(cap.bounds[0]<obj.bounds[1]) and np.all(obj.bounds[0]<cap.bounds[1])): continue
+            ctx='cable %s (seg %d/%d, %s→%s) vs %s'%(cb['id'],i+1,len(pts)-1,cb['from'],cb['to'],nm)
+            # B-212: ошибка булева пересечения/объёма — это FAIL с контекстом, а не 0.0 (ложный зелёный).
+            # Корректный 0.0 — только rr.is_empty (пересечения нет).
             try:
                 rr=trimesh.boolean.intersection([obj,cap],engine='manifold')
+            except Exception as e:
+                cerrors.append({'context':ctx,'stage':'intersection','error':'%s: %s'%(type(e).__name__,str(e)[:160])})
+                continue
+            if rr is None:
+                cerrors.append({'context':ctx,'stage':'intersection','error':'returned None'})
+                continue
+            try:
                 vol=0.0 if rr.is_empty else float(rr.volume)
-            except Exception: vol=0.0
+            except Exception as e:
+                cerrors.append({'context':ctx,'stage':'volume','error':'%s: %s'%(type(e).__name__,str(e)[:160])})
+                continue
+            if not np.isfinite(vol) or vol < -1e-9:
+                cerrors.append({'context':ctx,'stage':'volume','error':'invalid volume %r'%vol})
+                continue
             if vol>0.05: hit.append((nm,round(vol,2)))
     if hit: ccoll.append((cb['id'],hit[:4]))
     if not inside: cbad+=1
-R['cables']={'count':len(cables),'endpoints_ok':cend_ok,'collisions':ccoll}
+R['cables']={'count':len(cables),'endpoints_ok':cend_ok,'collisions':ccoll,'boolean_errors':len(cerrors),'errors':cerrors[:20]}
 chk(cend_ok==len(cables),'cable endpoints %d/%d'%(cend_ok,len(cables)))
 chk(not ccoll,'cable collisions: %s'%ccoll)
 chk(cbad==0,'cables outside cavity: %d'%cbad)
-# ---------- 8. known open issues (not failures)
-known.append('KEY press travel: keycaps rest at 56.06, panel top 56.0 → 3.2 mm Choc travel hits panel; needs key wells / 6 mm frame (B-207)')
-known.append('Lapka-42 has no M3 mounting holes: KEY standoffs support only; derived PCB revision needed (B-191)')
-known.append('PWR↔CORE interconnect not routed (IDC plug vs 2.5 mm gap) — needs connector/relayout decision (B-191)')
-known.append('MEMS acoustic path: mic at 42.4 vs panel port at 53 → sound duct/gasket needed; cannot raise (jack J01) (B-207)')
-known.append('JACKS PCB: PJ398SM footprints not yet on board (rev1 had CUI horizontal) — B-191')
-known.append('PWR-2 rev1 U5/U7 overlap (EDA) — B-191; 18650 holders are off-board, removed from PWR GLB')
-known.append('Real-model collision check is bbox/step-based (GLB not watertight); full FEA/print/tolerance not done')
-out={'report':R,'fails':fails,'known':known}
+if cerrors:
+    fails.append('cable boolean/volume errors: %d — ошибка расчёта не считается нулём (B-212)'%len(cerrors))
+    for e in cerrors[:12]:
+        fails.append('  %s: %s (%s)'%(e['context'],e['error'],e['stage']))
+# ---------- 8. known open blockers (не fails, но запрещают приёмку; --strict → exit 1) + методические оговорки
+# B-207: критерий — полный ход колпачка (весь объём движения), а не «добавить 6 мм».
+known.append('KEY press travel: проверять ПОЛНЫЙ ход колпачка (весь объём движения), а не «добавить 6 мм»; колпачок в покое %.2f при панели 56.0, ход Choc 3.2 мм упирается в панель — нужны колодцы/рамка (DEC-22, B-207)'%R['keys']['keycap_bottom'])
+known.append('KEY-L/R: нужна производная ревизия без nice!nano/батареи (M3 + IDC-16; LED — вне обязательного объёма); в Lapka-42 нет M3-отверстий — стойки только опора (B-208)')
+known.append('MEMS: ICS-43434 — bottom-port; звуковод через отверстие PCB + уплотнение, нельзя считать от верхушки корпуса (микрофон 42.4 → порт панели 53.0; поднять нельзя — джек J01) (DEC-24, B-209)')
+known.append('PWR↔CORE: 8 жгутов — незавершённая сборка, а не финальный состав; PWR-2 под CORE-2, IDC J3/J4 вверх не влезают в зазор ~2.5 мм — нужен правоугольный/board-to-board разъём или перекомпоновка (DEC-23, B-210)')
+known.append('JACKS/PWR EDA: на JACKS нет футпринтов PJ398SM (замена картинки джека не исправляет посадочное место); PWR-2 rev1 U5/U7 в зоне холдеров; 18650 off-board — исправить EDA и пересоздать GLB (B-211)')
+known.append('LCD-ADP: адаптер не верифицирован под канон Newhaven NHD-5.0-800480AF-ASXP (pin 30 CLKIN, 31 STBYB, RGB 5–12/13–20/21–28; подсветка 21 WLED, 60 мА typ / 21.1 В typ); плату адаптера и PCB не заказывать до переделки и квалификации (B-214)')
+caveats.append('Real-model collision check is bbox/step-based (GLB not watertight); full FEA/print/tolerance not done')
+R['acceptance']={'mode':'strict' if STRICT else 'audit','fails':len(fails),'known_blockers':len(known),'caveats':len(caveats),'ready_for_acceptance':(not fails and not known)}
+out={'report':R,'fails':fails,'known':known,'caveats':caveats}
 print('3D ASSEMBLY AUDIT:',json.dumps(R,ensure_ascii=False))
 print('KNOWN:',json.dumps(known,ensure_ascii=False))
+print('CAVEATS:',json.dumps(caveats,ensure_ascii=False))
+summary='flat 0° (56 мм), стык %.2f%%, стоек вертикально: %d, 10 плат (CAD + реконструкции), 8 жгутов (незавершённая сборка, B-210), коллизий: %d'%(R['seam']['coverage_pct'],R['standoff_count'],len(ccoll))
 if fails:
-    print('FAIL:\n - '+'\n - '.join(fails)); sys.exit(1)
-print('3D ASSEMBLY TEST: PASS — flat 0° (56 мм), seam 99.9%, 33 standoffs vertical, 10 real boards, 8 harnesses, 0 collisions')
+    print('FAIL:\n - '+'\n - '.join(fails))
+    print('3D ASSEMBLY AUDIT: FAIL — fails: %d, known blockers: %d; приёмка запрещена'%(len(fails),len(known)))
+    sys.exit(1)
+if STRICT:
+    if known:
+        print('3D ASSEMBLY AUDIT: FAIL — приёмка запрещена (--strict): известных блокеров %d:'%len(known))
+        for k in known: print('  - '+k)
+        sys.exit(1)
+    print('3D ASSEMBLY TEST: PASS — %s; fails: 0, known blockers: 0 (--strict — приёмка разрешена)'%summary)
+    sys.exit(0)
+if known:
+    print('WARNING: это аудит с открытыми хвостами, НЕ приёмка: известных блокеров %d (KNOWN); приёмка — только --strict.'%len(known))
+    print('3D ASSEMBLY AUDIT: ok (fails: 0), known blockers: %d — НЕ ДЛЯ ПРИЁМКИ — %s'%(len(known),summary))
+else:
+    print('3D ASSEMBLY AUDIT: ok (fails: 0), known blockers: 0 — аудит без замечаний; приёмка — запустите с --strict')
 `;
 try {
-  const r = cp.spawnSync(PY, ['-c', script, ROOT], { encoding: 'utf8', timeout: 600000, maxBuffer: 32 * 1024 * 1024 });
+  const r = cp.spawnSync(PY, ['-c', script, ROOT, ...args], { encoding: 'utf8', timeout: 600000, maxBuffer: 32 * 1024 * 1024 });
   const out = (r.stdout || '').trim(); const err = (r.stderr || '').trim();
   if (out) console.log(out);
-  if (r.status !== 0) { if (err) console.error(err.slice(-2500)); process.exit(1); }
+  if (r.error) { console.error(r.error.message || String(r.error)); process.exit(1); }
+  if (r.status !== 0) { if (err) console.error(err.slice(-2500)); process.exit(r.status || 1); }
 } catch (e) { console.error(e); process.exit(1); }

@@ -32,6 +32,19 @@ function serve(){ return new Promise(res=>{ const srv=http.createServer((q,r)=>{
   const fxUI=await p.evaluate(()=>{ state.page=3; if(typeof syncPageChips==='function') syncPageChips(); paintKnobs(); const labels=[...document.querySelectorAll('#knobs .knob')].map(e=>e.getAttribute('aria-label')); return labels; });
   for(const need of ['РЕВЕРБ','РАЗМЕР','ПОРОГ','РАТИО']) if(!fxUI.some(x=>x&&x.includes(need))) fails.push('FX UI label missing: '+need+' in '+JSON.stringify(fxUI));
   console.log('FX knobs:',fxUI.map(x=>x&&x.replace(/^.*· /,'')).join(' | '));
+
+  // v0.74.0: FX — зеркальная карта 4×2 слева (А–З) + 4×2 справа (И–П); текст ≥12 px; плитки не перекрывают ячейки
+  const lay=await p.evaluate(()=>window.__fx.layout());
+  const Lft=lay.cells.filter(c=>c.side==='L'), Rgt=lay.cells.filter(c=>c.side==='R');
+  const minFont=Math.min(...Object.values(lay.fonts));
+  if(lay.cells.length!==16||Lft.length!==8||Rgt.length!==8) fails.push('FX cells '+JSON.stringify({n:lay.cells.length,L:Lft.length,R:Rgt.length}));
+  if(Lft.map(c=>c.letter).join('')!=='АБВГДЕЖЗ') fails.push('FX left letters '+Lft.map(c=>c.letter).join(''));
+  if(Rgt.map(c=>c.letter).join('')!=='ИЙКЛМНОП') fails.push('FX right letters '+Rgt.map(c=>c.letter).join(''));
+  if(!(Lft.every(c=>c.col<4)&&Rgt.every(c=>c.col>=4)&&new Set(Lft.map(c=>c.row)).size===2&&new Set(Rgt.map(c=>c.row)).size===2)) fails.push('FX halves are not 4×2: '+JSON.stringify(lay.cells.map(c=>[c.row,c.col])));
+  if(lay.tiles.length!==4||Math.max(...lay.tiles.map(t=>t.y+t.h))>=Math.min(...lay.cells.map(c=>c.y))) fails.push('FX tiles overlap cells');
+  if(!(lay.tabs.y===412&&lay.tabs.h===20)) fails.push('FX tabs geometry '+JSON.stringify(lay.tabs));
+  if(minFont<12) fails.push('FX font floor '+minFont+' < 12');
+  console.log('FX layout: tiles',lay.tiles.length,'cells',lay.cells.length,'halves 4×2, minFont',minFont,'tabs y',lay.tabs.y);
   // apply parameters
   await p.evaluate(()=>{ const p3=state.parts[state.selPart].pages[3]; Object.assign(p3,[40,55,420,30,60,70,-24,8]); window.__fx.applyFx(); });
   await p.waitForTimeout(400);

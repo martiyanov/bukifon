@@ -146,29 +146,26 @@ h2{letter-spacing:-.01em}
   <div class="hero-copy">
     <p class="eyebrow">Open hardware · open firmware · 3D printed</p>
     <h1>Bukifon</h1>
-    <p class="hero-lead">A desktop <strong>synthesizer, sampler and effects unit</strong> you can build yourself. Start by seeing and trying it: <strong>3D model</strong>, <strong>live demo</strong> and the <strong>LED language</strong>. Hardware comes after approval.</p>
+    <p class="hero-lead">A desktop <strong>synthesizer, sampler and effects unit</strong> you can build yourself. Start by seeing and trying it: <strong>3D model</strong> and <strong>live demo</strong>. Hardware comes after the virtual freeze and approval.</p>
     <div class="hero-actions"><a class="cta" href="../demo/?lang=en">Try the demo</a><a class="cta alt" href="virtual/">3D prototype</a><a class="cta alt" href="#help">How to help</a></div>
-    <p class="hero-meta"><span class="dot"></span>v0.73.0 · software prototype · hardware not ordered</p>
+    <p class="hero-meta"><span class="dot"></span>v0.74.0 · software prototype · hardware not ordered</p>
   </div>
-  <figure class="hero-art"><a href="virtual/"><img src="../assets/virtual/renders/hero.jpg" alt="Bukifon 3D prototype: B-light case, Lapka-42 keys, knobs and screen"></a><figcaption>B-light · 380×210 mm · 42 Lapka-42 keys · 16 encoders · 5″ screen</figcaption></figure>
+  <figure class="hero-art"><a href="virtual/"><img src="../assets/virtual/renders/hero.jpg" alt="Bukifon 3D prototype: flat case, 10 modular boards, Lapka-42 keys, knobs and screen"></a><figcaption>flat-light 0° · 380×210 mm · 10 modular boards · 42 Lapka-42 keys · 16 encoders · 5″ MAIN screen</figcaption></figure>
 </div>
 <div class="wrap status-strip">
-  <a class="stat" href="virtual/"><b>3D prototype</b><span>zero key overlaps · board map · 8 cables · Blender/GLB</span></a>
-  <a class="stat" href="../demo/?lang=en"><b>Demo</b><span>Lapka-42 · LED STEP/SCALE · FX: reverb, compressor, EXT FX</span></a>
-  <a class="stat" href="#status"><b>Hardware</b><span>not ordered · first sound ≈ $128–200 · benches ≈ $800</span></a>
+  <a class="stat" href="virtual/"><b>3D prototype</b><span>single MAIN screen · 10 modular boards · 8 harnesses · honest audit</span></a>
+  <a class="stat" href="../demo/?lang=en"><b>Demo</b><span>1:1 top panel · Night · 3 modes · FX: mirrored map</span></a>
+  <a class="stat" href="#status"><b>Hardware</b><span>not ordered · benches ≈ $747 (to pay ≈ $713) · first sound ≈ $148–218</span></a>
 </div></section>
 
 <main class="wrap">
 <section id="virtual">
   <h2>3D prototype: see it first, build it later</h2>
-  <p>An interactive 3D model of the <strong>B-light</strong>: the real case (STL), 42 Lapka-42 keys, 16 encoders,
-  a 5″ screen, faders, jacks and <strong>all boards</strong> — CORE-2, two PANEL-2 boards (parallel to the panel)
-  and PWR-2 — with a block/connector map and proposed cables. Orbit it, switch “Ghost case”, “Boards”, “Wiring” and “Core”; the screen shows MAIN/FX firmware UI.</p>
+  <p>An interactive 3D model of the <strong>flat-light 0°</strong> (380×210×56 mm): the real case (STL), 42 Lapka-42 keys, 16 encoders,
+  a single 5″ screen (MAIN), faders, jacks and <strong>10 modular boards</strong> — KEY-L/R, ENC-L/R, FADER, JACKS, MEMS, LCD-ADP, CORE-2, PWR-2 — with a board/connector map and 8 harnesses. Orbit it, switch “Ghost case”, “Boards”, “Wiring”, “Service”; the screen shows MAIN only (FX is in the demo).</p>
   <p><a class="cta" href="virtual/">Open the 3D prototype</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/docs/99-virtual-prototype.md">How it is made →</a></p>
   <p><img src="../assets/virtual/renders/hero.jpg" alt="Bukifon 3D prototype: case, keys, knobs, screen" loading="lazy"></p>
-  <p class="small"><strong>Honest:</strong> the case and layout are real (STL + spec v0.4); PCB traces are a decorative
-  <strong>not routing</strong> (real routing after B-09). Cables are a proposal based on rev1 connectors; <strong>PANEL-2 right has no inter-board link yet</strong> — needs a decision (B-148).
-  This is a visual concept, not for order.</p>
+  <p class="small"><strong>Honest:</strong> the case, keys and layout are real (STL + spec v0.4); key overlaps = 0. Boards are <strong>CAD outlines/parts + reconstructions</strong>; traces/copper are not shown (real routing after B-09/B-191). <strong>8 harnesses are an incomplete assembly</strong> (PWR↔CORE not routed, B-210). Audit: regular run is `audit ok` with <strong>6 known blockers</strong>; `--strict` → <strong>exit 1, acceptance forbidden</strong> (B-207…B-211, B-214). This is a visual concept, not for order.</p>
 </section>
 
 <section id="about">
@@ -212,8 +209,8 @@ h2{letter-spacing:-.01em}
     <div class="card"><h3>Engineers</h3><p>Review power/audio/USB schematics, footprints and stackup, SI/PI/RF, PCB routing, DSP effects. See B-15/B-16/B-44…B-47 and B-56… in the backlog.</p></div>
     <div class="card"><h3>Developers</h3><p>C++17: engine, sequencer, UI, DSP/FX, module manager. 407 host tests — start without hardware. See B-56… and P1 tasks.</p></div>
     <div class="card"><h3>Designers</h3><p>Icons, 800×480 themes, campaign covers and banners, 5″ legibility. Send mockups or a PR.</p></div>
-    <div class="card"><h3>Testers</h3><p>Blind UX test: <a href="../demo/?test=1">/demo/?test=1</a> — 8 tasks, 20 minutes. We need 5 people; results in JSON and notes.</p></div>
-    <div class="card"><h3>Builders</h3><p>Print the B-light case (228.9 g / 11.0 h), check fits, assemble, send honest photos and notes. See docs/35 and docs/72.</p></div>
+    <div class="card"><h3>Testers</h3><p>Blind UX test: <a href="../demo/?test=1">/demo/?test=1</a> — 7 tasks, ~15 minutes. We need 5 people; results in JSON and notes.</p></div>
+    <div class="card"><h3>Builders</h3><p>Print the flat-light 0° case (56 mm), check fits, assemble, send honest photos and notes. B-light 8° is history. See docs/35 and docs/72.</p></div>
     <div class="card"><h3>Translators & writers</h3><p>EN/DE/中文, proofreading, press kit, articles, demo tracks, campaign copy.</p></div>
   </div>
   <p><strong>How to start:</strong> 1) pick a task in <a href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">BACKLOG.md</a>;
@@ -254,16 +251,17 @@ h2{letter-spacing:-.01em}
 </section>
 
 <section id="status">
-  <h2>Status (v0.73.0) · 2026-12-30</h2>
+  <h2>Status (v0.74.0) · 2026-12-30</h2>
     <ul>
     <li><strong>In short:</strong> a 3D model, web demo and host firmware exist; <strong>there is no physical instrument yet</strong> — benches are not ordered. Codex acceptance 26.12: 3D and demo <em>accepted with fixes</em>; wiring/B-148 is open; v1.0-rc is not released.</li>
-    <li>✅ <strong>3D (v0.72.0):</strong> <strong>flat-light 0° 56 mm</strong>; <strong>10 modular boards with real CAD models</strong> (Lapka-42 Choc/hot-swap/nice!nano, CORE-2/PWR-2 rev1, EC11E, PJ398SM) + Ø18×15 knobs; <strong>LED rings removed</strong>; <strong>8 harnesses / 16 connectors</strong> (PWR↔CORE open); body/lid seam — matching R10 contours, <strong>99.91%</strong> rim contact; standoffs vertical and clear of bottom components; <strong>0 collisions</strong> in the audit; cache/old 8° assets fixed. <strong>Open:</strong> key travel/wells, KEY fastening (no M3 in Lapka), PWR↔CORE, MEMS sound duct — B-191/B-207/B-208/B-210.</li>
-    <li>✅ <strong>demo (v0.73.0):</strong> <strong>the synthesizer top panel, top view, 1:1 with 3D</strong> — 42 Lapka-42 keys, 16 Ø18 encoders, 5″ screen at true scale (+ “Screen large”), 2 faders, 10 jacks, MIC; <strong>knobs turn, keys press, faders move</strong>; no LED rings; secondary console/“Demo settings”; 4 parts×16, GEN, FM, reverb/compressor/delay/drive + EXT FX; UX test RU/EN 8/8 PASS.</li>
+    <li>✅ <strong>Canon v0.74.0 (30 Dec):</strong> <strong>one display Newhaven NHD-5.0-800480AF-ASXP ×2</strong>; <strong>Night</strong> theme; modes <strong>SYNTH / SAMPLER / EXT MIDI</strong>; faders <strong>TRACK</strong>; <strong>no per-key LEDs</strong>; 3D shows <strong>MAIN</strong> only; <strong>10 modular boards</strong> — the only target architecture; phone-as-screen — <strong>parked</strong>. HotLCD/EJ/DSI removed. Review — docs/reviews/chatgpt-review-2026-12-30-screen-release.md.</li>
+    <li>✅ <strong>3D (v0.74.0):</strong> <strong>flat-light 0° 56 mm</strong>; <strong>10 boards: CAD outlines/parts + reconstructions</strong> (Lapka-42 Choc/hot-swap/nice!nano, CORE-2/PWR-2 rev1, EC11E, PJ398SM) + Ø18×15 knobs; LED rings and per-key LEDs not shown; <strong>8 harnesses / 16 connectors</strong> (PWR↔CORE — incomplete assembly, B-210); seam <strong>99.91%</strong>; 33 standoffs; <strong>0 collisions</strong>; <strong>no false-green audit: `--strict` → exit 1</strong>. <strong>Open:</strong> B-207…B-211 (assembly), B-214 (LCD adapter), B-197 (generator).</li>
+    <li>✅ <strong>demo (v0.74.0):</strong> <strong>the synthesizer top panel, top view, 1:1 with 3D</strong> — 42 Lapka-42 keys, 16 Ø18 encoders, 5″ screen at true scale (+ “Screen large”), 2 faders, 10 jacks, MIC; <strong>knobs turn, keys press, faders move</strong>; <strong>Night, 3 modes, TRACK, no LED</strong>; FX — <strong>mirrored 4×2+4×2 map</strong>, text ≥12 px, BPM/STEP 21 px, clickable tabs; 4 parts×16, GEN, FM, reverb/compressor/delay/drive + EXT FX; UX test RU/EN <strong>7/7</strong> PASS.</li>
     <li>✅ <strong>firmware:</strong> 417/417 host tests, 8 tabs (incl. FX), 12 tracks, GEN, project v2, self-test 21, SDK v0.2; P4 bin 369,552 B (65 % free); C++ ReverbFx/CompressorFx/processExternal.</li>
-    <li>✅ <strong>boards/cases:</strong> CORE-2/PANEL-2/PWR-2 — PRE-FREEZE (ERC 0/0, 0/6w, 0/0); PCB rev.1 — scaffolds, DRC 0/0, not for order; B-light 228.9 g; PANEL-2 ∥ panel, 12 mm gap.</li>
-    <li>⏳ <strong>Hardware:</strong> full bench ≈$800; <strong>minimal “first sound” ≈$128–200</strong> (P4 EV + PCM5102A + PCM1808 + display + Corne); budget to EVT0 ≈$3.6–4.6k (estimate). Owner decision needed — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/107-first-sound-decision.md">docs/107</a>.</li>
-    <li>⏳ <strong>Before ordering:</strong> B-148 (right PANEL-2 seam), B-156 (MEMS J16↔J19 pinout), B-157 (cables/MPN/gap), B-160 (approve 3D + software), B-13 (5-person UX test).</li>
-    <li>💡 <strong>LED:</strong> the demo already shows target behaviour; hardware currently has 17 WS2812B (rings + status) — <strong>no per-key LEDs</strong>; +42 LEDs/translucent caps — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/110-key-led-language.md">docs/110</a>, B-161.</li>
+    <li>✅ <strong>boards/cases:</strong> CORE-2/PANEL-2/PWR-2 — PRE-FREEZE (ERC 0/0, 0/6w, 0/0); PCB rev.1 — scaffolds, DRC 0/0, not for order; <strong>case canon — flat-light 0° 56 mm</strong> (body 53 + panel 3); B-light 8° is history.</li>
+    <li>⏳ <strong>Hardware:</strong> full bench ≈$747 (to pay ≈$713); <strong>minimal “first sound” ≈$148–218</strong> (P4 EV + PCM5102A + PCM1808 + display + Corne); budget to EVT0 ≈$3.6–4.6k (estimate). Owner decision needed — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/107-first-sound-decision.md">docs/107</a>.</li>
+    <li>⏳ <strong>Before ordering:</strong> <strong>block M “Assemblable virtual prototype”</strong> — B-197, B-207…B-211, B-214 (LCD adapter for Newhaven; do not order the adapter board before verification); B-160 (approve 3D + software), B-13 (5-person UX test).</li>
+    <li>💡 <strong>LED/phone:</strong> per-key LEDs and the LED language are <strong>out of v1.0</strong> (D-132); phone-as-screen is <strong>parked</strong>; idea/history — docs/110, docs/116, B-161/B-193, B-198…B-202.</li>
   </ul>
 </section>
 
@@ -295,7 +293,7 @@ h2{letter-spacing:-.01em}
   <a href="../demo/" class="hero-link"><img src="../assets/web-demo.jpg" alt="Bukifon web demo: synthesizer top panel — 42 keys, 16 encoders, screen, faders, jacks" class="hero-img" loading="lazy"></a>
   <p><strong>Interactive demo:</strong> 5 pages incl. a GEN page (prob/euclid/mutate/scale/arp/evolve/seed), 4 parts × 16 steps, 16 encoders, 42 Lapka-42 keys, 2 faders,
      10 jacks, FM sound and Web MIDI. It is a UI/UX model, not the firmware — but you can feel the workflow now.</p>
-  <p><a class="cta" href="../demo/">Open demo →</a> <a class="cta" href="../demo/?lang=en">Demo in English →</a> <a class="cta" href="../demo/?test=1">Take the UX test (8 tasks) →</a></p>
+  <p><a class="cta" href="../demo/">Open demo →</a> <a class="cta" href="../demo/?lang=en">Demo in English →</a> <a class="cta" href="../demo/?test=1">Take the UX test (7 tasks) →</a></p>
 </section>
 
 <section id="limitations">
@@ -311,7 +309,7 @@ h2{letter-spacing:-.01em}
   <h2>FAQ</h2>
   <div class="grid three">
     <div class="card"><h3>Price?</h3><p>Target: P4 Standard <strong>$299</strong> (Full $399), S3-lite $199. Not on sale yet — pending PWR 13/13, P1, PCB rev.1 (docs/75).</p></div>
-    <div class="card"><h3>Can I build it?</h3><p>Yes: KiCad + C++ + STL + 1:1 paper kit. B-light case 228.9 g / 11.0 h; workshops — docs/72.</p></div>
+    <div class="card"><h3>Can I build it?</h3><p>Yes: KiCad + C++ + STL + 1:1 paper kit. flat-light 0° 56 mm case; workshops — docs/72.</p></div>
     <div class="card"><h3>Microphone?</h3><p>Voice recording → pad, beatbox → steps; vocoder v1.1. Hardware mute + LED.</p></div>
     <div class="card"><h3>P4 or S3?</h3><p>P4 — RGB565/USB HS 8×8; S3-lite — SPI display and stereo USB. Decided after P1 (docs/56).</p></div>
     <div class="card"><h3>Vs Digitakt/Move?</h3><p>42 keys, 16 encoders, CV/GATE, microphone, open hardware/firmware/STL at $299 (docs/79).</p></div>
@@ -333,19 +331,19 @@ h2{letter-spacing:-.01em}
 
 <section id="design">
   <h2>Design: panel concepts & screen themes</h2>
-  <p>One panel — different materials, colours and screen themes. Below: external design concepts
-     and 4 fixed 800×480 screen themes (palette — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/62-screen-palette.md">docs/62</a>).</p>
+  <p>One panel — different materials and colours. Below: external design concepts (history).
+     <strong>Canon v0.74.0 — a single screen theme: Night</strong>; the other 800×480 palettes are outside the release configuration (history/research — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/62-screen-palette.md">docs/62</a>).</p>
   <div class="grid three">
     <div class="card"><img src="../assets/design-panel-1.jpg" alt="Panel concept: light, red accents" loading="lazy"><h3>Concept A · light</h3><p>Light panel, red accents, dark knobs.</p></div>
     <div class="card"><img src="../assets/design-panel-2.jpg" alt="Panel concept: beige, amber screen" loading="lazy"><h3>Concept B · beige</h3><p>Beige panel, amber screen, warm character.</p></div>
     <div class="card"><img src="../assets/design-panel-3.jpg" alt="Panel concept: dark, green screen" loading="lazy"><h3>Concept C · dark</h3><p>Dark panel, phosphor-green screen.</p></div>
   </div>
-  <h3 style="margin-top:22px">800×480 screen themes (same in demo and on hardware)</h3>
+  <h3 style="margin-top:22px">800×480 screen themes: Night is canon; Amber/Phosphor/Cream are history</h3>
   <div class="grid four">
     <div class="card"><img src="../assets/ui-theme-night.jpg" alt="Night theme" loading="lazy"><h3>Night</h3></div>
-    <div class="card"><img src="../assets/ui-theme-amber.jpg" alt="Amber theme" loading="lazy"><h3>Amber</h3></div>
-    <div class="card"><img src="../assets/ui-theme-green.jpg" alt="Phosphor theme" loading="lazy"><h3>Phosphor</h3></div>
-    <div class="card"><img src="../assets/ui-theme-cream.jpg" alt="Cream theme" loading="lazy"><h3>Cream</h3></div>
+    <div class="card"><img src="../assets/ui-theme-amber.jpg" alt="Amber theme (history)" loading="lazy"><h3>Amber · history</h3></div>
+    <div class="card"><img src="../assets/ui-theme-green.jpg" alt="Phosphor theme (history)" loading="lazy"><h3>Phosphor · history</h3></div>
+    <div class="card"><img src="../assets/ui-theme-cream.jpg" alt="Cream theme (history)" loading="lazy"><h3>Cream · history</h3></div>
   </div>
   <p><a class="cta" href="../demo/">Try themes in the demo →</a></p>
 </section>
@@ -368,7 +366,7 @@ h2{letter-spacing:-.01em}
 <section id="downloads">
   <h2>Download</h2>
   <div class="grid three">
-    <div class="card"><h3>B-light case</h3><p>STL/3MF/STEP, 228.9 g / 11.0 h. Also A, B, C, B_mic/C_mic.</p><a class="cta" href="https://github.com/martiyanov/bukifon/tree/main/mechanical/stl_v05_B_light">STL/3MF →</a></div>
+    <div class="card"><h3>flat-light 0° case</h3><p>STL/3MF, 380×210×56 mm, 33 standoffs, POWER cutout. B-light 8° and other variants are history.</p><a class="cta" href="https://github.com/martiyanov/bukifon/tree/main/mechanical/stl_v05_F_light">STL/3MF →</a></div>
     <div class="card"><h3>1:1 panel</h3><p>A3 1:1 or 4×A4 tiles (83 cutouts, Lapka-42).</p><a class="cta" href="https://github.com/martiyanov/bukifon/blob/main/renders/templates/bukifon_v04_panel_1to1.pdf">PDF →</a></div>
     <div class="card"><h3>BOM & firmware</h3><p>BOM-p4.csv, schematics/boards, firmware and SDK sources.</p><a class="cta" href="https://github.com/martiyanov/bukifon/blob/main/BOM-p4.csv">BOM →</a> <a class="cta" href="https://github.com/martiyanov/bukifon/tree/main/firmware">Firmware →</a></div>
   </div>
@@ -378,7 +376,7 @@ h2{letter-spacing:-.01em}
   <h2>Case variants</h2>
   <img src="../assets/case-profiles.jpg" alt="Case profiles 0°, 8°, 12°" class="hero-img" loading="lazy">
   <div class="grid two"><img src="../assets/side-profile-panel.jpg" alt="Side profile: PANEL-2 parallel to panel" loading="lazy"><img src="../assets/rear-ports.jpg" alt="Rear ports" loading="lazy"></div>
-  <p><strong>PANEL-2 is parallel to the top panel</strong> (0.00°, 12 mm gap): encoder/key axes are perpendicular to the panel, so knobs feel the same at any tilt. One v0.4 panel (380×210, 42 Lapka-42 keys, 16 encoders) in four cases:
+  <p><strong>Canon as of 30 Dec 2026 — flat-light 0° 56 mm</strong> (body 53 + panel 3): 10 modular boards, 33 standoffs, POWER cutout. Earlier: PANEL-2 parallel to the panel (0.00°, 12 mm gap), one v0.4 panel in four cases (history):
      <strong>A</strong> flat 301 g (desk/studio), <strong>B</strong> 8° wedge 275.5 g,
      <strong>B-light</strong> 228.9 g / 11.0 h (people's version), <strong>C</strong> 12° 314 g
      with closed 1S2P bay, folding stand and cable channel. Fitcheck — 0 collisions.</p>

@@ -8,7 +8,7 @@ import { CSS2DRenderer, CSS2DObject } from './vendor/CSS2DRenderer.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 
 const A = new URL('./', import.meta.url).href; // assets/virtual/
-const BUILD = new URL(import.meta.url).searchParams.get('v') || '0.73.0';
+const BUILD = new URL(import.meta.url).searchParams.get('v') || '0.74.0';
 const bust = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + encodeURIComponent(BUILD); // cache-busting: старые 8° STL/текстуры не должны подмешиваться
 const RU = document.documentElement.lang.toLowerCase().startsWith('ru');
 const L = (ru, en) => (RU ? ru : en);
@@ -18,9 +18,9 @@ const statusEl = el('status');
 
 const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let needsRender = true; const requestRender = () => { needsRender = true; };
-const state = { view: 'hero', caseMode: 0, explode: 0, labels: false, labelMode: 'off', boards: true, ui: true, cables: false, screen: 'main', auto: false, ready: false, hidePanelPCB: false, layout: 'modules' };
+const state = { view: 'hero', caseMode: 0, explode: 0, labels: false, labelMode: 'off', boards: true, ui: true, cables: false, auto: false, ready: false, hidePanelPCB: false, layout: 'modules' };
 
-let renderer, labelRenderer, scene, camera, controls, root, groups = {}, pcbMats = [], screenMesh, screenTexMain, screenTexFx, keyMat, caseMat, panelMat, labelObjs = [], connLabelObjs = [];
+let renderer, labelRenderer, scene, camera, controls, root, groups = {}, pcbMats = [], keyMat, caseMat, panelMat, labelObjs = [], connLabelObjs = [];
 let exploded = { ui: 0, panelPCB: 0, core: 0, pwr: 0 };
 let baseY = {};
 let DATA = null;
@@ -213,11 +213,11 @@ async function init() {
       g.rotation.z = ((i * 47) % 360 - 180) * Math.PI / 180; uiLocal.add(g);
     }
   }
-  // screen
-  screenTexMain = await new THREE.TextureLoader().loadAsync(bust(A + 'screen-main.jpg')); screenTexFx = await new THREE.TextureLoader().loadAsync(bust(A + 'screen-fx.jpg'));
-  for (const tx of [screenTexMain, screenTexFx]) { tx.colorSpace = THREE.SRGBColorSpace; tx.center.set(0.5, 0.5); tx.rotation = Math.PI; }
+  // screen: один физический экран — MAIN (UI800), см. ревью 30.12; FX проверяется в демо (docs/demo)
+  const screenTexMain = await new THREE.TextureLoader().loadAsync(bust(A + 'screen-main.jpg'));
+  screenTexMain.colorSpace = THREE.SRGBColorSpace; screenTexMain.center.set(0.5, 0.5); screenTexMain.rotation = Math.PI;
   const bezel = new THREE.Mesh(new THREE.BoxGeometry(112.4, 68.8, 0.8), darkMat); bezel.position.set(data.lcd.x, data.lcd.y, 63.15); bezel.castShadow = true; uiLocal.add(bezel);
-  screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(data.lcd.w, data.lcd.h), new THREE.MeshBasicMaterial({ map: screenTexMain, toneMapped: false }));
+  const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(data.lcd.w, data.lcd.h), new THREE.MeshBasicMaterial({ map: screenTexMain, toneMapped: false }));
   screenMesh.position.set(data.lcd.x, data.lcd.y, 63.62); uiLocal.add(screenMesh);
   // faders (2): real PTA6043 body + cap/lever (v0.72.0) or procedural fallback
   data.faders.forEach((f, i) => {
@@ -524,12 +524,6 @@ function syncConnLabels() { const vis = !!(state.labels && state.cables && state
 function setCables(on) { state.cables = !!on; if (groups.cables) groups.cables.visible = state.cables && state.layout === 'legacy'; if (groups.modCables) groups.modCables.visible = state.cables && state.layout === 'modules'; syncConnLabels(); syncAria(); requestRender(); }
 function setLayout(layout) { state.layout = layout === 'legacy' ? 'legacy' : 'modules'; applyView(state.view, true); buildServiceBox(DATA); updateLayoutButton(); syncAria(); requestRender(); }
 function updateLayoutButton() { const b = el('btnLayout'); if (b) b.textContent = state.layout === 'modules' ? L('Платы: модули', 'Boards: modules') : L('Платы: 4 (v1.0)', 'Boards: 4 (v1.0)'); }
-function setScreen(name) {
-  state.screen = name === 'fx' ? 'fx' : 'main';
-  if (screenMesh) { screenMesh.material.map = state.screen === 'fx' ? screenTexFx : screenTexMain; screenMesh.material.needsUpdate = true; }
-  const sel = el('screenSel'); if (sel) sel.value = state.screen;
-  requestRender();
-}
 function syncAria() {
   document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === state.view ? 'true' : 'false'));
   const map = { btnCase: true, btnLabels: state.labels, btnBoards: state.boards, btnUI: state.ui, btnCables: state.cables };
@@ -587,11 +581,10 @@ el('btnBoards')?.addEventListener('click', () => setBoards(!state.boards));
 el('btnUI')?.addEventListener('click', () => setUI(!state.ui));
 el('btnCables')?.addEventListener('click', () => setCables(!state.cables));
 el('btnLayout')?.addEventListener('click', () => setLayout(state.layout === 'modules' ? 'legacy' : 'modules'));
-el('screenSel')?.addEventListener('change', (e) => setScreen(e.target.value));
 el('auto')?.addEventListener('change', (e) => setAuto(e.target.checked));
 el('explode')?.addEventListener('input', (e) => { setExplode(+e.target.value / 100); state.view = 'custom'; document.querySelectorAll('[data-view]').forEach((b) => b.classList.remove('active')); });
 document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => applyView(b.dataset.view)));
 
-window.__virtual = { state, applyView, setCase: (m) => setCaseMode(m), setExplode, setBoards, setUI, setLabels, setCables, setLayout, setScreen, setAuto, setCamera: (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); }, hideOverlay: (h) => { document.querySelectorAll('.overlay').forEach((e) => (e.style.display = h ? 'none' : '')); } };
+window.__virtual = { state, applyView, setCase: (m) => setCaseMode(m), setExplode, setBoards, setUI, setLabels, setCables, setLayout, setAuto, setCamera: (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); }, hideOverlay: (h) => { document.querySelectorAll('.overlay').forEach((e) => (e.style.display = h ? 'none' : '')); } };
 
 init().catch(fail);

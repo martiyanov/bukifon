@@ -77,10 +77,29 @@ function serve() { return new Promise(res => { const s = http.createServer((q, r
   await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   const zoomOff = await p.evaluate(() => document.body.classList.contains('screen-zoom'));
   if (zoomOff) fails.push('Escape did not close screen zoom');
+
+  // v0.74.0: канон — без селекторов темы/LED/режимов фейдеров; никакой per-key подсветки
+  const variants = await p.evaluate(() => ({
+    themeSel: !!document.getElementById('themeSel'), ledMode: !!document.getElementById('ledMode'),
+    faderModes: !!document.getElementById('faderModes'), ledLegend: !!document.querySelector('.ledlegend'),
+    litKeys: [...document.querySelectorAll('#keysLeft button,#keysRight button')].filter(b => b.dataset.led && b.dataset.led !== 'off').length,
+    fmodeBtns: document.querySelectorAll('[data-fmode]').length,
+  }));
+  if (variants.themeSel || variants.ledMode || variants.faderModes || variants.ledLegend || variants.litKeys || variants.fmodeBtns) fails.push(`variations still present: ${JSON.stringify(variants)}`);
+  // вкладки страниц нарисованы в x=12…432, y=412…432 — клик по canvas должен их переключать (раньше hit был y 370…390)
+  const cbox = await p.locator('#screen').boundingBox();
+  const clickC = async (x, y) => { await p.mouse.click(cbox.x + x * cbox.width / 800, cbox.y + y * cbox.height / 480); await p.waitForTimeout(180); };
+  await clickC(303, 422); const pgFx = await p.evaluate(() => state.page);
+  await clickC(51, 422); const pgMain = await p.evaluate(() => state.page);
+  if (!(pgFx === 3 && pgMain === 0)) fails.push(`page tabs on canvas: fx=${pgFx}, main=${pgMain}`);
+  // вкладки режимов: остались только SYNTH / SAMPLER / ВНЕШ MIDI (3 видимых)
+  await clickC(452, 20); const mExt = await p.evaluate(() => state.mode);
+  await clickC(244, 20); const mSyn = await p.evaluate(() => state.mode);
+  if (!(mExt === 4 && mSyn === 0)) fails.push(`mode tabs on canvas: ext=${mExt}, synth=${mSyn}`);
   await p.screenshot({ path: path.join(ROOT, 'dist', 'demo-panel.png') });
   await b.close(); srv.close();
   if (errs.length) fails.push('pageerrors: ' + errs.slice(0, 3).join(' | '));
   console.log(`DEMO PANEL: deck ${W.toFixed(0)}×${H.toFixed(0)} (${(W / H).toFixed(3)}), encoders=${rects.knobs.length}, jacks=${rects.jacks.length}, faders=${rects.faders.length}, screen=${rects.screen.w.toFixed(0)}×${rects.screen.h.toFixed(0)}, knob ${before}->${after}, fader ${fv0}->${fv1}, zoom ${cw0.toFixed(0)}->${zoom.w.toFixed(0)}`);
   if (fails.length) { console.log('FAIL:\n - ' + fails.slice(0, 15).join('\n - ')); process.exit(1); }
-  console.log('DEMO PANEL TEST: PASS (top view 380×210, 1:1 screen/16 knobs/10 jacks/2 faders/pads; knobs turn, keys press, faders move, screen zooms)');
+  console.log('DEMO PANEL TEST: PASS (top view 380×210, 1:1 screen/16 knobs/10 jacks/2 faders/pads; knobs turn, keys press, faders move, screen zooms, page tabs clickable, Night/3 modes/TRACK only)');
 })().catch(e => { console.error(e); process.exit(1); });

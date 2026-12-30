@@ -1,14 +1,14 @@
 # 118a. Реальные 3D-модели плат (Lapka-42 и модульные платы)
 
 **Задача:** task-48 «Реальные 3D-модели плат (Lapka-42 и др.)» · **Дата:** 30.12.2026 · **Ветка:** `feature/panel-v04-canonical` (v0.71.0 → v0.72)
-**Зона:** `docs/assets/virtual/models/real/boards/`, `tools/fetch_real_boards.sh`, этот отчёт. `viewer.js`, `model.json`, STL корпуса, `tools/test_3d_assembly.py` не менялись (интеграция — за lead).
+**Зона:** `docs/assets/virtual/models/real/boards/`, `tools/fetch_real_boards.sh`, этот отчёт. `viewer.js`, `model.json`, STL корпуса в v0.72.0 не менялись (интеграция — за lead). **В v0.74.0** изменена только честность аудита (`tools/test_3d_assembly.py`: без ложного зелёного, `--strict`), геометрия/модели не менялись.
 
 ## 0. Коротко
 
-- Для 3D-вьюера подготовлены **10 GLB** (по одному на модуль: `keyL`, `keyR`, `encL`, `encR`, `fader`, `jacks`, `mems`, `lcdAdp`, `core`, `pwr`) + `manifest.json`. Все — **в мировых координатах model.json, мм, 1:1, +Z вверх**, один меш с vertex colors.
+- Для 3D-вьюера подготовлены **10 GLB плат: CAD-контуры/детали + реконструкции** (по одному на модуль: `keyL`, `keyR`, `encL`, `encR`, `fader`, `jacks`, `mems`, `lcdAdp`, `core`, `pwr`) + `manifest.json`. Все — **в мировых координатах model.json, мм, 1:1, +Z вверх**, один меш с vertex colors.
 - **Реально из CAD:** контур Lapka-42 (Edge.Cuts, сверка с `model.json` — 0.005 мм, 21/21 клавиш) и реальные позиции её компонентов; STEP Kailh Choc V1 + hot-swap (KiSwitch); STEP Alps EC11E (marbastlib); STEP-модели KiCad 10 для CORE-2 rev1 (102 ref), PWR-2 rev1 (38 ref), IDC-16/26/6, Hirose FH12-40S, SOD-323.
 - **Реконструировано примитивами:** nice!nano (mid-mount), reset 5×5, батарея 401230, ICS-43434, ESP32-P4 adapter, ESP32-C6-MINI-1, прямоугольные подложки собственных модулей (PCB ещё нет).
-- **Итого:** 360 722 трис, 9 870 788 Б (**9.41 МБ**); ключевые бюджеты: KEY 68k/плата, ENC 41.7k, CORE 109.9k, PWR 19.3k, остальные ≤6.1k.
+- **Итого:** 360 722 трис, 9 870 788 Б (**9.41 МБ**); «10 реальных плат» — неточная формулировка: часть подложек/электроники реконструирована примитивами (см. выше); ключевые бюджеты: KEY 68k/плата, ENC 41.7k, CORE 109.9k, PWR 19.3k, остальные ≤6.1k.
 - **Честные ограничения:** Lapka-42 без LICENSE (только внутренний прототип); трасс/меди/шелка нет; per-key LED на KEY отсутствуют (Lapka без LED, B-161/B-193); JACKS/FADER — без тел джеков/фейдеров (добавляются из `parts/`); см. §7–§10.
 
 ## 1. Что найдено в источниках

@@ -163,6 +163,15 @@ const I18N = {
     "fx.comp": "КОМПРЕССОР",
     "fx.shift": "Shift — точные значения",
     "fx.tip": "Цвет → форма → объём; цифры — по Shift",
+    "fx.letters.reverb": "Д · МИКС   Е · РАЗМЕР",
+    "fx.letters.delay1": "А · МИКС   Б · ОС",
+    "fx.letters.delay2": "В · ВРЕМЯ",
+    "fx.letters.drive": "Г · ДРАЙВ",
+    "fx.letters.comp": "Ж · ПОРОГ   З · РАТИО",
+    "fx.range.reverb": "0.6–4 с",
+    "fx.range.delay": "20–1000 мс",
+    "fx.range.drive": "0–100 %",
+    "fx.range.comp": "1–20:1",
     "a11y.extFx": "Внешний вход через эффекты",
     "title.extFx": "Внешний вход (микрофон/линейный) → эффекты → выход; используйте наушники",
     "msg.extFxOn": "EXT FX: вход → эффекты (наушники)",
@@ -232,7 +241,7 @@ const I18N = {
     "overlay.r3k": "L3 · генеративность",
     "overlay.r3v": "GEN: PROB · EUCLID · MUTATE · SCALE · ARP · EVOLVE · SEED; клик по странице GEN",
     "overlay.r4k": "Фейдеры",
-    "overlay.r4v": "TRACK — уровень партии/мастер · SCENE — морфинг A↔B · DJ — A/B equal-power",
+    "overlay.r4v": "TRACK — уровень партии / мастер (fader 1 = выбранная партия, fader 2 = мастер)",
     "overlay.r5k": "Shift + фейдер",
     "overlay.r5v": "мастер-громкость (не меняет режим)",
     "overlay.r6k": "Undo / паттерн",
@@ -246,16 +255,15 @@ const I18N = {
     "test.copyHint2": "Нажмите 'COPY JSON' в панели снизу.",
     "test.progress": "UX-ТЕСТ · без подсказок · таймер идёт",
     "test.auto": "Задача считается выполненной автоматически при правильном действии.",
-    "test.start": "UX-тест: 8 задач, без подсказок",
+    "test.start": "UX-тест: 7 задач, без подсказок",
     "test.copied": "результаты скопированы",
-    "test.t1": "1/8 · Получи звук (клавиши, ИГРА или МИК/битбокс)",
-    "test.t2": "2/8 · Открой страницу ОГИБ",
-    "test.t3": "3/8 · Замьють две партии",
-    "test.t4": "4/8 · Создай евклидов ритм (ГЕН → ЕВКЛИД)",
-    "test.t5": "5/8 · Сделай MUTATE и верни назад (ОТМЕНА)",
-    "test.t6": "6/8 · Запиши выход на пэд (ЗАП)",
-    "test.t7": "7/8 · Переключи фейдеры в SCENE",
-    "test.t8": "8/8 · Вернись в ГЛАВН одним жестом (кнопка ГЛАВН)",
+    "test.t1": "1/7 · Получи звук (клавиши, ИГРА или МИК/битбокс)",
+    "test.t2": "2/7 · Открой страницу ОГИБ",
+    "test.t3": "3/7 · Замьють две партии",
+    "test.t4": "4/7 · Создай евклидов ритм (ГЕН → ЕВКЛИД)",
+    "test.t5": "5/7 · Сделай MUTATE и верни назад (ОТМЕНА)",
+    "test.t6": "6/7 · Запиши выход на пэд (ЗАП)",
+    "test.t7": "7/7 · Вернись в ГЛАВН одним жестом (кнопка ГЛАВН)",
     "task.sound": "звук",
     "task.env": "страница ОГИБ",
     "task.mute2": "мьют 2 партий",
@@ -453,7 +461,16 @@ const I18N = {
     "fx.drive": "DRIVE",
     "fx.comp": "COMPRESSOR",
     "fx.shift": "Shift — exact values",
-    "fx.tip": "Colour → shape → amount; digits on Shift", "a11y.extFx": "External input through effects",
+    "fx.tip": "Colour → shape → amount; digits on Shift",
+    "fx.letters.reverb": "E · MIX   F · SIZE",
+    "fx.letters.delay1": "A · MIX   B · FB",
+    "fx.letters.delay2": "C · TIME",
+    "fx.letters.drive": "D · DRIVE",
+    "fx.letters.comp": "G · THR   H · RATIO",
+    "fx.range.reverb": "0.6–4 s",
+    "fx.range.delay": "20–1000 ms",
+    "fx.range.drive": "0–100 %",
+    "fx.range.comp": "1–20:1", "a11y.extFx": "External input through effects",
     "title.extFx": "External input (mic/line) → effects → output; use headphones",
     "msg.extFxOn": "EXT FX: input → effects (headphones)",
     "msg.extFxOff": "EXT FX off",
@@ -522,7 +539,7 @@ const I18N = {
     "overlay.r3k": "L3 · generative",
     "overlay.r3v": "GEN: PROB · EUCLID · MUTATE · SCALE · ARP · EVOLVE · SEED; click the GEN page",
     "overlay.r4k": "Faders",
-    "overlay.r4v": "TRACK — part level/master · SCENE — A↔B morph · DJ — A/B equal-power",
+    "overlay.r4v": "TRACK — part level / master (fader 1 = selected part, fader 2 = master)",
     "overlay.r5k": "Shift + fader",
     "overlay.r5v": "master volume (mode unchanged)",
     "overlay.r6k": "Undo / pattern",
@@ -536,16 +553,15 @@ const I18N = {
     "test.copyHint2": "Press 'COPY JSON' in the panel below.",
     "test.progress": "UX TEST · no hints · timer running",
     "test.auto": "A task is completed automatically on the right action.",
-    "test.start": "UX test: 8 tasks, no hints",
+    "test.start": "UX test: 7 tasks, no hints",
     "test.copied": "results copied",
-    "test.t1": "1/8 · Make a sound (keys, PLAY or MIC/beatbox)",
-    "test.t2": "2/8 · Open the ENV page",
-    "test.t3": "3/8 · Mute two parts",
-    "test.t4": "4/8 · Create a Euclidean rhythm (GEN → EUCLID)",
-    "test.t5": "5/8 · Do a MUTATE and undo it (UNDO)",
-    "test.t6": "6/8 · Record the output to a pad (REC)",
-    "test.t7": "7/8 · Switch the faders to SCENE",
-    "test.t8": "8/8 · Return to MAIN in one gesture (HOME)",
+    "test.t1": "1/7 · Make a sound (keys, PLAY or MIC/beatbox)",
+    "test.t2": "2/7 · Open the ENV page",
+    "test.t3": "3/7 · Mute two parts",
+    "test.t4": "4/7 · Create a Euclidean rhythm (GEN → EUCLID)",
+    "test.t5": "5/7 · Do a MUTATE and undo it (UNDO)",
+    "test.t6": "6/7 · Record the output to a pad (REC)",
+    "test.t7": "7/7 · Return to MAIN in one gesture (HOME)",
     "task.sound": "sound",
     "task.env": "ENV page",
     "task.mute2": "mute 2 parts",
@@ -627,6 +643,7 @@ function syncLangUrl() {
 }
 
 const MODES = ["mode.synth", "mode.sampler", "mode.daw", "mode.usbKbd", "mode.ext"];
+const VISIBLE_MODES = [0, 1, 4]; // v0.74.0: канон — SYNTH, SAMPLER, ВНЕШ MIDI; DAW/USB-КЛАВ заморожены
 const PAGES = ["page.main", "page.fm", "page.env", "page.fx", "page.gen"];
 const PAGE_PARAM_KEYS = [
   ["param.cutoff", "param.reson", "param.envAmt", "param.drive", "param.atk", "param.dec", "param.sus", "param.rel"],
@@ -638,10 +655,7 @@ const PAGE_PARAM_KEYS = [
 const PAGE_MIN = [[80,0,0,0,1,20,0,20],[1,0,0,0,0,0,0,0],[1,20,0,20,0,0,0,0],[0,0,20,0,0,0,-60,1],[0,0,0,0,0,0,0,0]];
 const PAGE_MAX = [[12000,100,100,100,2000,3000,100,3000],[8,100,50,100,100,100,100,100],[2000,3000,100,3000,100,100,500,100],[100,100,800,100,100,100,0,20],[100,16,12,4,3,2,1,999]];
 const THEMES = {
-  night:  { name:"Night",   bg:"#0a1a1d", panel:"#0d2428", card:"#0e2024", line:"#1e3a3f", text:"#d7ecef", muted:"#7fb6bc", accent:"#4fd1e0", green:"#38c172", orange:"#f6993f", blue:"#4aa3ff", red:"#ff5c5c", purple:"#b07cff" },
-  amber:  { name:"Amber",   bg:"#0e0b08", panel:"#1a130c", card:"#1f1710", line:"#3a2a16", text:"#f2e6d2", muted:"#b99b74", accent:"#ffb347", green:"#7fbf5f", orange:"#f08a24", blue:"#5fa8d3", red:"#e5544b", purple:"#c9a0dc" },
-  green:  { name:"Phosphor",bg:"#0a140c", panel:"#102016", card:"#12261a", line:"#23402c", text:"#d8f5dc", muted:"#7fbf92", accent:"#5cff8a", green:"#38c172", orange:"#c9d96b", blue:"#6fd3c0", red:"#ff6b5c", purple:"#9ccf7a" },
-  cream:  { name:"Cream",   bg:"#e8e2d4", panel:"#dcd4c4", card:"#f2ede2", line:"#b9ae9a", text:"#2a241c", muted:"#5f5548", accent:"#a8321f", green:"#3f6f2e", orange:"#9a4a10", blue:"#3d6e8f", red:"#9c2a1a", purple:"#8a5a9e" },
+  night:  { name:"Night",   bg:"#0a1a1d", panel:"#0d2428", card:"#0e2024", line:"#1f3a3f", text:"#d7ecef", muted:"#7fb6bc", accent:"#4fd1e0", green:"#38c172", orange:"#f6993f", blue:"#4aa3ff", red:"#ff5c5c", purple:"#b07cff" },
 };
 const PART_NAMES = ["FAT SAW", "FM BELL", "POLY VOX", "LADDER LEAD"];
 const SCALES = [[0,0,7,12,3,10,5,7],[0,12,7,16,19,24,14,21],[0,7,12,16,19,21,24,28],[0,2,5,7,12,14,17,19]];
@@ -653,7 +667,7 @@ const EXT_MIN=[1,0,1,1,0,0,50,0], EXT_MAX=[16,127,127,16,127,127,75,1];
 const JACKS = ["CV OUT 1","CV OUT 2","CV OUT 3","CV OUT 4","CV IN 1","CV IN 2","GATE OUT","GATE IN","CLK OUT","CLK IN"];
 const CC_BASE = [[74,71,73,91,73,75,76,72],[20,21,22,23,24,25,26,27],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]];
 
-const state = { mode:0, page:0, theme:"night", faderMode:"TRACK", ledMode:"seq", selParts:new Set([0]), modOn:true, seed:7, extSel:0, extStep:0, extTracks:[], extClock:false, extFx:false, mic:{on:false,gain:1,level:0,beat:false}, test:{active:false,idx:0,t0:0,results:[],done:false}, bpm:120, playing:false, step:0, selPart:0, volume:0.7, delayMix:0.25, cables:new Set(), parts:[], capture:false, pads:[], recording:false, recStarted:0 };
+const state = { mode:0, page:0, theme:"night", faderMode:"TRACK", selParts:new Set([0]), modOn:true, seed:7, extSel:0, extStep:0, extTracks:[], extClock:false, extFx:false, mic:{on:false,gain:1,level:0,beat:false}, test:{active:false,idx:0,t0:0,results:[],done:false}, bpm:120, playing:false, step:0, selPart:0, volume:0.7, delayMix:0.25, cables:new Set(), parts:[], capture:false, pads:[], recording:false, recStarted:0 };
 function defaultPart(i) {
   return {
     name: PART_NAMES[i], active: i < 2, mute:false, level: 0.85, sceneX: 0,
@@ -673,6 +687,7 @@ state.extTracks = Array.from({length:8},(_,i)=>({ch:i+1, prog:i, vel:100, ccNum:
 let T = THEMES[state.theme];
 if (typeof window !== "undefined") window.state = state;
 if (typeof window !== "undefined") window.__fx = {
+  layout: () => fxLayout(state.parts[state.selPart].pages[3]),
   debug: () => ({
     ac: AC ? AC.state : null,
     delayTime: delay ? +delay.delayTime.value.toFixed(3) : null,
@@ -801,12 +816,11 @@ const UTASKS=[
  {id:"euclid",  text:"test.t4"},
  {id:"mutundo", text:"test.t5"},
  {id:"record",  text:"test.t6"},
- {id:"scene",   text:"test.t7"},
- {id:"home",    text:"test.t8"},
+ {id:"home",    text:"test.t7"},
 ];
-const TFLAGS={sound:false,env:false,mute2:false,euclid:false,chgMutate:false,mutundo:false,record:false,scene:false,home:false,leftMain:false};
+const TFLAGS={sound:false,env:false,mute2:false,euclid:false,chgMutate:false,mutundo:false,record:false,home:false,leftMain:false};
 let TEST=null;
-function startTest(){ state.test={active:true,idx:0,t0:performance.now(),results:[],done:false}; TEST=TFLAGS; if(typeof window!=="undefined") window.TEST=TEST; for(const k in TEST) TEST[k]=false; state.page=0; state.mode=0; flashMsg(t("test.start")); }
+function startTest(){ state.test={active:true,idx:0,t0:performance.now(),results:[],done:false}; TEST=TFLAGS; if(typeof window!=="undefined") window.TEST=TEST; for(const k in TEST) TEST[k]=false; state.page=0; state.mode=0; state.faderMode="TRACK"; flashMsg(t("test.start")); }
 function finishTest(){ state.test.active=false; state.test.done=true; }
 function copyTestResults(){ const r={date:new Date().toISOString(),lang:LANG,tasks:state.test.results,score:state.test.results.filter(x=>x.ok).length,total:UTASKS.length}; const t2=JSON.stringify(r,null,1); if(navigator.clipboard) navigator.clipboard.writeText(t2).catch(()=>{}); flashMsg(t("test.copied")); }
 function checkTest(){
@@ -820,7 +834,6 @@ function checkTest(){
     case "euclid": ok=(t.euclid); break;
     case "mutundo": ok=t.mutundo; break;
     case "record": ok=(state.pads.length>0 || t.record); break;
-    case "scene": ok=(state.faderMode==="SCENE"); break;
     case "home": ok=(state.page===0 && t.leftMain); break;
   }
   if((state.page!==0)||state.mode!==0) t.leftMain=true;
@@ -1091,54 +1104,9 @@ function buildKeys(){
     });
     host.appendChild(pad);
   }
-  buildLedGroups();
 }
-const LED_STEP = new Map();  // midi -> 0..15 (16 групп клавиш по X, как шаги секвенсора)
-function buildLedGroups(){
-  const list=[...keyEls.entries()].map(([midi,el])=>({midi,gx:+el.dataset.gx})).sort((a,b)=>a.gx-b.gx || a.midi-b.midi);
-  LED_STEP.clear(); list.forEach((it,i)=>LED_STEP.set(it.midi, Math.min(15, Math.floor(i*16/list.length))));
-}
-function hexToRgba(hex,a){
-  const h=String(hex||'#4fd1e0').replace('#',''); const n=parseInt(h.length===3?h.split('').map(c=>c+c).join(''):h,16);
-  return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${Math.max(0,Math.min(1,a)).toFixed(3)})`;
-}
-function applyKeyLed(el,color,level,kind){
-  el.dataset.led=kind||'off';
-  if(!color || kind==='off'){ el.style.background=''; el.style.borderColor=''; el.style.boxShadow=''; el.style.color=''; return; }
-  const hot=level>=0.55;
-  el.style.background=`linear-gradient(180deg, ${hexToRgba(color,level<0.35?(0.01+0.10*level):(0.10+0.58*level))}, ${hexToRgba(color,level<0.35?(0.0+0.06*level):(0.04+0.38*level))}), linear-gradient(180deg,#f7f3ea,#ddd7c9)`;
-  el.style.borderColor=level<0.35?hexToRgba(color,0.10+0.35*level):hexToRgba(color,0.35+0.55*level);
-  el.style.boxShadow=hot?`0 0 ${8+8*level}px ${hexToRgba(color,0.7)}`:'none';
-  el.style.color='#111418';
-}
-// LED-язык демо-стенда: цвет = партия; яркая группа = текущий шаг; ГАММА = ноты гаммы; нажатая — белая.
-function updateLeds(){
-  if(!keyEls.size) return;
-  const mode=state.ledMode||'seq'; if(mode==='off'){ for(const el of keyEls.values()) applyKeyLed(el,null,0,'off'); return; }
-  const pc=partColor(state.selPart), part=state.parts[state.selPart];
-  const scIdx=Math.max(0,Math.min(NOTE_SCALES.length-1,Math.round(genParams(part)[3])));
-  const sc=NOTE_SCALES[scIdx];
-  for(const [midi,el] of keyEls){
-    let col=null, lvl=0, kind='off';
-    if(mode==='seq'){
-      const g=LED_STEP.get(midi), cur=state.playing && g===state.step;
-      if(cur){ col=(state.step%4===0)?'#f4fff8':pc; lvl=1; kind='hot'; }
-      else { col=pc; lvl=0.16; kind='dim'; }
-    } else if(mode==='scale'){
-      if(scIdx<=0){ col=pc; lvl=0.20; kind='dim'; }
-      else { const deg=((midi-part.root)%12+12)%12, inS=sc.includes(deg);
-        if(inS){ col=(deg===0)?'#f4fff8':pc; lvl=(deg===0)?1:0.8; kind='note'; } else { col=pc; lvl=0.06; kind='off'; } }
-    }
-    applyKeyLed(el,col,lvl,kind);
-  }
-}
-function initLedControls(){
-  const sel=$("ledMode"); if(!sel) return;
-  const opts=[["seq","led.seq"],["scale","led.scale"],["off","led.off"]];
-  sel.innerHTML=opts.map(([v,k])=>`<option value="${v}">${t(k)}</option>`).join('');
-  sel.value=state.ledMode||'seq';
-  sel.addEventListener('change',()=>{ state.ledMode=sel.value; save(); updateLeds(); });
-}
+// v0.74.0: per-key LED вне релизной конфигурации (решение 30.12, ChatGPT-ревью).
+// Клавиши — ivory, нажатая — белая; шаги/партии показываются на LCD. LED-кольца не рисуются.
 function bindKey(b,midi){
   b.setAttribute("aria-pressed","false");
   b.addEventListener("pointerdown",(e)=>{e.preventDefault();noteOn(midi,0.85);markKey(midi,true);b.setPointerCapture(e.pointerId);});
@@ -1341,21 +1309,17 @@ function ensureScenes(part){
     part.sceneB={cut:Math.min(12000,p0[0]*2.2),res:Math.min(100,p0[1]+35),drive:Math.min(100,p0[3]+30),atk:Math.max(2,part.pages[2][0]*0.5),dec:Math.max(30,part.pages[2][1]*0.7),rel:Math.max(40,part.pages[2][3]*0.7),depth:Math.min(100,part.pages[1][1]+30),fbk:Math.min(100,part.pages[3][1]+25)};
   }
 }
-function setFaderMode(m){ if(TEST && m==="SCENE") TEST.scene=true;
-  state.faderMode=m;
-  document.querySelectorAll("[data-fmode]").forEach(b=>{ const on=b.dataset.fmode===m; b.classList.toggle("active",on); b.setAttribute("aria-pressed",on?"true":"false"); });
+function setFaderMode(m){
+  state.faderMode="TRACK"; m="TRACK";
   paintFaderLabels(); save(); flashMsg(t("msg.faders",{m:m}));
 }
 function paintFaderLabels(){
   const f0=document.querySelector('[data-fader="0"] span'), f1=document.querySelector('[data-fader="1"] span');
-  const L={TRACK:[t("fader.partLevel"),t("fader.master")],SCENE:[t("fader.sceneAB"),t("fader.master")],DJ:[t("fader.deckA"),t("fader.deckB")]}[state.faderMode]||[t("fader.f1"),t("fader.f2")];
+  const L={TRACK:[t("fader.partLevel"),t("fader.master")]}[state.faderMode]||[t("fader.partLevel"),t("fader.master")];
   if(f0) f0.textContent=L[0]; if(f1) f1.textContent=L[1];
   document.querySelectorAll(".fader").forEach(f=>{ const n=+f.dataset.fader+1, isF=f.dataset.fader==="0", s=t("a11y.fader",{n:n,label:(isF?L[0]:L[1])}); f.setAttribute("aria-label",s); f.title=s;
     let v;
-    if(state.faderMode==="TRACK") v=isF?state.parts[state.selPart].level:state.volume;
-    else if(state.faderMode==="SCENE") v=isF?(state.parts[state.selPart].sceneX||0):state.volume;
-    else if(state.faderMode==="DJ") v=isF?state.parts[0].level:state.parts[2].level;
-    else v=state.volume;
+    v=isF?state.parts[state.selPart].level:state.volume;
     f.setAttribute("aria-valuenow",String(Math.round(clamp(v,0,1)*100)));
   });
 }
@@ -1364,23 +1328,16 @@ function buildFaders(){
     f.dataset.mm=(f.dataset.fader==="0"?"175.1":"204")+",150";
     let startY=null,startVal=0;
     f.tabIndex=0; f.setAttribute("role","slider"); f.setAttribute("aria-valuemin","0"); f.setAttribute("aria-valuemax","100");
-    const currentVal=()=>{
-      if(state.faderMode==="TRACK") return f.dataset.fader==="0"?state.parts[state.selPart].level:state.volume;
-      if(state.faderMode==="SCENE") return f.dataset.fader==="0"?state.parts[state.selPart].sceneX||0:state.volume;
-      if(state.faderMode==="DJ") return f.dataset.fader==="0"?state.parts[0].level:state.parts[2].level;
-      return state.volume;
-    };
+    const currentVal=()=>f.dataset.fader==="0"?state.parts[state.selPart].level:state.volume;
     const applyVal=(val,isShift)=>{
       const v=clamp(val,0,1);
-      if(isShift){ state.volume=v; if(master)master.gain.value=v; }
-      else if(state.faderMode==="TRACK"){ if(f.dataset.fader==="0"){state.parts[state.selPart].level=v;} else {state.volume=v; if(master)master.gain.value=v;} }
-      else if(state.faderMode==="SCENE"){ if(f.dataset.fader==="0"){ ensureScenes(state.parts[state.selPart]); applyScene(v); } else {state.volume=v; if(master)master.gain.value=v;} }
-      else if(state.faderMode==="DJ"){ if(f.dataset.fader==="0"){ state.parts[0].level=v; state.parts[1].level=v; } else { state.parts[2].level=v; state.parts[3].level=v; } }
+      if(isShift || f.dataset.fader!=="0"){ state.volume=v; if(master)master.gain.value=v; }
+      else { state.parts[state.selPart].level=v; }
       f.style.setProperty("--top",((1-v)*100).toFixed(1)+"%");
       f.setAttribute("aria-valuenow",String(Math.round(currentVal()*100)));
       paintFaderLabels(); save();
     };
-    const down=(e)=>{e.preventDefault();audioInit();startY=e.clientY;startVal=currentVal();if(state.faderMode==="SCENE")ensureScenes(state.parts[state.selPart]);f.setPointerCapture(e.pointerId);};
+    const down=(e)=>{e.preventDefault();audioInit();startY=e.clientY;startVal=currentVal();f.setPointerCapture(e.pointerId);};
     const move=(e)=>{ if(startY==null)return; const dy=startY-e.clientY, val=clamp(startVal+dy/140,0,1); applyVal(val,e.shiftKey); };
     const up=()=>{startY=null;};
     f.addEventListener("pointerdown",down);f.addEventListener("pointermove",move);f.addEventListener("pointerup",up);f.addEventListener("pointercancel",up);
@@ -1433,18 +1390,12 @@ function transpose(semi){ snapshot(); state.parts.forEach(p=>{ p.steps.forEach(s
 function loadPresets(){ try{ return JSON.parse(localStorage.getItem("bukifon-presets-v1")||"[]"); }catch(e){ return []; } }
 function storePresets(list){ try{ localStorage.setItem("bukifon-presets-v1", JSON.stringify(list)); }catch(e){} }
 function savePresetTo(slot){ const list=loadPresets(); list[slot]={parts:JSON.parse(JSON.stringify(state.parts)),page:state.page,theme:state.theme,at:Date.now()}; storePresets(list); flashMsg(t("msg.presetSaved",{n:slot})); }
-function loadPresetFrom(slot){ const list=loadPresets(); const p=list[slot]; if(!p) { flashMsg(t("msg.presetEmpty",{n:slot})); return; } snapshot(); state.parts=p.parts; state.page=p.page??0; if(p.theme) setTheme(p.theme); paintKnobs(); save(); flashMsg(t("msg.presetLoaded",{n:slot})); }
+function loadPresetFrom(slot){ const list=loadPresets(); const p=list[slot]; if(!p) { flashMsg(t("msg.presetEmpty",{n:slot})); return; } snapshot(); state.parts=p.parts; state.page=p.page??0; setTheme("night"); paintKnobs(); save(); flashMsg(t("msg.presetLoaded",{n:slot})); }
 let abSnapshot=null;
 function toggleAB(){ if(!abSnapshot){ abSnapshot=JSON.stringify(state.parts); flashMsg(t("msg.abSaved")); } else { const cur=JSON.stringify(state.parts); state.parts=JSON.parse(abSnapshot); abSnapshot=cur; paintKnobs(); save(); flashMsg(t("msg.abToggled")); } }
 
 /* ---------- themes ---------- */
-function setTheme(name){ if(!THEMES[name]) return; state.theme=name; T=THEMES[name]; document.documentElement.style.setProperty("--accent",T.accent); save(); }
-function drawThemeSwatches(){
-  const names=Object.keys(THEMES);
-  names.forEach((n,i)=>{
-    const x=700-i*0, y=0; // swatches рисуются внизу справа
-  });
-}
+function setTheme(name){ /* v0.74.0: только Night — другие темы вне релизной конфигурации */ state.theme="night"; T=THEMES.night; document.documentElement.style.setProperty("--accent",T.accent); }
 
 /* ---------- контекст: панель, страницы, HOME, overlay ---------- */
 function renderContextBar(){
@@ -1480,22 +1431,21 @@ function draw(){
   // header
   ctx.fillStyle=T.panel; ctx.fillRect(0,0,W,44);
   ctx.fillStyle=T.accent; ctx.font="700 26px Inter, system-ui, sans-serif"; ctx.fillText(t("app.brand"),14,32);
-  MODES.forEach((m,i)=>{
-    const x=196+i*104,y=8;
-    ctx.fillStyle=i===state.mode?T.accent:T.card; roundRect(x,y,96,22,5); ctx.fill();
-    ctx.fillStyle=i===state.mode?"#04140b":T.muted; ctx.font="700 12px Inter"; ctx.textAlign="center"; ctx.fillText(t(m),x+48,y+15); ctx.textAlign="left";
+  VISIBLE_MODES.forEach((mi,i)=>{
+    const m=MODES[mi], x=196+i*104, y=8;
+    ctx.fillStyle=mi===state.mode?T.accent:T.card; roundRect(x,y,96,22,5); ctx.fill();
+    ctx.fillStyle=mi===state.mode?"#04140b":T.muted; ctx.font="700 12px Inter"; ctx.textAlign="center"; ctx.fillText(t(m),x+48,y+15); ctx.textAlign="left";
   });
-  // info
+  // info: BPM/STEP и значения — крупно (21 px), подписи 12 px; индикаторы ИГРА/ЗАП справа
   const info=[[t("info.bpm"),String(state.bpm)],[t("info.step"),String(state.step).padStart(2,"0")],[t("info.page"),t(PAGES[state.page])],[t("info.theme"),themeLabel(state.theme)]];
-  info.forEach(([k,v],i)=>{ ctx.fillStyle=T.muted; ctx.font="600 11px Inter"; ctx.fillText(k,20+i*70,62); ctx.fillStyle=T.text; ctx.font="700 16px Inter"; ctx.fillText(v,20+i*70,80); });
-  if(state.playing){ ctx.fillStyle=T.green; ctx.fillRect(300,58,8,8); ctx.fillStyle=T.muted; ctx.font="600 11px Inter"; ctx.fillText(t("btn.play"),312,66); }
-  if(state.recording){ const a=0.5+0.5*Math.sin(Date.now()/180); ctx.fillStyle=`rgba(255,92,92,${a.toFixed(2)})`; ctx.beginPath(); ctx.arc(372,62,6,0,Math.PI*2); ctx.fill(); ctx.fillStyle=T.red; ctx.font="700 10px Inter"; ctx.fillText(t("btn.rec"),384,66); }
+  const infoX=[20,135,250,365];
+  info.forEach(([k,v],i)=>{ ctx.fillStyle=T.muted; ctx.font="600 12px Inter"; ctx.fillText(k,infoX[i],57); ctx.fillStyle=T.text; ctx.font="700 21px Inter"; ctx.fillText(v,infoX[i],82); });
+  if(state.playing){ ctx.fillStyle=T.green; ctx.beginPath(); ctx.arc(650,67,5,0,Math.PI*2); ctx.fill(); ctx.fillStyle=T.muted; ctx.font="600 12px Inter"; ctx.fillText(t("btn.play"),662,71); }
+  if(state.recording){ const a=0.5+0.5*Math.sin(Date.now()/180); ctx.fillStyle=`rgba(255,92,92,${a.toFixed(2)})`; ctx.beginPath(); ctx.arc(720,67,5,0,Math.PI*2); ctx.fill(); ctx.fillStyle=T.red; ctx.font="700 12px Inter"; ctx.fillText(t("btn.rec"),732,71); }
 
-  if(state.mode===0) drawSynth();
-  else if(state.mode===4) drawExt();
+  if(state.mode===4) drawExt();
   else if(state.mode===1) drawSampler();
-  else if(state.mode===2) drawDaw();
-  else drawUsbKbd();
+  else drawSynth();
   drawStatusBar();
   if(shiftOverlay && !(state.mode===0 && state.page===3)) drawShiftOverlay();
   if(state.test.active) drawTestOverlay();
@@ -1528,101 +1478,103 @@ function drawStatusBar(){
   if(state.mic.on){ state.mic.level=micLevel(); const w=70, x=W-90, y=458; ctx.fillStyle=T.line; ctx.fillRect(x,y,w,8); ctx.fillStyle=state.mic.beat?T.orange:T.accent; ctx.fillRect(x,y,w*clamp(state.mic.level*3,0,1),8); ctx.fillStyle=T.muted; ctx.font="600 9px Inter"; ctx.fillText(t("status.mic"),x+2,y-2); }
 }
 
-/* ---------- FX page: цвет → форма → объём → (цифры по Shift) ---------- */
+/* ---------- FX page: цвет → форма → объём → (цифры по Shift) ----------
+   v0.74.0: зеркальная карта 16 ручек — слева 4×2 (А–Д, Е–З), справа 4×2 (И–Л, М–П),
+   как на остальных страницах и на физической панели. Верх — 4 визуальных блока.
+   Весь текст на FX — не мельче 12 px; значения — 18 px, заголовки блоков — 14 px. */
+function fxLayout(p){
+  const tileY=124, tileH=150;
+  const tiles=[
+    {x:12,y:tileY,w:186,h:tileH,key:"fx.reverb",col:T.blue,letters:["fx.letters.reverb"],range:"fx.range.reverb",vals:()=>Math.round(p[4])+"% · "+(0.6+p[5]/100*3.4).toFixed(1)+" "+t("unit.sec")},
+    {x:206,y:tileY,w:186,h:tileH,key:"fx.delay",col:T.orange,letters:["fx.letters.delay1","fx.letters.delay2"],range:"fx.range.delay",vals:()=>Math.round(p[0])+"% · "+Math.round(p[1])+"% · "+Math.round(p[2])+" "+t("unit.ms")},
+    {x:400,y:tileY,w:186,h:tileH,key:"fx.drive",col:T.red,letters:["fx.letters.drive"],range:"fx.range.drive",vals:()=>Math.round(p[3])+"%"},
+    {x:594,y:tileY,w:186,h:tileH,key:"fx.comp",col:T.green,letters:["fx.letters.comp"],range:"fx.range.comp",vals:()=>Math.round(p[6])+" dB · "+Math.round(p[7])+":1"},
+  ];
+  const gy=294, cellH=46, cellW=(W-24-16)/8, cells=[];
+  for(let i=0;i<16;i++){
+    const row=Math.floor(i/8), col=i%8;
+    cells.push({i,row,col,side:col<4?"L":"R",letter:col<4?LETTERS_L[row*4+col]:LETTERS_R[row*4+(col-4)],x:12+col*cellW,y:gy+row*cellH,w:cellW-6,h:cellH-6});
+  }
+  return {tiles,cells,gy,cellH,cellW,tabs:{x:12,y:412,w:78,h:20,step:84},fonts:{title:14,letters:12,range:12,label:12,value:18,hint:12,tabs:12}};
+}
 function drawFxPage(){
   const p=state.parts[state.selPart].pages[3];
   const shift=shiftOverlay;
+  const L=fxLayout(p), tiles=L.tiles;
   // компактный L1: 4 партии (цвет/имя/уровень)
   for(let i=0;i<4;i++){
     const part=state.parts[i], x=12+i*196, y=88, w=188, h=28, c=partColor(i);
     ctx.fillStyle=T.card; roundRect(x,y,w,h,6); ctx.fill();
     ctx.fillStyle=c; roundRect(x+4,y+5,4,h-10,2); ctx.fill();
     ctx.fillStyle=part.mute?T.muted:c; ctx.font="700 12px Inter"; ctx.fillText((i+1)+" · "+part.name,x+14,y+18);
-    ctx.fillStyle=T.line; ctx.fillRect(x+w-92,y+12,76,5); ctx.fillStyle=c; ctx.fillRect(x+w-92,y+12,76*clamp(part.level,0,1),5);
+    ctx.fillStyle=T.line; ctx.fillRect(x+w-62,y+12,46,5); ctx.fillStyle=c; ctx.fillRect(x+w-62,y+12,46*clamp(part.level,0,1),5);
   }
-  // 4 визуальных блока: реверб, дилей, драйв, компрессор
-  const tiles=[
-    {x:12,y:124,w:186,h:172,key:"fx.reverb",col:T.blue,letters:"А · МИКС   Б · РАЗМЕР"},
-    {x:206,y:124,w:186,h:172,key:"fx.delay",col:T.orange,letters:"В · МИКС   Г · ОС   Д · ВРЕМЯ"},
-    {x:400,y:124,w:186,h:172,key:"fx.drive",col:T.red,letters:"Е · ДРАЙВ"},
-    {x:594,y:124,w:186,h:172,key:"fx.comp",col:T.green,letters:"Ж · ПОРОГ   З · РАТИО"},
-  ];
-  // тема-кружки (как на других страницах)
-  Object.keys(THEMES).forEach((n,i)=>{ const x=W-74+i*18, y=22; ctx.beginPath(); ctx.arc(x,y,7,0,Math.PI*2); ctx.fillStyle=THEMES[n].bg; ctx.fill(); ctx.strokeStyle=n===state.theme?T.accent:T.line; ctx.lineWidth=n===state.theme?2:1; ctx.stroke(); });
-  // фон и заголовки четырёх блоков
+  // 4 визуальных блока: заголовок 14 px, буквы/диапазон 12 px; цифры — по Shift
   tiles.forEach(tile=>{
     ctx.fillStyle=T.card; roundRect(tile.x,tile.y,tile.w,tile.h,10); ctx.fill();
     ctx.strokeStyle=T.line; ctx.lineWidth=1; roundRect(tile.x,tile.y,tile.w,tile.h,10); ctx.stroke();
-    ctx.fillStyle=tile.col; ctx.font="700 13px Inter"; ctx.fillText(t(tile.key),tile.x+12,tile.y+20);
-    ctx.fillStyle=T.muted; ctx.font="600 10px Inter"; ctx.fillText(tile.letters,tile.x+12,tile.y+34);
+    ctx.fillStyle=tile.col; ctx.font="700 14px Inter"; ctx.fillText(t(tile.key),tile.x+12,tile.y+22);
+    ctx.fillStyle=T.muted; ctx.font="600 12px Inter"; ctx.textAlign="right"; ctx.fillText(t(tile.range),tile.x+tile.w-12,tile.y+22); ctx.textAlign="left";
+    ctx.fillStyle=T.muted; ctx.font="600 12px Inter";
+    tile.letters.forEach((k,i)=>ctx.fillText(t(k),tile.x+12,tile.y+41+i*15));
+    if(shift){ ctx.fillStyle=T.card; roundRect(tile.x+8,tile.y+tile.h-26,tile.w-16,20,4); ctx.fill(); ctx.fillStyle=T.text; ctx.font="700 12px Inter"; ctx.fillText(tile.vals(),tile.x+13,tile.y+tile.h-11); }
   });
-  // 1) REVERB — «пространство»: концентрические дуги; размер = size, яркость = mix
+  // 1) REVERB — «пространство»: дуги; размер = size, яркость = mix
   {
-    const tile=tiles[0], cx=tile.x+tile.w/2, cy=tile.y+98, size=p[5]/100, mix=p[4]/100;
+    const tile=tiles[0], cx=tile.x+tile.w/2, cy=tile.y+106, size=p[5]/100, mix=p[4]/100;
     ctx.save();
     for(let k=5;k>=1;k--){
-      const r=14+size*44*(k/5)*0.95;
+      const r=10+size*32*(k/5);
       ctx.beginPath(); ctx.arc(cx,cy,r,Math.PI*0.15,Math.PI*1.85); ctx.strokeStyle=tile.col; ctx.globalAlpha=0.18+0.65*mix*(k/5); ctx.lineWidth=2.2; ctx.stroke();
     }
     ctx.globalAlpha=0.5+0.5*mix; ctx.beginPath(); ctx.arc(cx,cy,5+7*mix,0,Math.PI*2); ctx.fillStyle=tile.col; ctx.fill();
-    ctx.globalAlpha=1; if(!shift){ ctx.fillStyle=T.muted; ctx.font="600 11px Inter"; ctx.fillText("size 0.6–4 s",cx-42,cy+size*44+22); }
     ctx.restore();
-    if(shift){ ctx.fillStyle=T.text; ctx.font="700 15px Inter"; ctx.fillText(Math.round(p[4])+"%  ·  "+Math.round(p[5])+"%",tile.x+12,tile.y+tile.h-14); }
   }
-  // 2) DELAY — эхо-полосы: время = шаг, ОС = число повторов, микс = яркость
+  // 2) DELAY — эхо-полосы: время = шаг, ОС = число повторов, микс = яркость (не выходят за плитку)
   {
     const tile=tiles[1], baseY=tile.y+110, mix=p[0]/100, fb=p[1]/100, tm=p[2]/800;
-    const n=3+Math.round(fb*4), gap=16+tm*22;
+    const n=3+Math.round(fb*4), span=tile.w-44, gap=n>1?Math.min(30,span/(n-1)):0;
     for(let k=0;k<n;k++){
-      const x=tile.x+16+k*gap, h=34+30*mix, alpha=0.25+0.7*mix*(1-k/(n+1));
+      const x=tile.x+18+k*gap, h=34+30*mix, alpha=0.25+0.7*mix*(1-k/(n+1));
       ctx.globalAlpha=alpha; ctx.fillStyle=tile.col; roundRect(x,baseY-h/2+6,10,h,4); ctx.fill();
     }
-    ctx.globalAlpha=1; if(!shift){ ctx.fillStyle=T.muted; ctx.font="600 11px Inter"; ctx.fillText("20–1000 ms",tile.x+12,baseY+46); }
-    if(shift){ ctx.fillStyle=T.text; ctx.font="700 15px Inter"; ctx.fillText(Math.round(p[0])+"% · "+Math.round(p[1])+"% · "+Math.round(p[2])+" ms",tile.x+12,tile.y+tile.h-14); }
+    ctx.globalAlpha=1;
   }
   // 3) DRIVE — форма волны: tanh-искажение от drive
   {
-    const tile=tiles[2], cx=tile.x+tile.w/2, cy=tile.y+104, w=tile.w-36, amp=34, d=p[3]/100;
+    const tile=tiles[2], cx=tile.x+tile.w/2, cy=tile.y+104, w=tile.w-36, amp=30, d=p[3]/100;
     ctx.beginPath(); for(let i=0;i<=64;i++){ const xn=i/64, x=tile.x+18+xn*w, s=Math.sin(xn*Math.PI*4), y=cy-Math.tanh(s*(1+d*7))/Math.tanh(1+d*7)*amp; i?ctx.lineTo(x,y):ctx.moveTo(x,y); } ctx.strokeStyle=tile.col; ctx.lineWidth=2.5; ctx.stroke();
     ctx.globalAlpha=0.25; ctx.beginPath(); for(let i=0;i<=64;i++){ const xn=i/64, x=tile.x+18+xn*w, y=cy-Math.sin(xn*Math.PI*4)*amp; i?ctx.lineTo(x,y):ctx.moveTo(x,y); } ctx.strokeStyle=tile.col; ctx.lineWidth=1; ctx.stroke(); ctx.globalAlpha=1;
-    if(!shift){ ctx.fillStyle=T.muted; ctx.font="600 11px Inter"; ctx.fillText("saturation",tile.x+12,cy+amp+22); }
-    if(shift){ ctx.fillStyle=T.text; ctx.font="700 15px Inter"; ctx.fillText(Math.round(p[3])+"%",tile.x+12,tile.y+tile.h-14); }
   }
   // 4) COMPRESSOR — «сжатие»: входная полоса и сжатая выходная
   {
-    const tile=tiles[3], cx=tile.x+tile.w/2, cy=tile.y+100, lvl=0.28+0.72*((p[6]+60)/60), ratio=p[7];
+    const tile=tiles[3], cx=tile.x+tile.w/2, cy=tile.y+102, lvl=0.28+0.72*((p[6]+60)/60), ratio=p[7];
     const inW=120*lvl, outW=inW*(0.35+0.65/ratio);
     ctx.fillStyle=T.line; roundRect(tile.x+22,cy-14,120,9,4); ctx.fill();
     ctx.fillStyle=tile.col; roundRect(tile.x+22,cy-14,inW,9,4); ctx.fill();
     ctx.fillStyle=T.line; roundRect(tile.x+22,cy+15,120,9,4); ctx.fill();
     ctx.fillStyle=T.accent; roundRect(tile.x+22,cy+15,outW,9,4); ctx.fill();
-    ctx.fillStyle=T.muted; ctx.font="600 10px Inter"; ctx.fillText("in",tile.x+24,cy-20); ctx.fillText("out",tile.x+24,cy+38);
+    ctx.fillStyle=T.muted; ctx.font="600 12px Inter"; ctx.fillText("in",tile.x+24,cy-20); ctx.fillText("out",tile.x+24,cy+38);
     ctx.fillStyle=tile.col; ctx.beginPath(); ctx.moveTo(tile.x+150,cy-9); ctx.lineTo(tile.x+162,cy-9); ctx.lineTo(tile.x+156,cy+15); ctx.closePath(); ctx.fill();
-    if(shift){ ctx.fillStyle=T.text; ctx.font="700 15px Inter"; ctx.fillText(Math.round(p[6])+" dB · "+Math.round(p[7])+":1",tile.x+12,tile.y+tile.h-14); }
   }
-  // 8 энкодеров слева (А–З): дуга + подпись; цифры — только Shift
-  for(let i=0;i<8;i++){
-    const x=12+i*97, y=306, w=91, h=44, frac=clamp((p[i]-pmin(3,i))/(pmax(3,i)-pmin(3,i)),0,1);
-    ctx.fillStyle=T.card; roundRect(x,y,w,h,6); ctx.fill();
-    const cx=x+16, cy=y+22, r=11;
-    ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.strokeStyle=T.line; ctx.lineWidth=4; ctx.stroke();
-    ctx.beginPath(); ctx.arc(cx,cy,r,Math.PI*0.75,Math.PI*0.75+Math.PI*1.5*frac); ctx.strokeStyle=T.accent; ctx.lineWidth=4; ctx.stroke();
-    ctx.fillStyle=T.muted; ctx.font="600 10px Inter"; ctx.fillText(LETTERS_L[i],x+32,y+13);
-    ctx.fillStyle=T.text; ctx.font="600 11px Inter"; ctx.fillText(t(PAGE_PARAM_KEYS[3][i]).slice(0,11),x+32,y+26);
-    if(shift){ ctx.fillStyle=T.accent; ctx.font="700 11px Inter"; ctx.fillText(fmtParam(3,i,p[i]),x+32,y+38); }
+  // --- 16 параметров: зеркально 16 ручкам (левые 4 колонки = А–З, правые 4 = И–П) ---
+  for(const cell of L.cells){
+    const {row,col,x,y,w}=cell;
+    ctx.fillStyle=T.card; roundRect(x,y,w,L.cellH-6,5); ctx.fill();
+    let label,val,frac;
+    if(col<4){ const pi=row*4+col; label=t(PAGE_PARAM_KEYS[3][pi]); val=fmtParam(3,pi,p[pi]); frac=clamp((p[pi]-pmin(3,pi))/(pmax(3,pi)-pmin(3,pi)),0,1); }
+    else { const mi=row*4+(col-4), m=MACRO[mi], v=m.get(); label=t("macro."+m.key); val=fmtParam(0, mi<8? [0,1,3,4,5,6,7,2][mi] : 0, v); frac=clamp((v-m.min)/(m.max-m.min),0,1); }
+    ctx.fillStyle=T.muted; ctx.font="600 12px Inter"; ctx.fillText(`${cell.letter} · ${label}`,x+5,y+13);
+    ctx.fillStyle=T.text; ctx.font="700 18px Inter"; ctx.fillText(val,x+5,y+32);
+    ctx.fillStyle=T.line; ctx.fillRect(x+5,y+L.cellH-11,w-10,4);
+    ctx.fillStyle=T.accent; ctx.fillRect(x+5,y+L.cellH-11,(w-10)*clamp(frac,0,1),4);
   }
-  // 8 макросов справа (И–П): цветные ячейки; цифры — по Shift
-  for(let i=0;i<8;i++){
-    const x=12+(i+0)*97, y=356, w=91, h=42, m=MACRO[i], v=m.get(), frac=clamp((v-m.min)/(m.max-m.min),0,1);
-    ctx.fillStyle=T.card; roundRect(x,y,w,h,6); ctx.fill();
-    ctx.fillStyle=T.line; ctx.fillRect(x+6,y+h-9,w-12,3); ctx.fillStyle=T.accent; ctx.fillRect(x+6,y+h-9,(w-12)*frac,3);
-    ctx.fillStyle=T.muted; ctx.font="600 10px Inter"; ctx.fillText(LETTERS_R[i],x+6,y+12);
-    ctx.fillStyle=T.text; ctx.font="600 11px Inter"; ctx.fillText(t("macro."+m.key),x+6,y+24);
-    if(shift){ ctx.fillStyle=T.accent; ctx.font="700 11px Inter"; ctx.fillText(String(Math.round(v)),x+w-34,y+12); }
-  }
-  // подсказка и табы
-  ctx.fillStyle=T.muted; ctx.font="600 11px Inter"; ctx.fillText(t("fx.tip"),13,403); ctx.fillStyle=T.muted; ctx.font="600 10px Inter"; ctx.textAlign="right"; ctx.fillText(t("fx.shift"),790,403); ctx.textAlign="left";
-  PAGES.forEach((pg,i)=>{ const x=12+i*84,y=414; ctx.fillStyle=i===state.page?T.accent:T.line; roundRect(x,y,78,18,4); ctx.fill(); ctx.fillStyle=i===state.page?"#04140b":T.muted; ctx.font="700 11px Inter"; ctx.textAlign="center"; ctx.fillText(t(pg),x+39,y+13); ctx.textAlign="left"; });
+  ctx.fillStyle=T.line; ctx.fillRect(12+4*L.cellW-3,L.gy-2,2,L.cellH*2-8);
+  ctx.fillStyle=T.muted; ctx.font="600 12px Inter"; ctx.fillText(t("col.page"),12+L.cellW*1.1,L.gy-5); ctx.fillText(t("col.macros"),12+L.cellW*4.6,L.gy-5);
+  // подсказка и табы страниц (y=412…432; общий обработчик в canvas pointerdown)
+  ctx.fillStyle=T.muted; ctx.font="600 12px Inter"; ctx.fillText(t("fx.tip"),13,404);
+  ctx.textAlign="right"; ctx.fillStyle=T.muted; ctx.font="600 12px Inter"; ctx.fillText(t("fx.shift"),790,404); ctx.textAlign="left";
+  PAGES.forEach((pg,i)=>{ const x=L.tabs.x+i*L.tabs.step, y=L.tabs.y; ctx.fillStyle=i===state.page?T.accent:T.line; roundRect(x,y,L.tabs.w,L.tabs.h,4); ctx.fill(); ctx.fillStyle=i===state.page?"#04140b":T.muted; ctx.font="700 12px Inter"; ctx.textAlign="center"; ctx.fillText(t(pg),x+L.tabs.w/2,y+15); ctx.textAlign="left"; });
 }
 function drawSynth(){
   if(state.page===3){ drawFxPage(); return; }  // FX — отдельная визуальная страница (цвет→форма→объём→цифры)
@@ -1673,17 +1625,12 @@ function drawSynth(){
     ctx.fillStyle=i===state.page?T.accent:T.line; roundRect(x,y,78,20,4); ctx.fill();
     ctx.fillStyle=i===state.page?"#04140b":T.muted; ctx.font="700 12px Inter"; ctx.textAlign="center"; ctx.fillText(t(pg),x+39,y+15); ctx.textAlign="left";
   });
-  // темы — кружки в шапке
-  Object.keys(THEMES).forEach((n,i)=>{
-    const x=W-74+i*18, y=22;
-    ctx.beginPath(); ctx.arc(x,y,7,0,Math.PI*2); ctx.fillStyle=THEMES[n].bg; ctx.fill();
-    ctx.strokeStyle=n===state.theme?T.accent:T.line; ctx.lineWidth=n===state.theme?2:1; ctx.stroke();
-  });
 }
 function fmtParam(page,i,v){
   if(state.page===0&&i===0) return v>=1000?(v/1000).toFixed(1)+" "+t("unit.khz"):Math.round(v)+" "+t("unit.hz");
   if((state.page===0&&(i===4||i===5||i===7))||(state.page===2&&(i===0||i===1||i===3))) return Math.round(v)+" "+t("unit.ms");
   if(state.page===3&&i===2) return Math.round(v)+" "+t("unit.ms");
+  if(state.page===3&&i===5) return (0.6+(v/100)*3.4).toFixed(1)+" "+t("unit.sec");
   if(state.page===3&&(i===0||i===1||i===4||i===5)) return Math.round(v)+"%";
   if(state.page===3&&i===6) return Math.round(v)+" dB";
   if(state.page===3&&i===7) return Math.round(v)+":1";
@@ -1778,7 +1725,7 @@ function analyseLevel(){ if(!analyser) return 0; analyser.getByteTimeDomainData(
 function canvasPos(e){ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*(W/r.width), y:(e.clientY-r.top)*(H/r.height)}; }
 cv.addEventListener("pointerdown",(e)=>{
   const {x,y}=canvasPos(e);
-  if(y<44){ const i=Math.floor((x-196)/104); if(i>=0&&i<5){ state.mode=i; paintKnobs(); save(); } return; }
+  if(y<44){ const i=Math.floor((x-196)/104); if(i>=0&&i<VISIBLE_MODES.length){ state.mode=VISIBLE_MODES[i]; paintKnobs(); save(); } return; }
   if(state.mode===4){
     if(y>126&&y<322&&x>8&&x<W-8){ const ti=Math.floor((y-132)/23); if(ti>=0&&ti<8){ state.extSel=ti; const s2=Math.floor((x-140)/34); if(s2>=0&&s2<16&&x>=140){ state.extStep=s2; snapshot(); const t=state.extTracks[ti], st=t.steps[s2]; st.on=!st.on; } paintKnobs(); save(); } }
     return;
@@ -1789,10 +1736,8 @@ cv.addEventListener("pointerdown",(e)=>{
     return;
   }
   if(state.mode!==0) return;
-  // страницы параметров
-  if(y>370&&y<390&&x>18&&x<18+5*92){ const i=Math.floor((x-18)/92); if(i>=0&&i<5){ state.page=i; paintKnobs(); syncPageChips(); if(i===2&&TEST)TEST.env=true; save(); return; } }
-  // смена темы — правый нижний угол
-  if(y>12&&y<32&&x>W-90){ const names=Object.keys(THEMES); const idx=Math.round((x-(W-74))/18); const n=names[idx]; if(n) setTheme(n); return; }
+  // страницы параметров: табы рисуются в x=12…432, y=412…432 (общие для SYNTH и FX)
+  if(y>408&&y<436&&x>12&&x<12+5*84){ const i=Math.floor((x-12)/84); if(i>=0&&i<5){ state.page=i; paintKnobs(); syncPageChips(); if(i===2&&TEST)TEST.env=true; save(); return; } }
   const pi=Math.floor((y-96)/66);
   if(pi<0||pi>3) return;
   // mute по клику на имя партии
@@ -1825,8 +1770,8 @@ const KEY="bukifon-demo-v2";
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify({bpm:state.bpm,volume:state.volume,delayMix:state.delayMix,faderMode:state.faderMode,parts:state.parts,page:state.page,theme:state.theme,mode:state.mode,sel:state.selPart,extFx:state.extFx})); }catch(e){} }
 function load(){
   try{ const p=JSON.parse(localStorage.getItem(KEY)||"null"); if(!p) return;
-    state.bpm=p.bpm??120; state.volume=p.volume??0.7; state.delayMix=p.delayMix??0.25; state.faderMode=p.faderMode||"TRACK";
-    state.page=p.page??0; state.theme=p.theme||"night"; state.mode=p.mode??0; state.selPart=p.sel??0; state.extFx=false; // EXT FX не восстанавливаем после перезагрузки (безопасность)
+    state.bpm=p.bpm??120; state.volume=p.volume??0.7; state.delayMix=p.delayMix??0.25; state.faderMode="TRACK";
+    state.page=p.page??0; state.theme="night"; state.mode=[0,1,4].includes(p.mode)?p.mode:0; state.selPart=p.sel??0; state.extFx=false; // EXT FX не восстанавливаем после перезагрузки (безопасность)
     if(Array.isArray(p.parts)) p.parts.forEach((x,i)=>{ if(x&&x.pages){ state.parts[i]=x; } });
   }catch(e){}
 }
@@ -1850,7 +1795,7 @@ function applyLang(){
   document.querySelectorAll("[data-i18n-title]").forEach(el=>{ el.title=t(el.dataset.i18nTitle); });
   document.querySelectorAll("[data-lang]").forEach(b=>{ const on=b.dataset.lang===LANG; b.classList.toggle("active",on); b.setAttribute("aria-pressed",on?"true":"false"); });
   const lg=document.getElementById("langSwitch"); if(lg) lg.setAttribute("aria-label",t("a11y.langGroup"));
-  fillPresetOptions(); fillThemeOptions();
+  fillPresetOptions();
   buildPageChips(); syncPageChips();
   paintFaderLabels();
   if(knobEls.length) paintKnobs();
@@ -1865,12 +1810,6 @@ function fillPresetOptions(){
   for(let i=0;i<8;i++){ const o=document.createElement("option"); o.value=i; o.textContent=t("preset.option",{n:i+1}); psel.appendChild(o); }
   if(cur!=="") psel.value=cur;
 }
-function fillThemeOptions(){
-  const themeSel=$("themeSel"); if(!themeSel) return;
-  themeSel.innerHTML="";
-  Object.keys(THEMES).forEach(n=>{ const o=document.createElement("option"); o.value=n; o.textContent=themeLabel(n); themeSel.appendChild(o); });
-  themeSel.value=state.theme;
-}
 
 /* ---------- текст в ячейках: аудит ширины (docs/61: строка ≤ ячейки) ---------- */
 function measureTextW(str, font){ const old=ctx.font; ctx.font=font; const w=ctx.measureText(str).width; ctx.font=old; return w; }
@@ -1884,9 +1823,16 @@ function textFitAudit(lang){
     add("macro cell", LETTERS_R[i]+" · "+t("macro."+MACRO[i].key), "600 12px Inter", avail);
   }
   for(let i=0;i<8;i++) add("ext cell", LETTERS_L[i]+" · "+t(EXT_PARAM_KEYS[i]), "600 12px Inter", avail);
-  for(let i=0;i<5;i++){ add("page tab", t(PAGES[i]), "700 12px Inter", 72); add("mode tab", t(MODES[i]), "700 12px Inter", 90); }
+  for(let i=0;i<5;i++){ add("page tab", t(PAGES[i]), "700 12px Inter", 72); }
+  for(const mi of VISIBLE_MODES){ add("mode tab", t(MODES[mi]), "700 12px Inter", 90); }
   const info=[[t("info.bpm"),String(state.bpm)],[t("info.step"),"00"],[t("info.page"),t(PAGES[state.page])],[t("info.theme"),themeLabel(state.theme)]];
-  info.forEach((kv)=>{ add("info label",kv[0],"600 11px Inter",66); add("info value",kv[1],"700 16px Inter",66); });
+  info.forEach((kv)=>{ add("info label",kv[0],"600 12px Inter",110); add("info value",kv[1],"700 21px Inter",110); });
+  for(const pk of PAGES) add("info page value",t(pk),"700 21px Inter",110);
+  for(const k of ["fx.letters.reverb","fx.letters.delay1","fx.letters.delay2","fx.letters.drive","fx.letters.comp"]) add("fx letters",t(k),"600 12px Inter",162);
+  for(const [ttl,rng] of [["fx.reverb","fx.range.reverb"],["fx.delay","fx.range.delay"],["fx.drive","fx.range.drive"],["fx.comp","fx.range.comp"]]){
+    const w=measureTextW(t(ttl),"700 14px Inter")+12+measureTextW(t(rng),"600 12px Inter");
+    rows.push({where:"fx tile head",str:t(ttl)+" | "+t(rng),w:Math.round(w*10)/10,max:162,ok:w<=162.5});
+  }
   for(let pi=0;pi<4;pi++){ const pt=t("synth.part")+" "+(pi+1), sfx=" · "+t("synth.mute"); add("part line "+pi, pt+sfx, "700 13px Inter", 96); add("part name "+pi, PART_NAMES[pi], "600 11px Inter", 92); }
   add("header brand", t("app.brand"), "700 26px Inter, system-ui, sans-serif", 178);
   add("status master", t("status.master"), "600 11px Inter", 52);
@@ -1912,7 +1858,7 @@ function textFitAudit(lang){
   add("test copyHint", t("test.copyHint"), "600 12px Inter", 720);
   add("test copyHint2", t("test.copyHint2"), "700 13px Inter", 720);
   add("test results", t("test.results"), "700 18px Inter", 720);
-  for(let i=1;i<=8;i++) add("test task "+i, t("test.t"+i), "700 18px Inter", 720);
+  for(let i=1;i<=7;i++) add("test task "+i, t("test.t"+i), "700 18px Inter", 720);
   Object.keys(I18N[LANG]).filter(k=>k.indexOf("msg.")===0).forEach(k=>{ add("flash "+k, t(k).replace(/\{[a-z]+\}/g,"1"), "700 12px Inter", 218); });
   LANG=prev;
   return {lang:lang||prev, rows:rows, overflows:rows.filter(r=>!r.ok)};
@@ -1963,27 +1909,21 @@ function bindUI(){
   const pload=$("btnPresetLoad"); if(pload) pload.addEventListener("click",()=>loadPresetFrom(+(psel.value||0)));
   const ab=$("btnAB"); if(ab) ab.addEventListener("click",toggleAB);
   const tu=$("btnTransUp"); if(tu) tu.addEventListener("click",()=>transpose(12));
-  fillThemeOptions();
-  initLedControls();
-  const themeSel=$("themeSel");
-  if(themeSel) themeSel.addEventListener("change",(e)=>setTheme(e.target.value));
   $("bpm").value=state.bpm; $("bpm").addEventListener("change",(e)=>{ state.bpm=clamp(+e.target.value||120,40,220); save(); });
   $("volume").value=Math.round(state.volume*100); $("volume").addEventListener("input",(e)=>{ state.volume=+e.target.value/100; if(master)master.gain.value=state.volume; save(); });
-  document.querySelectorAll("[data-fmode]").forEach(b=>b.addEventListener("click",()=>setFaderMode(b.dataset.fmode)));
   setFaderMode(state.faderMode); paintFaderLabels();
   document.querySelectorAll(".fader").forEach(f=>{ const v=f.dataset.fader==="0"?state.volume:state.delayMix; f.style.setProperty("--top",((1-v)*100).toFixed(1)+"%"); });
 }
 initLang();
 load(); if(loadFromHash()) {}
 const params = new URLSearchParams(location.search);
-if (params.get("theme") && THEMES[params.get("theme")]) state.theme = params.get("theme");
+
 if (params.get("page") != null) state.page = clamp(+params.get("page")||0, 0, 4);
-if (params.get("mode") != null) state.mode = clamp(+params.get("mode")||0, 0, 4);
+if (params.get("mode") != null) { const mm=+params.get("mode")||0; state.mode=[0,1,4].includes(mm)?mm:0; }
 if (params.get("capture") === "1") document.body.classList.add("capture");
-setTheme(state.theme); buildKeys(); buildKnobs(); buildFaders(); buildJacks(); bindUI(); paintKnobs(); midiInit();
+setTheme("night"); buildKeys(); buildKnobs(); buildFaders(); buildJacks(); bindUI(); paintKnobs(); midiInit();
 applyLang();
 // если язык пришёл из localStorage (EN) — отразить его и в URL, чтобы ссылкой можно было поделиться
 if (LANG === "en" && !/[?&]lang=/.test(location.search)) syncLangUrl();
 
-window.__led = { state, stepGroups: LED_STEP, update: updateLeds };
-(function loop(){ draw(); updateLeds(); requestAnimationFrame(loop); })();
+(function loop(){ draw(); requestAnimationFrame(loop); })();

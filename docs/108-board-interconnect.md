@@ -1,5 +1,9 @@
 # 108. Платы, разъёмы и кабели: карта связей (v0.69.0, визуальный проект)
 
+> **Исторический контекст.** Актуальный канон **v0.74.0**: flat 0° (56 мм), 10 модульных плат, 8 жгутов
+> (незавершённая сборка — B-210), один экран MAIN (без переключателя; FX — в демо).
+> См. [docs/115](115-3d-modular-power-flat.md), [docs/117](117-3d-validation.md), [docs/118a](118a-real-board-models.md), [docs/47](47-display-selection.md).
+
 **Статус:** визуализация/предложение для утверждения; **не электрическая разводка и не для заказа**. Приёмка Codex 26.12: связи — **не приняты как электрическое решение**; кабели не проверены на коллизии/радиусы/вылеты в зазоре 12 мм (B-157). **v0.69.0:** в 3D показан **сервисный вариант B-148: right PANEL-2 → CORE двумя ключёванными жгутами** (2 proposed-кабеля, 4 proposed-разъёма) — это **проект, не утверждён**; альтернатива — 2 шва right→left. Уникальные ID: `panelL:J12`, `panelL:J13`, `panelL:J14`, `panelL:J16`, `core:J14`, `core:J15`, `core:J16`, `core:J17`, `core:J18`, `core:J19`, `pwr:J3`, `pwr:J4` + proposed `panelR:J20`, `panelR:J21`, `core:J22`, `core:J23`; кабели ссылаются на них. **17 разъёмов / 8 кабелей**.
 Основа: `hardware/*/rev1/*.kicad_pcb` (координаты посадочных мест разъёмов), `mechanical/board-fit/board-spec.json`
 (положение плат), `hardware/core2/interfaces.md`, `hardware/panel2/interfaces.md`.
@@ -72,7 +76,7 @@ TPS61088/LMR33630/BQ24074/MAX17048; экран, клавиши, энкодеры
   **0 пересечений**, зазор ≥0.49 мм. Добавлен аудит `state.keyOverlaps` в viewer и проверка в
   `tools/test_virtual.js` (0).
 - Проверено: `node tools/test_virtual.js` → PASS (RU/EN, 7 ракурсов, 42 клавиши, 0 пересечений,
-  cables 8, connectors 13, screen MAIN/FX, toggles).
+  cables 8, connectors 13, один экран MAIN (FX — в демо), toggles).
 - Blender top-рендер (`mechanical/generator/render_v05_light.py --only top --gpu 1`) — клавиши без
   пересечений; в `renders/*.jpg` обновлены все ракурсы из исправленного viewer.
 
@@ -87,7 +91,7 @@ TPS61088/LMR33630/BQ24074/MAX17048; экран, клавиши, энкодеры
 - **Blender-файл (8° legacy, удалён в v0.72):** `bukifon-b-light-assembly.blend` (3.4 МБ, 162 объекта, 8 кабелей,
   11 подписей; собран на pole `mechanical/generator/blend_v05_B_light.py`). Открой в Blender 4.2+,
   крути; правки — в скрипт/сцену.
-- Софт на экране: переключатель **MAIN / FX (UI800)** в `/virtual/`; это host-рендер UI800; на железе — после P1.
+- Софт на экране: в `/virtual/` один экран **MAIN (UI800)**, без переключателя (FX — в демо); это host-рендер UI800; на железе — после P1.
 
 
 ## 7. Сервисный вид (v0.69.0)

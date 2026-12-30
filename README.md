@@ -1,6 +1,6 @@
 # Букифон (Bukifon) — открытая платформа: сэмплер + синтезатор + модули
 
-**Версия: 0.73.0** · сайт: **https://bukifon.ru/** (RU) · **https://bukifon.com/** (EN, `/`→`/en/`), зеркало: https://martiyanov.github.io/bukifon/ (см. [`VERSION`](VERSION), [`CHANGELOG.md`](CHANGELOG.md))
+**Версия: 0.74.0** · сайт: **https://bukifon.ru/** (RU) · **https://bukifon.com/** (EN, `/`→`/en/`), зеркало: https://martiyanov.github.io/bukifon/ (см. [`VERSION`](VERSION), [`CHANGELOG.md`](CHANGELOG.md))
 
 **Букифон** — настольный музыкальный инструмент-платформа, который собирается из
 доступных компонентов, печатается на 3D-принтере, расширяется модулями и полностью
@@ -32,26 +32,27 @@ BLE HID, передача проектов). То есть Букифон — е
 аналоговый картридж на шине 26-pin или сменная панельная дека (18 пэдов / 42 клавиши).
 Подробнее — [spec/00-vision.md §12](spec/00-vision.md).
 
-## Текущее состояние (v0.73.0)
+## Текущее состояние (v0.74.0)
 
 | Блок | Состояние |
 |---|---|
-| **3D-виртуальный прототип** | **https://bukifon.ru/virtual/** (RU/EN): **flat-light 0° 56 мм**, 42 клавиши Lapka-42, 16 энкодеров, экран, фейдеры, джеки; **10 модульных плат с реальными 3D-моделями из CAD** (Lapka-42, CORE-2/PWR-2 rev1, EC11E, PJ398SM, Kiswitch), ручки Ø18×15; **LED-кольца убраны**; 8 жгутов (PWR↔CORE открыт); трассы/медь — не показаны (B-09/B-191); docs/115, 117, 118 |
+| **Канон v0.74.0 (30.12)** | **Один дисплей** Newhaven **NHD-5.0-800480AF-ASXP ×2** (HotLCD/EJ/DSI сняты); тема **Night**; режимы **SYNTH / SAMPLER / ВНЕШ MIDI**; фейдеры **TRACK**; **без per-key LED**; в 3D — только экран **MAIN**; **10 модульных плат** — единственная целевая; телефон **parked**; заказы — после виртуального freeze (B-160). Следующий блок — **«Собираемый виртуальный прототип»** (B-197, B-207…B-211, B-214). **v0.73.0 не считается стабильной виртуальной версией.** Ревью — [docs/reviews/chatgpt-review-2026-12-30-screen-release.md](docs/reviews/chatgpt-review-2026-12-30-screen-release.md); D-131…D-134 |
+| **3D-виртуальный прототип** | **https://bukifon.ru/virtual/** (RU/EN): **flat-light 0° 56 мм**, 42 клавиши Lapka-42, 16 энкодеров, один экран 5″ **MAIN**, фейдеры, джеки; **10 модульных плат: CAD-контуры/детали + реконструкции** (Lapka-42, CORE-2/PWR-2 rev1, EC11E, PJ398SM, Kiswitch), ручки Ø18×15; LED-кольца и per-key LED не показаны; **8 жгутов** (PWR↔CORE — незавершённая сборка, B-210); трассы/медь не показаны (B-09/B-191); **аудит честный:** `--strict` → exit 1 (B-207…B-211, B-214); docs/115, 117, 118 |
 | **Сайт: цель и участие** | Цель — за минуту объяснить идею, честно показать «в разработке» и пригласить к участию; секции «Зачем этот сайт», «Как помочь», «Эффекты», «Краудфандинг»; RU/EN-паритет (docs/98) |
 | **Краудфандинг (предзапуск)** | Страница RU/EN: бюджет $6–8k, награды $25–$1500, площадки (Planeta.ru, Crowd Supply, Kickstarter/Indiegogo после юрлица), риски; платежи не принимаются; старт после EVT0 (docs/97) |
 | **Сайт: .com/EN + рефреш (v0.68.0)** | **bukifon.com = English** (`/`→`/en/`), **bukifon.ru = RU**; кросс-доменный RU/EN-переключатель; canonical/hreflang/sitemap; EN-ссылки демо исправлены; липкая шапка, hero с 3D-визуалом и статус-полосой, обновлённый статус; мобильная адаптация |
-| **LED-язык (v0.67.1)** | Демо: клавиши светятся — 16 групп-шагов (текущий шаг ярко), ГАММА (ноты), ВЫКЛ; нажатая — белая; **ручки** светятся hue по значению; `test_demo_led.js` PASS. Идея/железо: docs/110; **сейчас 17 LED (кольца+статус), per-key LED нет** → B-161 (+42 LED, колпачки, питание); заказы не делались |
+| **LED (v0.67.1; снято в v0.74.0)** | LED-язык и per-key подсветка **выведены из релизной конфигурации** (D-132): в каноническом демо нет селектора LED, ШАГ/ГАММА/ВЫКЛ и подсветки клавиш; `test_demo_led.js` удалён. История/идея — docs/110; B-161/B-193 — вне v1.0 |
 | **Демо: keymap Lapka-42 (v0.68.3)** | физические `J/O/K` → правые `О/Щ/Л` (раскладка 6×3+3, 32 printable-пары «та же легенда/сторона»); `R/M` играют ноты, запись/MOD — `Shift+R/M`; `test_demo_keymap.js` PASS |
 | **Демо-стенд: Lapka-42 (v0.66.0)** | Клавиатура = точная Lapka-42 из spec/3D: 42 кнопки, позиции/углы −38°…+38°, MIDI 48…89; `test_demo_lapka.js` (data + фактическая CSS-геометрия, 0 пересечений), `test_demo_ux both` PASS; скриншот `demo-lapka.jpg` |
-| **Real 3D + аудит (v0.72.0)** | **реальные GLB** 10 плат (360 722 tris/9.4 МиБ) + 7 деталей (EC11E, ручка, PTA6043, колпачок, PJ398SM, Choc, hot-swap); **высоты обоснованы:** KEY z=48.9 (Choc→колпачок 1.7 мм), ENC z=44.2 (втулка/гайка), CORE z=20.0 (PWR до 16.68), FADER 54×79; **стык стенок/крышки:** контуры R10, контакт **99.91%**, USB-окно выровнено; **33 стойки** вертикальны и вне нижних компонентов/батарей; **8 жгутов**, 0 коллизий; cache-busting + no-cache; старые 8° GLB/рендер удалены. **Открыто:** ход клавиш/колодцы, крепёж KEY (нет M3 в Lapka), PWR↔CORE, MEMS звуковод, футпринты PJ398SM — B-191/B-207/B-208/B-210 |
-| **3D: модульные платы (v0.70.0; с v0.72 — 8/16 и реальные модели)** | default **10 плат/10 жгутов/20 разъёмов**: KEY-L/R — **реальный контур Lapka-42**; ENC-L/R, FADER, JACKS, MEMS, LCD-ADP, CORE (ESP32-P4), PWR; legacy 4 платы toggle; объёмные разъёмы; **LED 42+16**; **POWER** на задней стенке (вырез STL — B-190); подписи выкл/кратко/полно, «Панели»; 8° + ножки |
+| **Real 3D + аудит (v0.72.0 → v0.74.0)** | **10 GLB плат: CAD + реконструкции** (360 722 tris/9.4 МиБ) + 7 деталей; **высоты обоснованы:** KEY z=48.9, ENC z=44.2, CORE z=20.0, FADER 54×79; **стык 99.91%**, **33 стойки**; **8 жгутов** (незавершённая сборка, B-210), 0 коллизий; cache-busting, 8° legacy удалён. **Аудит без ложного зелёного; `--strict` → exit 1.** Известные блокеры (6): B-207 (полный ход клавиш/колодцы), B-208 (KEY без nRF/батареи), B-209 (MEMS bottom-port), B-210 (PWR↔CORE), B-211 (JACKS/PWR EDA), B-214 (LCD-адаптер) — docs/117, 118a/b |
+| **3D: 10 модульных плат (v0.74.0)** | плоский **flat 0° 56 мм**; 10 плат: KEY-L/R (Lapka-42), ENC-L/R, FADER, JACKS, MEMS, LCD-ADP, CORE-2, PWR-2; **8 жгутов / 16 разъёмов** (PWR↔CORE не трассирован — B-210); один экран MAIN; **POWER** на задней стенке (B-190); legacy 4 платы скрыт; **без LED-слоя**; 0 пересечений в аудите (с оговорками) |
 | **3D: сервис/заменяемость (v0.69.0)** | Ракурс **«Сервис»**: 4 платы-модуля, число жгутов для замены; **17 разъёмов / 8 кабелей**; B-148 — сервисный **проект right→CORE** (2 ключёванных жгута, не утверждён); функциональные имена (`R_DIG`, `P_ANA`…); 0 пересечений; Blender/GLB/рендеры; `test_virtual.js` 8 ракурсов PASS |
-| **3D: клавиши/связи (v0.65.0)** | Клавиши: исправлен знак поворота (0 пересечений, было 32 пары); платы — карта блоков/разъёмов (случайные трассы убраны); ракурс **«Связи»** + слой «Кабели» (8 кабелей, 17 разъёмов); переключатель экрана MAIN/FX (UI800); **Blender-файл** `bukifon-b-light-assembly.blend` (8° legacy, удалён в v0.72; актуальные GLB — `docs/assets/virtual/models/real/`); `wiring.jpg`; тесты PASS. Открыто: **PANEL-2 right** (B-148; в 3D — сервисный проект right→CORE) |
+| **3D: клавиши/связи (v0.65.0)** | Клавиши: исправлен знак поворота (0 пересечений, было 32 пары); платы — карта блоков/разъёмов (случайные трассы убраны); ракурс **«Связи»** + слой «Кабели» (8 кабелей, 17 разъёмов); переключатель экрана MAIN/FX был в v0.65.0 (с v0.74.0 — только MAIN; FX — в демо); **Blender-файл** `bukifon-b-light-assembly.blend` (8° legacy, удалён в v0.72; актуальные GLB — `docs/assets/virtual/models/real/`); `wiring.jpg`; тесты PASS. Открыто: **PANEL-2 right** (B-148; в 3D — сервисный проект right→CORE) |
 | **FX-экран прошивки (host, v0.64.0)** | 8-я вкладка **FX** в UI800: 4 блока-формы (реверб/дилей/драйв/компрессор), 8 параметров А–З + 8 макросов, **цифры — только у выбранного энкодера**; живой snapshot из симулятора (`%`, `ms`, `dB`, `:1`); 4 темы; `test_ui_fx.cpp`; **417/417 host PASS**. Осталось: EXT FX на железе/латентность (B-106) |
 | **FX-страница (демо v0.63.0)** | **По концепции:** 4 блока-формы — реверб (пространство-дуги), дилей (эхо-полосы), драйв (форма волны), компрессор (сжатие); 8 дуг-энкодеров + 8 макросов; **цифры — по Shift**; L1-строка 4 партий. Скриншоты `ui-fx.jpg` / `ui-fx-shift.jpg`; тесты PASS; ждёт утверждения владельца → перенос в прошивку (B-106) |
 | **Эффекты (C++ v0.62.0 + демо v0.61.0)** | **C++ host:** `ReverbFx` (Freeverb, 8 comb + 4 allpass), `CompressorFx` (stereo-linked, −60…0 дБ, 1…20), 4 новых глобальных параметра, цепь drive→chorus→delay→reverb→compressor→master→limiter, **`Engine::processExternal`** (AUDIO IN → FX → выход); **417/417 тестов**. **Веб-демо:** реверб (Convolver), компрессор, дилей, драйв, FX-страница, кнопка «ВНЕШ. FX». Осталось: UI-страница FX в прошивке и железный EXT FX (B-106); отдельный DSP в rev.1 не добавляем (docs/96 §9–10) |
 | **Панель v0.4** | 380 × 210 × 3 мм: 42 клавиши Lapka-42 (точная геометрия, ±18°), 16 энкодеров EC11E (ручки Ø18×15), экран 5.0″ 800×480 без рамки, 10 mini-jack PJ398SM, 2 фейдера 60 мм; пересечений 0; ход клавиш/колодцы — B-207 |
-| **Корпус v0.5-B** | **клин 8°**: 380 × 210 × 61.5 мм (перед 32 / зад 61.5), 6 деталей watertight, печать без поддержек 279 г / 18.3 ч, fitcheck 32/0, профиль 1:1 для картонной проверки |
+| **Корпус v0.5-B (flat-light 0°)** | **380 × 210 × 56 мм** (body 53 + панель 3), watertight; B-light 8° (61.5 мм) — история (DEC-18, v0.71.0); 33 стойки, POWER-вырез, 10 модулей; `docs/45`, 115, 117 |
 | **EXT в прошивке** | 8 MIDI-треков (CH/PC/vel/len, 1 CC p-lock), clock out/in 24 ppqn, GEN на внешних, live record, save/load EXTP+CRC32, DIN+USB без дублей; UI-вкладка EXT; **413/413 тестов** (`docs/70 §7`) |
 | **Микрофон/голос (реализовано)** | PANEL-2 rev.3: **ICS-43434 I2S MEMS** + порт Ø1.8 (122, 5.5) + LED; CORE-2 rev.3: I2S1 GPIO40/41/42 + J19 + 3.5 мм jack/MAX9814/TS5A + SW3 mute; прошивка: захват/запись ≤30 с/битбокс kick-snare-hat/UNDO/приватность/UI MIC; **413/413 тестов** |
 | **Идея → звук** | метрики интуитивности в docs/68: time-to-sound ≤10 с, time-to-idea ≤30 с, 0 критических ошибок за 5 мин, blind-тест 5 людей |
@@ -59,27 +60,27 @@ BLE HID, передача проектов). То есть Букифон — е
 | **Внешний секвенсор** | **8 MIDI-треков + 4 внутренние партии**: channel/PC/vel/length, clock out/in, p-lock CC, GEN на внешних, live record; паритет с Octatrack по MIDI (`docs/70`) |
 | **Философия интерфейса** | «конституция»: 10 принципов, зеркальная карта ручка↔ячейка, грамматика жестов (`docs/68`) |
 | **Читаемость** | экран 5″ 800×480 = 188 PPI, пиксель 0.135 мм; шкала 12/18/24–28 px, проверка по угловым минутам и контрасту (`docs/69`) |
-| **Демо = верхняя панель (v0.73.0)** | **https://bukifon.ru/demo/**: вид сверху физической панели **380×210, 1:1 с 3D** — 10 джеков, 16 энкодеров Ø18, экран 5″ 108×64.8 в (190;58.7), 42 клавиши Lapka-42, 2 фейдера 60 мм, MIC; графит/ivory/металл; **ручки крутятся, клавиши нажимаются, фейдеры едут**; экран в реальном масштабе + «Экран крупно»; вторичный пульт и свёрнутые «Демо-настройки»; LED-кольца не рисуются. `test_demo_panel.js` PASS, `check_demo_layout.js` → LAYOUT OK, `test_demo_ux both` 8/8; `docs/67` |
+| **Демо = верхняя панель (v0.74.0)** | **https://bukifon.ru/demo/**: вид сверху физической панели **380×210, 1:1 с 3D** — 10 джеков, 16 энкодеров Ø18, экран 5″ 108×64.8 в (190;58.7), 42 клавиши Lapka-42, 2 фейдера 60 мм, MIC; графит/ivory/металл; **ручки крутятся, клавиши нажимаются, фейдеры едут**; экран в реальном масштабе + «Экран крупно». **Канон v0.74.0:** только **Night**, 3 режима (SYNTH/SAMPLER/ВНЕШ MIDI), фейдеры **TRACK**, без селекторов темы/LED/SCENE/DJ и без per-key подсветки; **FX — зеркальная карта 4×2+4×2**, текст ≥12 px, BPM/STEP 21 px, вкладки страниц кликабельны. `test_demo_panel.js` PASS, `check_demo_layout.js` → LAYOUT OK, `test_demo_ux both` **7/7** RU+EN; `docs/67` |
 | **Внешнее ревью** | ChatGPT-ревью (`tools/chatgpt_review.sh`, Codex) — 10 рисков, 5 изменений; внедрены контекст-строка/HOME/UNDO/COMPARE/Shift-overlay (`docs/reviews/`, `docs/65 §4a`) |
 | **UX-паттерны** | исследование синтезаторных практик (Elektron, Kaleidoscope Минкина, Nord/Deluge/OP-1/Push/M8) и рубрика 9/10 — `docs/65`; GEN-страница, мультивыбор, пресеты, A/B, mod-индикация в демо |
 | **Home offload** | `tools/home_offload.sh` — rsync+SSH на домашний ПК (8 ядер, RTX 3060); host-тесты прошли там 226/226 |
-| **Темы в прошивке** | 4 темы × 12 токенов (docs/62), рендер на токенах, CLI `--theme`, **226/226 тестов** |
-| **UI/UX** | 3 итерации, 16 энкодеров (8 страниц + 8 макросов), фейдеры TRACK/SCENE/DJ + Fn, REC-ресемплинг, 4 темы экрана 800×480 (`docs/61–64`) |
+| **Темы в прошивке** | система токенов (4 палитры × 12 токенов, docs/62) в прошивке сохранена; **в релизной конфигурации v1.0 — только Night (D-132)**; CLI `--theme`, **226/226 тестов** |
+| **UI/UX** | 3 итерации, 16 энкодеров (8 страниц + 8 макросов), **канон v0.74.0: Night, 3 режима, фейдеры TRACK, без per-key LED**, REC-ресемплинг; SCENE/DJ/DAW/USB-КЛАВ — вне релиза (`docs/61–64`, D-132) |
 | **Кириллица** | 66 глифов 6×8 (А–Я, а–я, Ё/ё), UTF-8 lookup, транслитерация удалена; метрика: max 90 px при ячейке 94 px; 10 скриншотов RU/EN |
 | **Локализация** | UI RU/EN: 90+ ключей (`tr()`), переключение и сохранение языка (project v2), **кириллический glyph-пакет 6×8 (66 глифов, транслитерация удалена)**, 10 RU/EN-скриншотов |
 | **Хранение** | storage backend (MockFlash/SD/NVS-stub), **атомарная A/B запись** с CRC32 и recovery; project v2, preset bank, язык — через backend; power-cut/bit-flip тесты |
 | **Проект v2** | `.bkfp`: 4 партии + 8 EXT-треков + GEN + mic + модули + тема/транспорт, CRC32, миграция v1, транзакционная загрузка |
 | **P4 bring-up app** | UART-баннер/чип/PSRAM, I2C-скан 8/8, RGB565-паттерны, engine bench ≤650 µs, I2S MEMS 1 с; **сборка 330 512 Б, 0 warnings** (IDF 5.5, home) |
 | **P4 toolchain** | **сборка проверена** на `pole`: ESP-IDF v5.5 → `bukifon_p4.bin` 250 КБ (83 % app-раздела свободно), bootloader+table; PlatformIO P4 по-прежнему не умеет (`docs/59`) |
-| **Демо RU/EN** | 256 ключей, переключатель RU/EN (URL `?lang=en`, localStorage), canvas через `t()`; **a11y**: роли/aria, клавиатурные энкодеры/фейдеры/джеки, видимый фокус, live-region; UX-тест 8/8 RU и EN |
-| **Веб-демо** | интерактивная модель: [martiyanov.github.io/bukifon/demo](https://martiyanov.github.io/bukifon/demo/) — 42 клавиши, 16 энкодеров, секвенсор, FM-звук, 4 режима (`docs/58`) |
-| **Закупки** | единый лист: P1 $426 + PWR $276.92 + LCD-адаптер $72.8 + печать $42 ≈ **$784** с зачётом пересечений (`docs/54`) |
+| **Демо RU/EN** | 297 ключей, переключатель RU/EN (URL `?lang=en`, localStorage), canvas через `t()`; **a11y**: роли/aria, клавиатурные энкодеры/фейдеры/джеки, видимый фокус, live-region; UX-тест **7/7** RU и EN |
+| **Веб-демо** | интерактивная модель: [bukifon.ru/demo/](https://bukifon.ru/demo/) — верхняя панель, 42 клавиши, 16 энкодеров, секвенсор, FM-звук, **3 режима** (`docs/58`, docs/67) |
+| **Закупки** | единый лист: P1 **$394.8** + PWR $276.92 + LCD-адаптер **$32.8** (после B-214) + печать $42 ≈ **$746.5**; к оплате ≈ **$713** с зачётом пересечений (`docs/54`) |
 | **Серийники/QR** | `tools/make_labels.py` (A4 3×8, 60×30 мм, QR+manifest), identity 114 B + двухслотовая flash-модель (`docs/55`); **216/216 тестов** |
 | **Протокол P1** | 8 сценариев, пороги, пустые таблицы, матрица P4/H743 + CSV-форма (`docs/56`) |
-| **LCD-адаптер** | FFC-40 breakout для HotLCD ST7262 (31×0R pinout-jumper, 35 TP, JST подсветки), ERC 0/0 — проверка экрана на стенде до PCB (`docs/49`) |
+| **LCD-адаптер** | FFC-40 breakout под **Newhaven ST7262** — **черновик, не верифицирован (B-214)**: pin 30 CLKIN, 31 STBYB, 32–34 HSD/VSD/DEN, RGB 5–12/13–20/21–28; подсветка 60 мА / 21.1 В; **плату адаптера не заказывать до B-214** (`docs/49`) |
 | **Release bundle** | `tools/make_release_bundle.sh` → 339 файлов / 15 МБ, SHA256SUMS; `RELEASE_BUNDLE.md`, `docs/50` |
 | **Медиа** | PNG→JPEG (60 файлов, −83 МБ), SVG→.svg.gz (19, −46 МБ), дубликаты убраны; tracked **71 МБ** (`docs/52`) |
-| **Дисплей** | RGB565 поверх RGB888 FPC-40: **TFT-H050A1SVIST4R40** (HotLCD/ST7262, 40-pin, 1000 нит, $18–25), резерв NHD/EJ050NA; DSI — rev.3.1 (`docs/47`) |
+| **Дисплей** | канон — **Newhaven NHD-5.0-800480AF-ASXP ×2** (5.0″ 800×480 IPS, ST7262, RGB565, FPC-40, без тача; подсветка 60 мА / 21.1 В; $39.70 Newhaven / $48.58 DigiKey); HotLCD/EJ/DSI сняты; адаптер — **B-214** (`docs/47`) |
 | **PWR-стенд** | 13 измерений до PCB (`docs/44`); BOM: база $123.92 + EVM $153 = **$276.92** (вариант A, D-79); breadboard запрещён |
 | **Fab dry-run** | 4 пакета `fab/*/rev1-scaffold`: 16 Gerber-слоёв, PTH+NPTH (129/45/45/4 отверстий), CPL⊆BOM, Edge.Cuts, **checker PASS**; `tools/export_fab_dryrun.sh` — проверка пайплайна до заказа |
 | **P4 NVS/partitions** | `partitions.csv` (nvs 24K, factory 1 MiB, storage 1 MiB, coredump 64K), real NVS backend, self-test `project.meta`/`lang`; **bin 369 552 Б, 65 % factory свободно** |
@@ -94,7 +95,7 @@ BLE HID, передача проектов). То есть Букифон — е
 | **Корпуса** (с микрофоном) | B_mic ≈278 г/18.4 ч, C_mic ≈316 г/20.9 ч (порт/LED/MEMS на панелях; fitcheck 44/0 и 49/0) |
 | **Корпуса** | A flat 301 г/19.9 ч · B 8° 275.5 г/18.2 ч · **B-light 228.9 г / 11.0 ч** · C 12° 313.2 г/20.7 ч; B_mic 276.8, C_mic 314.6; PANEL-2 ∥ панели (0.00°) — `docs/45` |
 | **Factory test** | 14 тестов, CLI `factory --json`, loopback-плаг, EOL 2–2.5 мин (`docs/46`); **183/183 тестов** |
-| **Product BOM P4 (первый SKU)** | `BOM-p4.csv` + `docs/33/40` (rev.3 с микрофоном): COGS **$241/$215/$196** на 1/10/25 (mic-узел $17.6); **P4 Standard $299** (gross 28.1 % на 10, net ~18 %), Full Bundle $399; S3 lite — $224/$199/$181 |
+| **Product BOM P4 (первый SKU)** | `BOM-p4.csv` + `docs/33/40` (rev.3 с микрофоном): с каноном Newhaven COGS **$261/$237/$219** на 1/10/25; **$299** → gross ~20.7 %, net ~10.7 % на партии 10 (**цена/маржа — вопрос владельцу, DEC-25**); Full Bundle $399; S3 lite — вне v1.0 |
 | **Сборка** | `renders/templates/bukifon_assembly_map_1to1.pdf` (4 стр: слои, панель 1:1, крепёж/шлейфы), `docs/34`, `docs/35` print-first, 3D exploded |
 | **UI = философия** | 16 ячеек зеркально ручкам, шкала 12/18/24–28 px, контекст-строка, HOME; Cream AA; **263/263 тестов** (`docs/66/68/69`) |
 | **GEN/UX в прошивке** | PROB/EUCLID/MUTATE/SCALE/ARP/EVOLVE/SEED (детерминированно), 5-я вкладка GEN, 8 пресетов с CRC32, A/B, мультивыбор, mod-visible «M»; **248/248 тестов** (`docs/66`) |
@@ -135,12 +136,12 @@ BLE HID, передача проектов). То есть Букифон — е
 | [docs/26-p1-bench-kit.md](docs/26-p1-bench-kit.md) | P1-стенд: закупка, схема, протокол измерений, таблица решения MCU |
 | [docs/27-costdown.md](docs/27-costdown.md) | cost-down, product BOM, первый SKU S3-kit $199, батарея, дефицит |
 | [docs/28-paper-kit.md](docs/28-paper-kit.md) | бумажный макет 1:1 за 30 минут: 7 проверок эргономики |
-| [docs/29-p1-order.md](docs/29-p1-order.md) | точный список заказа P1-стенда (что, где, сколько) |
-| [docs/54-shopping-list.md](docs/54-shopping-list.md) | **единый закупочный лист**: P1 + PWR + LCD-адаптер + печать, итоги A–D, порядок |
+| [docs/29-p1-order.md](docs/29-p1-order.md) | точный список заказа P1-стенда; **дисплей — Newhaven ×2, DSI/альтернативы сняты** |
+| [docs/54-shopping-list.md](docs/54-shopping-list.md) | **единый закупочный лист**: P1 $394.8 + PWR + LCD-адаптер $32.8 (после B-214) + печать ≈$746.5; к оплате ≈$713 |
 | [docs/30-security-purge.md](docs/30-security-purge.md) | запрос на purge старых PII-объектов GitHub (SHA) |
 | [docs/31-core-s3-constraints.md](docs/31-core-s3-constraints.md) | CORE-S3: GPIO 31, 1-bit SD, USB endpoint ceiling, RGB+1FB, TPS63802 |
 | [docs/32-progress-report.md](docs/32-progress-report.md) | сводный отчёт v0.4→v0.13.0: вехи, блокеры, следующий шаг |
-| [docs/49-lcd-adapter.md](docs/49-lcd-adapter.md) | LCD FFC-40 адаптер и pinout J12 |
+| [docs/49-lcd-adapter.md](docs/49-lcd-adapter.md) | **LCD FFC-40 адаптер под Newhaven: P0, не верифицирован — B-214; pinout J12** |
 | [docs/50-downloads.md](docs/50-downloads.md) | где скачать STL/PDF/BOM/прошивку |
 | [docs/51-pwr-log.md](docs/51-pwr-log.md) | журнал 13 измерений PWR и матрица go/no-go |
 | [docs/52-media-policy.md](docs/52-media-policy.md) | форматы медиа и размер репозитория |
@@ -151,19 +152,19 @@ BLE HID, передача проектов). То есть Букифон — е
 | [docs/59-p4-toolchain.md](docs/59-p4-toolchain.md) | P4: ESP-IDF scaffold и сборка |
 | [docs/60-module-distribution.md](docs/60-module-distribution.md) | упаковка и распространение модулей |
 | [docs/61-ui-design.md](docs/61-ui-design.md) | UI/UX: итерации и лучшие практики |
-| [docs/62-screen-palette.md](docs/62-screen-palette.md) | палитра экрана 800×480 (4 темы) |
+| [docs/62-screen-palette.md](docs/62-screen-palette.md) | палитра экрана 800×480: **канон Night**, другие палитры — история/токены |
 | [docs/63-resampling-looper.md](docs/63-resampling-looper.md) | ресемплинг (v1.0) и луппер (backlog) |
-| [docs/64-fader-modes.md](docs/64-fader-modes.md) | режимы фейдеров: Octatrack-сцены, DJ, Fn |
+| [docs/64-fader-modes.md](docs/64-fader-modes.md) | режимы фейдеров: TRACK (канон v1.0), SCENE/DJ — история |
 | [docs/65-ux-patterns.md](docs/65-ux-patterns.md) | UX-паттерны синтезаторов, связка с железом, рубрика 9/10 |
 | [docs/66-ux-implementation.md](docs/66-ux-implementation.md) | реализация UX-паттернов: GEN, пресеты, A/B, мультивыбор |
-| [docs/67-panel-demo-layout.md](docs/67-panel-demo-layout.md) | **демо = верхняя панель 380×210, 1:1 с 3D; проверки геометрии/интерактива (v0.73.0)** |
+| [docs/67-panel-demo-layout.md](docs/67-panel-demo-layout.md) | **демо = верхняя панель 380×210, 1:1 с 3D; канон v0.74.0 (Night, 3 режима, TRACK, FX 4×2+4×2); проверки** |
 | [docs/68-interface-philosophy.md](docs/68-interface-philosophy.md) | философия интерфейса и продукта (конституция) |
 | [docs/69-screen-legibility.md](docs/69-screen-legibility.md) | читаемость экрана 800×480: физика, шрифты, контраст |
 | [docs/70-external-sequencer.md](docs/70-external-sequencer.md) | Букифон как секвенсор для внешних синтезаторов |
 | [docs/71-mic-voice.md](docs/71-mic-voice.md) | микрофон/голос: запись, битбокс, вокодер, приватность |
 | [docs/72-assembly-workshops.md](docs/72-assembly-workshops.md) | где собрать: мастерские Москвы/СПб/НН, RFQ, цены |
 | [docs/73-morning-report.md](docs/73-morning-report.md) | утренний отчёт: состояние, блокеры, план, риски |
-| [docs/74-usability-test-harness.md](docs/74-usability-test-harness.md) | blind UX-тест: 8 задач, таймер, JSON (`/demo/?test=1`) |
+| [docs/74-usability-test-harness.md](docs/74-usability-test-harness.md) | blind UX-тест: **7 задач**, таймер, JSON (`/demo/?test=1`) |
 | [docs/75-release-readiness.md](docs/75-release-readiness.md) | ворота G1–G12 до v1.0-rc, статусы, stop/go |
 | [docs/76-known-limitations.md](docs/76-known-limitations.md) | честные ограничения v1.0-rc (до покупки) |
 | [docs/77-quick-start.md](docs/77-quick-start.md) | быстрый старт: идея за 10 минут |
@@ -183,13 +184,13 @@ BLE HID, передача проектов). То есть Букифон — е
 | [docs/92-gpt-brief.md](docs/92-gpt-brief.md) · [docs/93-architecture.md](docs/93-architecture.md) | бриф для ChatGPT · архитектура системы |
 | [docs/113-solderless-assembly.md](docs/113-solderless-assembly.md) | **сборка без пайки: жгуты, готовые модули, поке-йоке; вердикт S0/A; B-177…B-184, DEC-12…15** |
 | [docs/112-analog-keys.md](docs/112-analog-keys.md) | аналоговая клавиатура: velocity/aftertouch (Hall/TMR/оптика), 0.1–4.0 мм, задачи B-169…B-175 |
-| [docs/110-key-led-language.md](docs/110-key-led-language.md) | LED-язык: клавиши/ручки, режимы ШАГ/ГАММА, питание, per-key LED, вопросы |
-| [docs/108-board-interconnect.md](docs/108-board-interconnect.md) | платы/разъёмы/кабели: карта связей, открытый шов PANEL-2 right, Blender-сцена |
+| [docs/110-key-led-language.md](docs/110-key-led-language.md) | LED-язык: история; **вне v1.0 (D-132)**, per-key LED — B-161/B-193 |
+| [docs/108-board-interconnect.md](docs/108-board-interconnect.md) | платы/разъёмы/кабели: история 4-платного этапа; актуальный канон — docs/115/117 |
 | [docs/105-language-stack.md](docs/105-language-stack.md) | язык/стек: C++ vs Rust/Zig/Swift/Go/Ada; рекомендация и spike |
-| [docs/117-3d-validation.md](docs/117-3d-validation.md) | **3D-аудит v0.72: стык 99.91%, 33 стойки, реальные модели, высоты, 8 жгутов; открытые пункты** |
-| [docs/118a-real-board-models.md](docs/118a-real-board-models.md) | **Реальные 3D-модели плат (10 GLB): Lapka-42, CORE-2/PWR-2 rev1, EC11E, PJ398SM; лицензии/что реконструировано** |
+| [docs/117-3d-validation.md](docs/117-3d-validation.md) | **3D-аудит v0.74: стык 99.91%, 33 стойки, 10 плат (CAD+реконструкции), 8 жгутов; `--strict` → 6 блокеров** |
+| [docs/118a-real-board-models.md](docs/118a-real-board-models.md) | **10 GLB плат: CAD + реконструкции (Lapka-42, CORE-2/PWR-2 rev1, EC11E, PJ398SM); лицензии/что реконструировано** |
 | [docs/118b-real-knob-models.md](docs/118b-real-knob-models.md) | **Ручки/энкодеры/фейдеры/джеки: реальные STEP + реконструкции Ø18×15/PTA6043; лицензии** |
-| [docs/116-phone-display.md](docs/116-phone-display.md) | **телефон в держателе как второй экран / USB-C / MIDI; идея, не v1.0-rc** |
+| [docs/116-phone-display.md](docs/116-phone-display.md) | **телефон-экран: PARKED 30.12, вне v1.0; история идеи** |
 | [docs/115-3d-modular-power-flat.md](docs/115-3d-modular-power-flat.md) | **3D: модульные платы (10), реальные модели, высоты/стойки/8 жгутов, POWER, flat 0°** |
 | [docs/114-virtual-test.md](docs/114-virtual-test.md) | **что смотреть/нажимать в 3D и демо; что напечатать и что купить для первого теста** |
 | [BLOCKS.md](BLOCKS.md) | **блоки работ, решения владельцу, карта ChatGPT→задачи; выбор следующего блока** |

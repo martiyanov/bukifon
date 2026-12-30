@@ -1,5 +1,9 @@
 # Виртуальный 3D-прототип (утверждение внешнего вида до железа)
 
+> **Исторический контекст.** Актуальный канон **v0.74.0**: flat 0° (56 мм), 10 модульных плат, 8 жгутов
+> (незавершённая сборка — B-210), один экран MAIN (без переключателя; FX — в демо).
+> См. [docs/115](115-3d-modular-power-flat.md), [docs/117](117-3d-validation.md), [docs/118a](118a-real-board-models.md), [docs/47](47-display-selection.md).
+
 Срез 26.12.2026 · v0.60.0 · задачи **B-85…B-92** · страницы:
 **https://bukifon.ru/virtual/** (RU) и **https://bukifon.ru/en/virtual/** (EN).
 Исходники: `tools/build_virtual_assets.py`, `docs/assets/virtual/`, `docs/virtual/index.html`.
@@ -110,14 +114,15 @@ z-fighting на всех GPU; воспроизводимый smoke есть, в�
 - **Открытая проблема:** у **PANEL-2 right** в rev1/схеме **нет разъёмов/связи** с левой платой/CORE
   (только джеки J06–J10). В 3D показаны розовые «проектные» швы; нужно решение (B-148): 2 шлейфа через
   шов / прямые кабели к CORE / одна плата / rigid-flex.
-- **Софт на экране:** переключатель **Экран: MAIN / FX (UI800)** — на 3D-экране рендеры прошивочного
-  UI800 (`screen-main.jpg`, `screen-fx.jpg`), а не старая тема. Это host-рендер; на железе — после P1.
+- **Софт на экране:** один экран **MAIN (UI800)** — на 3D-экране рендер прошивочного UI800
+  (`screen-main.jpg`), а не старая тема; переключателя нет (в v0.65.0 он был, с v0.74.0 убран), FX — в демо.
+  Это host-рендер; на железе — после P1.
 - **Blender (8° legacy, удалён в v0.72; актуальные реальные GLB — `models/real/`):** `bukifon-b-light-assembly.blend` (3.4 МБ, 162 объекта: корпус, панель,
   клавиши, ручки, экран, 4 платы с floorplan-текстурами, 8 NURBS-кабелей, разъёмы, подписи). Собран
   скриптом `mechanical/generator/blend_v05_B_light.py` на `pole`; открывается в Blender 4.2+ — крути.
 - **Скриншоты:** `renders/{hero,top,rear,boards,exploded,cutaway,page,wiring}.jpg` (добавлен `wiring.jpg`).
 - **Проверки:** `node tools/test_virtual.js` → **PASS** (RU/EN, 7 ракурсов, 42 клавиши, 0 пересечений,
-  cables 8, connectors 13, screen MAIN/FX, toggles, auto-rotate); 0 pageerror.
+  cables 8, connectors 13, один экран MAIN (FX — в демо), toggles, auto-rotate); 0 pageerror.
 
 **Что осталось:** утвердить вид и связи (B-87), решить B-148 (в 3D — сервисный проект right→CORE; альтернатива — 2 шва), уточнить координаты/высоты
 разъёмов после трассировки (B-09), проверить, что шлейфы/IDC влезают в зазор 12 мм; затем — заказы

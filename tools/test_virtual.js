@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Smoke/визуальный тест 3D-прототипа (RU/EN): загрузка, 0 ошибок, 6 ракурсов, скриншоты, геометрия.
+/* Smoke/визуальный тест 3D-прототипа (RU/EN): загрузка, 0 ошибок, 9 ракурсов, скриншоты, геометрия, один экран MAIN.
  * Запуск: node tools/test_virtual.js [--headed]
  * Требования: Node 18+, Chrome/Chromium, playwright-core (env PLAYWRIGHT_PATH или стандартные пути).
  * Результаты: dist/virtual-test/*.png + отчёт в stdout; exit 0/1.
@@ -81,19 +81,29 @@ function serve() {
     if (Math.abs(geo.gap - 12) > 0.05) fails.push(`${lang}: зазор PANEL-2 ${geo.gap} мм != 12`);
     if (geo.angle !== 0) fails.push(`${lang}: panel angle=${geo.angle} != 0 (flat)`);
     console.log(`${lang}: geometry`, JSON.stringify(geo));
-    // real 3D models + cache-busting + no stale legacy assets (v0.72.0)
+    // real 3D models + cache-busting + no stale legacy assets (v0.72.0) + single screen MAIN (no MAIN/FX switch)
     const web = await p.evaluate((VER) => {
       const names = performance.getEntriesByType('resource').map((e) => e.name);
       const glb = names.filter((n) => /models\/real\/boards\/.*\.glb/.test(n)).length;
       const parts = names.filter((n) => /models\/real\/parts\/.*\.glb/.test(n)).length;
       const versioned = names.filter((n) => /\/assets\/virtual\/(model\.json|viewer\.js|models\/)/.test(n)).every((n) => new RegExp('[?&]v=' + VER.replace(/\./g, '\\.')).test(n));
       const html = document.documentElement.outerHTML;
-      return { glb, parts, versioned, legacy: /render-iso-gpu|b-light-assembly|btnLed/.test(html) };
+      // один физический экран: MAIN загружен, FX-текстуры/селектора/переключателя нет
+      const screenMain = names.filter((n) => /\/assets\/virtual\/screen-main\.jpg(\?|$)/.test(n)).length;
+      const screenFx = names.filter((n) => /screen-fx\.jpg/.test(n)).length;
+      const screenSel = !!document.getElementById('screenSel');
+      const screenSelects = document.querySelectorAll('#controls select').length;
+      const screenSwitchText = /MAIN\s*(?:или|or)\s*FX|MAIN\s*\/\s*FX/i.test(document.body.innerText);
+      return { glb, parts, versioned, legacy: /render-iso-gpu|b-light-assembly|btnLed/.test(html), screenMain, screenFx, screenSel, screenSelects, screenSwitchText };
     }, VER);
     if (web.glb !== 10) fails.push(`${lang}: загружено real boards GLB=${web.glb} != 10`);
     if (web.parts !== 5) fails.push(`${lang}: загружено real parts GLB=${web.parts} != 5`);
     if (!web.versioned) fails.push(`${lang}: не все ассеты версионированы ?v=${VER} (cache-busting)`);
     if (web.legacy) fails.push(`${lang}: на странице остались legacy .blend/.glb/render или кнопка LED`);
+    if (web.screenMain < 1) fails.push(`${lang}: экран MAIN не отображается — screen-main.jpg не загружен (${web.screenMain})`);
+    if (web.screenFx !== 0) fails.push(`${lang}: загружен screen-fx.jpg (${web.screenFx}) — экран должен быть только MAIN`);
+    if (web.screenSel || web.screenSelects) fails.push(`${lang}: селектор экрана не убран (screenSel=${web.screenSel}, #controls select=${web.screenSelects})`);
+    if (web.screenSwitchText) fails.push(`${lang}: на странице остался текст про переключение MAIN/FX`);
     console.log(`${lang}: real3d`, JSON.stringify(web));
     for (const v of ['hero', 'top', 'rear', 'boards', 'exploded', 'cutaway', 'cables', 'service', 'bottom']) {
       await p.evaluate((v) => { window.__virtual.applyView(v); window.__virtual.hideOverlay(true); }, v);
@@ -122,12 +132,13 @@ function serve() {
       window.__virtual.setUI(false); const u = window.__virtual.state.ui;
       window.__virtual.setCables(false); const c = window.__virtual.state.cables;
       window.__virtual.setLabels(true); window.__virtual.setBoards(true); window.__virtual.setUI(true); window.__virtual.setCables(true);
-      window.__virtual.setScreen('fx'); const sfx = window.__virtual.state.screen; window.__virtual.setScreen('main');
-      return { l, b, u, c, sfx, labels: document.getElementById('btnLabels').getAttribute('aria-pressed'), boards: document.getElementById('btnBoards').getAttribute('aria-pressed'), cables: document.getElementById('btnCables').getAttribute('aria-pressed') };
+      return { l, b, u, c, labels: document.getElementById('btnLabels').getAttribute('aria-pressed'), boards: document.getElementById('btnBoards').getAttribute('aria-pressed'), cables: document.getElementById('btnCables').getAttribute('aria-pressed'),
+        screenState: 'screen' in window.__virtual.state, setScreenApi: typeof window.__virtual.setScreen };
     });
     if (toggles.l !== false || toggles.b !== false || toggles.u !== false || toggles.c !== false) fails.push(`${lang}: toggles ${JSON.stringify(toggles)}`);
     if (toggles.labels !== 'true' || toggles.boards !== 'true' || toggles.cables !== 'true') fails.push(`${lang}: aria after toggles ${JSON.stringify(toggles)}`);
-    if (toggles.sfx !== 'fx') fails.push(`${lang}: setScreen('fx') не сработал`);
+    if (toggles.screenState) fails.push(`${lang}: state.screen всё ещё есть — переключение экрана не убрано`);
+    if (toggles.setScreenApi !== 'undefined') fails.push(`${lang}: window.__virtual.setScreen всё ещё доступен (${toggles.setScreenApi})`);
     // auto-rotate off after changing view
     await p.evaluate(() => { window.__virtual.setAuto(true); window.__virtual.applyView('top'); });
     await p.waitForTimeout(200);
@@ -138,5 +149,5 @@ function serve() {
   if (allErrors.length) fails.push('errors: ' + allErrors.slice(0, 6).join(' | '));
   console.log(`\nскриншоты: ${OUT} (${fs.readdirSync(OUT).length} шт.)`);
   if (fails.length) { console.log('FAIL:\n - ' + fails.join('\n - ')); process.exit(1); }
-  console.log('VIRTUAL TEST: PASS (RU/EN, 9 views; 10 boards with real CAD GLB, 8 harnesses / 16 connectors, no LED layer, real knobs/encoders/jacks; flat 0°; cache-busting; service; bottom labels; screen; auto-rotate)');
+  console.log('VIRTUAL TEST: PASS (RU/EN, 9 views; 10 boards with real CAD GLB, 8 harnesses / 16 connectors, no LED layer, real knobs/encoders/jacks; flat 0°; cache-busting; service; bottom labels; single screen MAIN, no MAIN/FX selector; auto-rotate)');
 })().catch((e) => { console.error(e); process.exit(1); });

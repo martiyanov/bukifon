@@ -7,11 +7,11 @@
 <meta name="description" content="Виртуальный Букифон: верхняя панель реального синтезатора — 42 клавиши Lapka-42, 16 энкодеров EC11, экран 5″, 2 фейдера, 10 джеков. Крутилки крутятся, клавиши нажимаются; раскладка 1:1 с 3D-моделью.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎛️</text></svg>">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<link rel="stylesheet" href="demo.css?v=0.73.0">
+<link rel="stylesheet" href="demo.css?v=0.74.0">
 </head>
 <body>
 <header class="top">
-  <div class="brand" data-build="0.73.0"><b data-i18n="app.brand">БУКИФОН</b> <span>demo</span></div>
+  <div class="brand" data-build="0.74.0"><b data-i18n="app.brand">БУКИФОН</b> <span>demo</span></div>
   <div class="langswitch" id="langSwitch" role="group" aria-label="Язык интерфейса" data-i18n-aria="a11y.langGroup">
     <button type="button" data-lang="ru" class="active" aria-pressed="true" title="Русский">RU</button>
     <button type="button" data-lang="en" aria-pressed="false" title="English">EN</button>
@@ -76,14 +76,6 @@
         <span class="grp-label" data-i18n="console.pages">Страницы</span>
         <span class="pagechips" id="pagechips" role="group" aria-label="Страницы параметров" data-i18n-aria="a11y.pages"></span>
       </span>
-      <span class="grp">
-        <span class="fader-modes" id="faderModes" role="group" aria-label="Фейдеры" data-i18n-aria="a11y.faders">
-          <button type="button" data-fmode="TRACK" class="active" aria-pressed="true" data-i18n-title="title.track" title="Фейдеры: уровень партии и мастер">TRACK</button>
-          <button type="button" data-fmode="SCENE" aria-pressed="false" data-i18n-title="title.scene" title="Фейдеры: морфинг сцен A↔B">SCENE</button>
-          <button type="button" data-fmode="DJ" aria-pressed="false" data-i18n-title="title.dj" title="Фейдеры: DJ A/B equal-power">DJ</button>
-        </span>
-      </span>
-      <label class="grp inline"><span data-i18n="led.label">LED</span> <select id="ledMode" aria-label="Режим подсветки клавиш" data-i18n-aria="a11y.led"></select></label>
       <button id="btnScreenZoom" data-i18n="console.screenZoom" data-i18n-label="a11y.zoom" title="Открыть экран крупно">Экран крупно</button>
     </div>
     <details class="more" id="moreControls">
@@ -91,7 +83,6 @@
       <div class="more-body">
         <label><span data-i18n="label.bpm">BPM</span> <input id="bpm" type="number" min="40" max="220" value="120" aria-label="Темп, BPM" data-i18n-aria="a11y.bpm"></label>
         <label><span data-i18n="label.volume">VOL</span> <input id="volume" type="range" min="0" max="100" value="70" aria-label="Громкость" data-i18n-aria="a11y.volume"></label>
-        <label><span data-i18n="label.theme">ТЕМА</span> <select id="themeSel" aria-label="Тема экрана" data-i18n-aria="a11y.theme"></select></label>
         <label><span data-i18n="label.micGain">УСИЛ MIC</span> <input id="micGain" type="range" min="0" max="200" value="100" aria-label="Усиление микрофона" data-i18n-aria="a11y.micGain"></label>
         <span class="presetgrp">
           <select id="presetSel" aria-label="Слот пресета" data-i18n-aria="a11y.preset"></select>
@@ -108,7 +99,6 @@
         <button id="btnTest" style="display:none" data-i18n="btn.copyJson" data-i18n-label="a11y.copyJson" title="Скопировать результаты UX-теста в JSON">COPY JSON</button>
         <span id="shareState" class="badge" aria-live="polite"></span>
         <span id="midiState" class="badge" data-i18n="midi.waiting">MIDI: ждём</span>
-        <div class="ledlegend" data-i18n="led.legend">Подсветка клавиш: цвет = партия · яркая группа = текущий шаг · ГАММА = ноты гаммы · нажатая — белая.</div>
       </div>
     </details>
   </div>
@@ -120,7 +110,7 @@
      <a href="https://github.com/martiyanov/bukifon/blob/main/docs/65-ux-patterns.md">docs/65</a>.</p>
   <p class="small"><a href="https://martiyanov.com/" data-i18n="footer.more">Другие проекты → martiyanov.com</a></p>
 </footer>
-<script src="demo.js?v=0.73.0"></script>
-<span id="demoBuild" hidden>demo v0.73.0</span>
+<script src="demo.js?v=0.74.0"></script>
+<span id="demoBuild" hidden>demo v0.74.0</span>
 </body>
 </html>
