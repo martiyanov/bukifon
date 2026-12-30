@@ -30,8 +30,8 @@ select{font:inherit;color:#e6e8ea;background:#22262b;border:1px solid #363b42;bo
 .topnav a{color:#cfd3d6;text-decoration:none;border:1px solid #32363c;border-radius:8px;padding:5px 9px;background:rgba(18,20,23,.7)}
 .badge{font-size:12px;color:#ffd39a;border:1px solid #5a4526;background:#251c10;border-radius:999px;padding:3px 9px}
 .panel{position:fixed;z-index:6;background:rgba(16,18,21,.88);border:1px solid #2f3339;border-radius:14px;backdrop-filter:blur(10px);font-size:13px}
-#controls{left:14px;bottom:14px;padding:12px;width:286px}
-#info{right:14px;bottom:14px;padding:12px 14px;width:300px;max-height:58vh;overflow:auto}
+#controls{left:14px;bottom:14px;padding:10px;width:252px}
+#info{right:14px;bottom:14px;padding:10px 12px;width:280px;max-height:55vh;overflow:auto;font-size:12px}
 #controls .row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 button{font:inherit;color:#e6e8ea;background:#22262b;border:1px solid #363b42;border-radius:8px;padding:6px 9px;cursor:pointer}
 button:hover{border-color:#5a6270}button.active{background:#e8b047;color:#161616;border-color:#e8b047;font-weight:700}
@@ -52,6 +52,13 @@ input[type=range]{width:100%;accent-color:#e8b047}
 .svc{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;border-top:1px solid #262a2f;padding:6px 0;font-size:12px}
 .svc b{color:#ffe0a8}
 
+
+.lbl{font-size:10.5px;padding:2px 6px;max-width:260px;white-space:normal;line-height:1.25;text-align:center}
+.lbl.cable{font-size:9.5px;padding:2px 5px}
+.lbl.conn{font-size:10px;padding:2px 5px}
+#btnPanels{background:rgba(18,20,23,.85);pointer-events:auto}
+body.panels-hidden #controls,body.panels-hidden #info{display:none!important}
+
 @media (max-width:860px){
  .panel{position:fixed;left:8px;right:8px;width:auto;max-height:34vh;overflow:auto}
  #controls{top:64px;bottom:auto} #info{bottom:8px;max-height:30vh}
@@ -65,14 +72,14 @@ input[type=range]{width:100%;accent-color:#e8b047}
 <div id="status"></div>
 <div class="topbar">
   <div class="brand">БУКИФОН <small>3D-прототип · визуальный концепт</small></div>
-  <div class="topnav"><span class="badge">v0.69.0 · не для заказа</span><a href="../">← сайт</a><a href="../#crowdfunding">краудфандинг</a><a href="https://bukifon.com/en/virtual/" hreflang="en">English</a></div>
+  <div class="topnav"><span class="badge">v0.70.0 · не для заказа</span><a href="../">← сайт</a><a href="../#crowdfunding">краудфандинг</a><a href="https://bukifon.com/en/virtual/" hreflang="en">English</a><button id="btnPanels" class="t" title="Скрыть/показать панели">Панели</button></div>
 </div>
 <div class="panel" id="controls">
   <div class="row"><strong style="width:100%;font-size:12px;color:#979ea6">РАКУРС</strong>
-    <button class="t" data-view="hero" aria-pressed="false" aria-label="Raкурс: герой">Герой</button><button class="t" data-view="top" aria-pressed="false">Сверху</button><button class="t" data-view="rear" aria-pressed="false">Сзади</button><button class="t" data-view="boards" aria-pressed="false">Платы</button><button class="t" data-view="exploded" aria-pressed="false">Разнести</button><button class="t" data-view="cutaway" aria-pressed="false">Ядро</button><button class="t" data-view="cables" aria-pressed="false">Связи</button><button class="t" data-view="service" aria-pressed="false">Сервис</button>
+    <button class="t" data-view="hero" aria-pressed="false" aria-label="Raкурс: герой">Герой</button><button class="t" data-view="top" aria-pressed="false">Сверху</button><button class="t" data-view="rear" aria-pressed="false">Сзади</button><button class="t" data-view="boards" aria-pressed="false">Платы</button><button class="t" data-view="exploded" aria-pressed="false">Разнести</button><button class="t" data-view="cutaway" aria-pressed="false">Ядро</button><button class="t" data-view="cables" aria-pressed="false">Связи</button><button class="t" data-view="service" aria-pressed="false">Сервис</button><button class="t" id="btnLayout" aria-pressed="false" title="Компоновка плат: модульная (проект) или 4 платы v1.0">Платы: модули</button>
   </div>
   <div class="row">
-    <button class="t" id="btnCase" aria-pressed="false">Корпус: непрозр.</button><button class="t" id="btnBoards" aria-pressed="false">Платы</button><button class="t" id="btnLabels" aria-pressed="true">Подписи</button><button class="t" id="btnUI" aria-pressed="true">Клавиши</button><button class="t" id="btnCables" aria-pressed="false">Кабели</button>
+    <button class="t" id="btnCase" aria-pressed="false">Корпус: непрозр.</button><button class="t" id="btnBoards" aria-pressed="false">Платы</button><button class="t" id="btnLabels" aria-pressed="true">Подписи</button><button class="t" id="btnUI" aria-pressed="true">Клавиши</button><button class="t" id="btnCables" aria-pressed="false">Кабели</button><button class="t" id="btnLed" aria-pressed="true">LED: вкл</button>
   </div>
   <div class="row" style="align-items:center"><span class="small" style="width:100%">Разнести слои</span><input id="explode" type="range" min="0" max="100" value="0" aria-label="Разнести слои"></div>
   <div class="row" style="margin-bottom:0"><label class="small">Экран: <select id="screenSel" aria-label="Экран прошивки: MAIN или FX"><option value="main">MAIN (UI800)</option><option value="fx">FX (UI800)</option></select></label><label class="small" style="margin-left:10px"><input type="checkbox" id="auto"> авто-вращение</label></div>
@@ -82,10 +89,11 @@ input[type=range]{width:100%;accent-color:#e8b047}
   <div id="serviceBox"></div>
   <h3>Что перед вами</h3>
   <p style="margin:4px 0 6px">B-light, 380×210, клин 8°: <strong>42 клавиши</strong> Lapka-42, <strong>16 энкодеров</strong>, 5″ 800×480, 10 джеков, 2 фейдера, микрофон.</p>
-  <div class="legend"><span><i style="background:#e8b047"></i>CORE-2 · 200×108 · 6 слоёв</span><span><i style="background:#5a9bd8"></i>PANEL-2 · 2×180×190 · 4 слоя</span><span><i style="background:#b98a4a"></i>PWR-2 · 90×70 · 2 oz</span></div>
+  <div class="legend"><span><i style="background:#e8b047"></i>CORE-2 · ESP32-P4 · 200×108</span><span><i style="background:#5a9bd8"></i>KEY-L/R · Lapka-42 PCB · ENC-L/R · FADER · JACKS · MEMS · LCD-ADP</span><span><i style="background:#b98a4a"></i>PWR-2 · 90×70</span></div>
   <p><strong>Платы: карта блоков и разъёмов — не трассировка.</strong> Случайные «дорожки» убраны; реальная трассировка (B-09) ещё впереди. Корпус, клавиши и раскладка — настоящие (STL B-light + spec v0.4); <strong>пересечений клавиш 0</strong> (проверка в tools/test_virtual.js).</p>
-  <p><strong>Слой «Связи»</strong> — 8 жгутов/17 разъёмов (проект; координаты из каркасов rev1): <span style="color:#b58cff">FFC-40 LCD</span>, <span style="color:#52c7e8">IDC-16 цифра/питание</span>, <span style="color:#e8b047">IDC-26 аналог</span>, <span style="color:#6fe08a">IDC-6 MEMS</span>, <span style="color:#ff9a4d">IDC-20 питание</span>, <span style="color:#ff6a5a">IDC-12 управление</span>; <span style="color:#ff5ad1">розовые — сервисный вариант right PANEL-2 → CORE (2 жгута, <b>проект B-148, не утверждён</b>; альтернатива — 2 шва right→left)</span>.</p>
-  <p><strong>«Сервис»</strong> — режим замены плат: каждая плата снимается после отключения своих ключёванных жгутов; число жгутов на плату — в карточке. FFC-40 только у LCD; одинаковых разъёмов «наугад» нет; имена — по функции (<code>P_DIG</code>, <code>P_ANA</code>, <code>R_DIG</code>…); J14/J16 — только с префиксом платы.</p>
+  <p><strong>Компоновка (проект v0.70.0):</strong> 10 плат — <b>KEY-L / KEY-R</b> (реальный контур PCB Lapka-42, Edge.Cuts), <b>ENC-L / ENC-R</b> (энкодеры + кольца), <b>FADER</b>, <b>JACKS</b>, <b>MEMS</b>, <b>LCD-ADP</b>, <b>CORE-2</b> (ESP32-P4 — не Raspberry Pi; Pico был в CORE-1), <b>PWR-2</b>. <b>10 жгутов / 20 разъёмов</b>. Переключатель <b>«Платы: модули / 4 (v1.0)»</b> — сравнить с прежним 4-платным вариантом (8 жгутов / 17 разъёмов). Это <b>проект</b>, не утверждено; B-148/B-156/B-157 не пересчитаны.</p>
+  <p><strong>«Связи»</strong> — 3D-модели разъёмов (IDC с ключом, FFC/ZIF с замком, MEMS/JST) и жгуты внутри корпуса; <b>«Сервис»</b> — карточки замены: отключить жгуты → снять крепёж → вынуть плату. <b>LED</b> — слой 42 per-key + 16 колец (проект B-161): SK6812MINI-E на лицевой стороне у свитча под прозрачным колпачком; в оригинале Lapka-42 LED нет → нужна новая ревизия платы.</p>
+  <p><strong>Включение:</strong> тумблер <b>POWER</b> на задней стенке справа, рядом с USB-C (в 3D — красный рокер + зелёный LED). Вырез в STL B-light ещё не сделан — <b>B-190</b>; <b>заряжается</b> и при выключенном тумблере (BQ24074 → батарея), если подключён USB-C/DC.</p>
   <p><strong>Софт на экране:</strong> переключатель «Экран» показывает рендер прошивочного UI800 — <strong>MAIN</strong> или <strong>FX</strong> (8-я вкладка, цифры у выбранного энкодера). Это host-рендер; на железе — после P1.</p>
   <h3>Что утвердить</h3>
   <ul><li>Внешний вид и пропорции корпуса</li><li>Расположение ручек, клавиш, экрана, фейдеров, джеков</li><li>Читаемость и «характер» передней панели</li><li>Компоновка плат: CORE-2, две PANEL-2, PWR-2</li><li><strong>Связи:</strong> маршруты кабелей; правый PANEL-2 — сервисный вариант right→CORE (2 жгута, проект B-148, не утверждён) или 2 шва right→left</li>

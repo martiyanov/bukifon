@@ -58,13 +58,22 @@ function serve() {
       return { keys: m.keys.length, enc: m.encoders.length, jacks: m.jacks.length, faders: m.faders.length,
         gap: +gap.toFixed(2), z: m.panel_board.z_local, lcd: m.lcd, cables: (m.cables || []).length, connectors: (m.connectors || []).length,
         keyOverlaps: window.__virtual.state.keyOverlaps, negOverlaps: window.__virtual.state.keyOverlapsForSign(-1),
-        uids: new Set((m.connectors || []).map(c => c.uid)).size, cableEndpointsOk: (m.cables || []).every(c => (m.connectors || []).some(x => x.uid === c.from) && (m.connectors || []).some(x => x.uid === c.to)), rightService: (m.cables || []).filter(c => c.id === 'right-dig' || c.id === 'right-ana').filter(c => c.status === 'proposed').length };
+        uids: new Set((m.connectors || []).map(c => c.uid)).size, cableEndpointsOk: (m.cables || []).every(c => (m.connectors || []).some(x => x.uid === c.from) && (m.connectors || []).some(x => x.uid === c.to)), rightService: (m.cables || []).filter(c => c.id === 'right-dig' || c.id === 'right-ana').filter(c => c.status === 'proposed').length,
+        mods: (m.modules || []).length, modConnectors: (m.modConnectors || []).length, modCables: (m.modCables || []).length, modUids: new Set((m.modConnectors || []).map(c => c.uid)).size,
+        modEndpointsOk: (m.modCables || []).every(c => (m.modConnectors || []).some(x => x.uid === c.from) && (m.modConnectors || []).some(x => x.uid === c.to)),
+        keyboardOutlines: !!(m.keyboardOutlines && m.keyboardOutlines.left && m.keyboardOutlines.right), powerSwitch: !!(m.powerSwitch && m.powerSwitch.label === 'POWER'), layout: window.__virtual.state.layout, led: window.__virtual.state.led };
     });
-    const expect = { keys: 42, enc: 16, jacks: 10, faders: 2, cables: 8, connectors: 17 };
+    const expect = { keys: 42, enc: 16, jacks: 10, faders: 2, cables: 8, connectors: 17, mods: 10, modConnectors: 20, modCables: 10 };
     for (const k of Object.keys(expect)) if (geo[k] !== expect[k]) fails.push(`${lang}: ${k}=${geo[k]} != ${expect[k]}`);
     if (geo.keyOverlaps !== 0) fails.push(`${lang}: key-overlap audit = ${geo.keyOverlaps} (должно быть 0)`);
     if (!(geo.negOverlaps > 0)) fails.push(`${lang}: negative fixture: sign=-1 overlaps=${geo.negOverlaps} (ожидается > 0)`);
     if (geo.uids !== 17) fails.push(`${lang}: connector uids=${geo.uids} != 17`);
+    if (geo.modUids !== 20) fails.push(`${lang}: modular connector uids=${geo.modUids} != 20`);
+    if (!geo.modEndpointsOk) fails.push(`${lang}: modular cable endpoints не все ссылаются на modConnectors.uid`);
+    if (!geo.keyboardOutlines) fails.push(`${lang}: нет реальных контуров Lapka-42 (keyboardOutlines)`);
+    if (!geo.powerSwitch) fails.push(`${lang}: нет powerSwitch`);
+    if (geo.layout !== 'modules') fails.push(`${lang}: layout=${geo.layout} != modules`);
+    if (!geo.led) fails.push(`${lang}: LED layer off by default`);
     if (geo.rightService !== 2) fails.push(`${lang}: right→CORE proposed harnesses=${geo.rightService} != 2`);
     if (!geo.cableEndpointsOk) fails.push(`${lang}: cable endpoints не все ссылаются на connectors.uid`);
     if (Math.abs(geo.gap - 12) > 0.05) fails.push(`${lang}: зазор PANEL-2 ${geo.gap} мм != 12`);
@@ -82,8 +91,13 @@ function serve() {
     // service view: cards for all 4 boards + B-148 proposal note
     const svc = await p.evaluate(() => { const b = document.getElementById('serviceBox'); return { visible: !!b && getComputedStyle(b).display !== 'none', cards: document.querySelectorAll('#serviceBox .svc').length, text: b ? b.innerText : '' }; });
     if (!svc.visible) fails.push(`${lang}: serviceBox скрыт в ракурсе service`);
-    if (svc.cards !== 4) fails.push(`${lang}: service cards=${svc.cards} != 4`);
-    if (!/CORE-2/.test(svc.text) || !/B-148/.test(svc.text)) fails.push(`${lang}: serviceBox без CORE-2/B-148`);
+    if (svc.cards !== 10) fails.push(`${lang}: modular service cards=${svc.cards} != 10`);
+    if (!/KEY-L/.test(svc.text) || !/CORE-2/.test(svc.text) || !/B-161/.test(svc.text)) fails.push(`${lang}: serviceBox модулей без KEY-L/CORE-2/B-161`);
+    // legacy 4-board layout still available for comparison: 4 cards, B-148 note
+    const legacy = await p.evaluate(() => { window.__virtual.setLayout('legacy'); const b = document.getElementById('serviceBox'); return { layout: window.__virtual.state.layout, cards: document.querySelectorAll('#serviceBox .svc').length, text: b ? b.innerText : '' }; });
+    if (legacy.layout !== 'legacy' || legacy.cards !== 4 || !/B-148/.test(legacy.text)) fails.push(`${lang}: legacy layout: ${JSON.stringify({layout:legacy.layout,cards:legacy.cards,hasB148:/B-148/.test(legacy.text)})}`);
+    await p.evaluate(() => { window.__virtual.setLayout('modules'); });
+    await p.waitForTimeout(150);
     // layer toggles
     const toggles = await p.evaluate(() => {
       window.__virtual.setLabels(false); const l = window.__virtual.state.labels;
@@ -107,5 +121,5 @@ function serve() {
   if (allErrors.length) fails.push('errors: ' + allErrors.slice(0, 6).join(' | '));
   console.log(`\nскриншоты: ${OUT} (${fs.readdirSync(OUT).length} шт.)`);
   if (fails.length) { console.log('FAIL:\n - ' + fails.join('\n - ')); process.exit(1); }
-  console.log('VIRTUAL TEST: PASS (RU/EN, 8 ракурсов, геометрия, 0 пересечений (mesh audit + negative fixture), unique uids, 17 connectors, 8 cables (2 right→CORE), service view, screen, toggles, auto-rotate)');
+  console.log('VIRTUAL TEST: PASS (RU/EN, 8 ракурсов; default modular: 10 boards / 20 connectors / 10 cables / real Lapka-42 outlines / LED / POWER; legacy 4 boards 17/8; service view; screen; toggles; auto-rotate)');
 })().catch((e) => { console.error(e); process.exit(1); });

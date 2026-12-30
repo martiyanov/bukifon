@@ -16,7 +16,7 @@ MAIN/FX). Только после «ок» владельца — заказы. 
 | Что | Где | Статус |
 |---|---|---|
 | Интерактивный viewer (RU/EN) | `docs/virtual/`, `docs/en/virtual/`, `docs/assets/virtual/viewer.js` | ✅ 7 ракурсов: герой/сверху/сзади/платы/разнести/ядро/**связи**; слои: корпус, платы, подписи, кабели, клавиши; экран MAIN/FX |
-| Модель/данные | `docs/assets/virtual/model.json`, `tools/build_virtual_assets.py` | ✅ 42 keys, 16 encoders, 10 jacks, 2 faders, 4 boards, **17 connectors (4 proposed), 8 cables (2 proposed right→CORE), service view** |
+| Модель/данные | `docs/assets/virtual/model.json`, `tools/build_virtual_assets.py` | ✅ 42 keys, 16 encoders, 10 jacks, 2 faders, 4 boards, **v0.70.0: default 10 modules / 20 connectors / 10 cables; legacy 17 connectors / 8 cables; real Lapka-42 outlines; LED/POWER view** |
 | Клавиши | spec `spec/panel-spec-v0.4.json`; viewer ставит `rotation.z = +angle_deg` | ✅ **0 пересечений** (было 32 пары при знаке `-angle_deg`); зазор ≥0.49 мм; аудит `state.keyOverlaps` + `tools/test_virtual.js` |
 | Платы | `mechanical/board-fit/board-spec.json`; `mechanical/stl_v05_B_light/*.stl` | ✅ реальные габариты/положения (CORE 200×108 z22; PWR 90×70 z9.5; PANEL-2 L/R 180×190 z47.2 ∥ панели 8°; зазор 12 мм) |
 | Текстуры плат | `docs/assets/virtual/pcb_*.jpg` (floorplan) | ✅ карта блоков/разъёмов, **случайные «трассы» убраны**; реальная трассировка — после B-09 |

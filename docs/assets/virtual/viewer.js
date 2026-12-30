@@ -15,11 +15,12 @@ const statusEl = el('status');
 
 const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let needsRender = true; const requestRender = () => { needsRender = true; };
-const state = { view: 'hero', caseMode: 0, explode: 0, labels: true, boards: true, ui: true, cables: false, screen: 'main', auto: false, ready: false, hidePanelPCB: false };
+const state = { view: 'hero', caseMode: 0, explode: 0, labels: false, labelMode: 'off', boards: true, ui: true, cables: false, screen: 'main', auto: false, ready: false, hidePanelPCB: false, layout: 'modules', led: true };
 
 let renderer, labelRenderer, scene, camera, controls, root, groups = {}, pcbMats = [], screenMesh, screenTexMain, screenTexFx, keyMat, caseMat, panelMat, labelObjs = [], connLabelObjs = [];
 let exploded = { ui: 0, panelPCB: 0, core: 0, pwr: 0 };
 let baseY = {};
+let DATA = null;
 
 function setStatus(t) { if (statusEl) { statusEl.textContent = t; statusEl.style.display = t ? 'block' : 'none'; } }
 function fail(err) {
@@ -29,16 +30,20 @@ function fail(err) {
 }
 
 function buildServiceBox(data) {
-  const box = el('serviceBox'); if (!box) return;
-  const boards = (data.service && data.service.boards) || [];
+  const box = el('serviceBox'); if (!box || !data) return;
+  const mod = state.layout === 'modules';
+  const boards = mod ? (data.modules || []) : ((data.service && data.service.boards) || []);
+  const cables = mod ? (data.modCables || []) : (data.cables || []);
   let html = `<h3>${L('Сервис: замена плат', 'Service: board swap')}</h3>` +
-    `<p style="margin:4px 0 6px;font-size:12px">${L('Каждая плата — заменяемый модуль: отключить ключёванные жгуты, снять крепёж, вынуть. Пайка пользователю не нужна (жгуты готовые).', 'Every board is a replaceable module: unplug keyed harnesses, remove fasteners, lift it out. No user soldering (harnesses are pre-made).')}</p>`;
+    `<p style="margin:4px 0 6px;font-size:12px">${mod ? L('Модульная компоновка — <b>проект</b>: 10 плат; каждая снимается после отключения своих жгутов (пайка не нужна).', 'Modular layout — a <b>proposal</b>: 10 boards; unplug each harness, then lift the board (no soldering).') : L('Каждая плата — заменяемый модуль: отключить ключёванные жгуты, снять крепёж, вынуть. Пайка пользователю не нужна (жгуты готовые).', 'Every board is a replaceable module: unplug keyed harnesses, remove fasteners, lift it out. No user soldering (harnesses are pre-made).')}</p>`;
   for (const b of boards) {
-    const list = (data.cables || []).filter((c) => String(c.from).startsWith(b.id + ':') || String(c.to).startsWith(b.id + ':'));
+    const list = cables.filter((c) => String(c.from).startsWith(b.id + ':') || String(c.to).startsWith(b.id + ':'));
     const n = list.length, prop = list.some((c) => c.status === 'proposed');
-    html += `<div class="svc"><span><b>${b.name}</b><br><span class="dim" style="font-size:11px">${L(b.what, b.what)}</span></span><span style="white-space:nowrap">${n} ${L('жгут', 'harness')}${n === 1 ? '' : (L('а', 's'))}${prop ? L(' · проект', ' · proposal') : ''}</span></div>`;
+    html += `<div class="svc"><span><b>${b.name}</b>${b.what ? `<br><span class="dim" style="font-size:11px">${L(b.what, b.what)}</span>` : ''}</span><span style="white-space:nowrap">${n} ${L('жгут', 'harness')}${n === 1 ? '' : (L('а', 's'))}${prop ? L(' · проект', ' · proposal') : ''}</span></div>`;
   }
-  html += `<p class="small" style="margin:8px 0 0">${L('B-148: правая PANEL-2 → CORE — <b>2 ключёванных жгута</b> (right→CORE) — сервисный проект, <b>не утверждён</b>; альтернатива — 2 шва right→left. FFC-40 — только LCD; у остальных разъёмов разные pin count/ключи; не путать J14/J16 без префикса платы.', 'B-148: right PANEL-2 → CORE — <b>2 keyed harnesses</b> (right→CORE), a service proposal, <b>not approved</b>; alternative — 2 right→left seams. FFC-40 is LCD only; other connectors use different pin counts/keys; never read J14/J16 without a board prefix.')}</p>`;
+  html += mod
+    ? `<p class="small" style="margin:8px 0 0">${L('KEY-L/KEY-R — реальный контур PCB Lapka-42 (Edge.Cuts), повёрнут на ±18° под наши клавиши. LED 42 per-key + 16 колец — проект B-161 (SK6812MINI-E, лицевая сторона; в оригинале Lapka-42 LED нет → нужна новая ревизия платы). 10 жгутов / 20 разъёмов. CORE-2 — ESP32-P4, не Raspberry Pi (Pico был в CORE-1).', 'KEY-L/KEY-R use the real Lapka-42 PCB outline (Edge.Cuts), rotated ±18° to fit our keys. 42 per-key LEDs + 16 rings are a B-161 proposal (SK6812MINI-E, top side; the original Lapka-42 has no LEDs, so a new PCB revision is required). 10 harnesses / 20 connectors. CORE-2 is ESP32-P4, not Raspberry Pi (Pico was CORE-1).')}</p>`
+    : `<p class="small" style="margin:8px 0 0">${L('B-148: правая PANEL-2 → CORE — <b>2 ключёванных жгута</b> (right→CORE) — сервисный проект, <b>не утверждён</b>; альтернатива — 2 шва right→left. FFC-40 — только LCD; у остальных разъёмов разные pin count/ключи; не путать J14/J16 без префикса платы.', 'B-148: right PANEL-2 → CORE — <b>2 keyed harnesses</b> (right→CORE), a service proposal, <b>not approved</b>; alternative — 2 right→left seams. FFC-40 is LCD only; other connectors use different pin counts/keys; never read J14/J16 without a board prefix.')}</p>`;
   box.innerHTML = html;
 }
 
@@ -46,7 +51,7 @@ async function init() {
   const mres = await fetch(A + 'model.json');
   if (!mres.ok) throw new Error('model.json: HTTP ' + mres.status);
   const data = await mres.json();
-  window.__model = data;
+  window.__model = data; DATA = data;
   buildServiceBox(data);
 
   const SHOT = new URLSearchParams(location.search).has('shot');
@@ -258,10 +263,11 @@ async function init() {
     idc12: L('IDC-12 управление', 'IDC-12 control'),
     proposed: L('⚠ межплатный шов — проект', '⚠ inter-board link — proposal')
   };
-  function makeConnLabel(text, x, y, z, cls, parent) {
-    const d = document.createElement('div'); d.className = 'lbl ' + cls; d.textContent = text;
+  function makeConnLabel(text, short, x, y, z, cls, parent) {
+    const d = document.createElement('div'); d.className = 'lbl ' + cls; d.dataset.full = text; d.dataset.short = short || text; d.textContent = state.labelMode === 'full' ? text : (short || text);
     const o = new CSS2DObject(d); o.position.set(x, y, z); parent.add(o); return o;
   }
+  const SHORT = { lcd: 'P_LCD', dig: 'P_DIG', ana: 'P_ANA', mems: 'P_MEMS', pwr20: 'P_PWR', pwr12: 'P_CTRL', 'right-dig': 'R_DIG', 'right-ana': 'R_ANA' };
   const connById = {}; for (const c of (data.connectors || [])) connById[c.uid || c.id] = c;
   // small connector blocks at the anchor positions
   const connMatMajor = new THREE.MeshStandardMaterial({ color: 0x3a3220, emissive: 0x8a6a25, emissiveIntensity: 0.55, roughness: 0.5, metalness: 0.35 });
@@ -288,16 +294,132 @@ async function init() {
     if (fb && tb) txt = fid + ' (' + fb.board + ') → ' + tid + ' (' + tb.board + ') · ' + txt;
     else txt = fid + ' → ' + tid + ' · ' + txt;
     if (cb.status === 'proposed') txt += L(' · ПРОЕКТ (B-148)', ' · PROPOSAL (B-148)');
-    const lbl = makeConnLabel(txt, mid.x + off[0], mid.y + off[1], mid.z + off[2], 'cable' + (cb.status === 'proposed' ? ' proposed' : ''), groups.connLabels);
+    const shortTxt = cb.short || SHORT[cb.id] || (fid + '→' + tid);
+    const lbl = makeConnLabel(txt, shortTxt, mid.x + off[0], mid.y + off[1], mid.z + off[2], 'cable' + (cb.status === 'proposed' ? ' proposed' : ''), groups.connLabels);
     connLabelObjs.push(lbl);
   }
   groups.cables.visible = false; groups.connLabels.visible = false;
 
+
+  // ===== MODULAR LAYOUT (v0.70.0 proposal): single-function boards; KEY-L/R = real Lapka-42 outline =====
+  groups.modules = new THREE.Group(); root.add(groups.modules);
+  groups.modLabels = new THREE.Group(); root.add(groups.modLabels);
+  groups.modCables = new THREE.Group(); root.add(groups.modCables);
+  groups.modConnLabels = new THREE.Group(); root.add(groups.modConnLabels);
+  const modMatTop = new THREE.MeshStandardMaterial({ color: 0x123c33, roughness: 0.62, metalness: 0.18 });
+  const modEdge = pcbEdgeMat;
+  function moduleTexture(mod) {
+    const c = document.createElement('canvas'); c.width = 512; c.height = Math.max(160, Math.round(512 * mod.h / mod.w));
+    const x = c.getContext('2d');
+    x.fillStyle = '#123a31'; x.fillRect(0, 0, c.width, c.height);
+    x.strokeStyle = '#4d8d7a'; x.lineWidth = 7; x.strokeRect(9, 9, c.width - 18, c.height - 18);
+    x.strokeStyle = 'rgba(160,220,200,.16)'; x.lineWidth = 1;
+    for (let gx = 28; gx < c.width; gx += 22) { x.beginPath(); x.moveTo(gx, 16); x.lineTo(gx, c.height - 16); x.stroke(); }
+    for (let gy = 28; gy < c.height; gy += 22) { x.beginPath(); x.moveTo(16, gy); x.lineTo(c.width - 16, gy); x.stroke(); }
+    x.fillStyle = '#d7f6e8'; x.font = 'bold ' + Math.min(64, c.width / 8) + 'px -apple-system, Arial'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(mod.name, c.width / 2, c.height / 2 - 8);
+    x.fillStyle = '#8bc7b4'; x.font = '22px -apple-system, Arial'; x.fillText(mod.kind.toUpperCase(), c.width / 2, c.height / 2 + 44);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  }
+  function makeModuleBoard(mod) {
+    if (mod.id === 'core' || mod.id === 'pwr') return;
+    const g = new THREE.Group();
+    if (mod.outline && data.keyboardOutlines && data.keyboardOutlines[mod.outline]) {
+      const pts = data.keyboardOutlines[mod.outline].map(([x, y]) => new THREE.Vector2(x, y));
+      const shape = new THREE.Shape(pts);
+      const base = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 1.6, bevelEnabled: false, curveSegments: 1 }), pcbEdgeMat);
+      base.position.z = mod.z - 0.8; base.castShadow = true; base.receiveShadow = true; g.add(base);
+      const topShape = new THREE.ShapeGeometry(shape);
+      const topMat = new THREE.MeshStandardMaterial({ color: 0x123c33, roughness: 0.62, metalness: 0.18, side: THREE.DoubleSide });
+      const top = new THREE.Mesh(topShape, topMat); top.position.z = mod.z + 0.83; top.receiveShadow = true; g.add(top);
+      // board label in the middle of key field
+      label((mod.outline === 'right' ? 'KEY-R' : 'KEY-L') + L(' · Lapka-42 PCB', ' · Lapka-42 PCB'), mod.x + mod.w / 2, mod.y + mod.h / 2 - 6, mod.z + 12, 'blue', groups.modLabels);
+    } else {
+      const base = new THREE.Mesh(new THREE.BoxGeometry(mod.w, mod.h, 1.6), pcbEdgeMat); base.position.z = 0; base.castShadow = true; base.receiveShadow = true; g.add(base);
+      const tex = moduleTexture(mod);
+      const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, metalness: 0.18 });
+      const top = new THREE.Mesh(new THREE.PlaneGeometry(mod.w - 0.6, mod.h - 0.6), mat); top.position.z = 0.83; top.receiveShadow = true; g.add(top);
+      g.position.set(mod.x + mod.w / 2, mod.y + mod.h / 2, mod.z);
+      label(mod.name, mod.x + mod.w / 2, mod.y + mod.h / 2, mod.z + 8, 'blue', groups.modLabels);
+    }
+    groups.modules.add(g);
+    if (mod.outline) g.position.set(0, 0, 0); // outline points are already world
+  }
+  for (const mod of (data.modules || [])) makeModuleBoard(mod);
+
+  // power switch (rear wall, right of the audio row; cutout not in STL yet — B-190)
+  groups.powerSwitch = new THREE.Group(); root.add(groups.powerSwitch);
+  if (data.powerSwitch) {
+    const ps = data.powerSwitch;
+    const swBase = new THREE.Mesh(new THREE.BoxGeometry(17, 3.2, 9), new THREE.MeshStandardMaterial({ color: 0x15181b, roughness: 0.6, metalness: 0.4 }));
+    swBase.position.set(ps.x, ps.y, ps.z); groups.powerSwitch.add(swBase);
+    const swRocker = new THREE.Mesh(new THREE.BoxGeometry(11, 4.4, 6), new THREE.MeshStandardMaterial({ color: 0x9c2a2a, roughness: 0.45, metalness: 0.2, emissive: 0x3a0b0b, emissiveIntensity: 0.35 }));
+    swRocker.position.set(ps.x, ps.y - 1.2, ps.z); groups.powerSwitch.add(swRocker);
+    const pLed = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 1, 16), new THREE.MeshBasicMaterial({ color: 0x63ff9a }));
+    pLed.rotation.x = Math.PI / 2; pLed.position.set(ps.x - 15, ps.y - 1.5, ps.z + 2); groups.powerSwitch.add(pLed);
+    const powerLabel = label(L('POWER — выключатель', 'POWER — on/off switch'), ps.x, ps.y - 9, ps.z + 12, 'accent', groups.powerSwitch); powerLabel.userData = { always: true };
+  }
+
+  // LED proposal layer: 42 per-key + 16 encoder rings (B-161) — project only
+  groups.led = new THREE.Group(); root.add(groups.led);
+  const ledCols = [0x6fe08a, 0xffb454, 0x6fb7ff, 0xc79bff];
+  (data.keys || []).forEach((k, i) => {
+    const d = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.5, 12), new THREE.MeshBasicMaterial({ color: ledCols[i % 4] }));
+    d.position.set(k.x, k.y, 49.3); groups.led.add(d);
+  });
+  (data.encoders || []).forEach((e, i) => {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(6.6, 0.6, 8, 28), new THREE.MeshBasicMaterial({ color: ledCols[i % 4] }));
+    ring.position.set(e.x, e.y, 49.1); groups.led.add(ring);
+  });
+  groups.led.visible = state.led;
+  for (const o of labelObjs) { /* labels are already in labelObjs */ }
+  // labels for LEDs/power are in labelObjs, fine.
+
+  // modular harnesses: 20 connectors / 10 cables
+  function makeModConnector(c) {
+    const dims = { idc26: [13, 5.5, 3.6], idc20: [11, 5.5, 3.6], idc16: [9.5, 5, 3.2], idc12: [7.5, 4.4, 3], ffc40: [9, 5.2, 2.2], fpc: [8, 4.5, 2.2], idc6: [7, 3.2, 2.6] };
+    const [w, d, h] = dims[c.kind] || [8, 4, 3];
+    const g = new THREE.Group();
+    const base = new THREE.Mesh(new THREE.BoxGeometry(w, d, h * 0.55), connMatMinor); base.position.z = h * 0.27; g.add(base);
+    if (c.kind === 'ffc40' || c.kind === 'fpc') {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(w * 0.92, d * 0.86, 1.0), new THREE.MeshStandardMaterial({ color: 0x2a2216, roughness: 0.45, metalness: 0.35, emissive: 0x6b4a1e, emissiveIntensity: 0.35 }));
+      bar.position.z = h * 0.72; g.add(bar);
+      const lock = new THREE.Mesh(new THREE.BoxGeometry(w * 0.95, 1.2, 1.3), connMatMajor); lock.position.set(0, d * 0.48, h * 0.7); g.add(lock);
+    } else {
+      const shroud = new THREE.Mesh(new THREE.BoxGeometry(w * 0.92, d * 1.08, h * 0.75), new THREE.MeshStandardMaterial({ color: 0x363129, roughness: 0.55, metalness: 0.35, emissive: 0x5b4520, emissiveIntensity: 0.3 }));
+      shroud.position.z = h * 0.82; g.add(shroud);
+      const key = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.2, h * 0.45), connMatMajor); key.position.set(w * 0.28, 0, h * 1.1); g.add(key);
+      for (let i = 0; i < Math.min(6, Math.round(w / 2)); i++) { const pin = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.7), connMatMajor); pin.position.set(-w * 0.34 + i * w * 0.12, 0, h * 1.36); g.add(pin); }
+    }
+    g.position.set(c.x, c.y, c.z + (c.board === 'core' || c.board === 'pwr' ? 2.0 : 1.0));
+    return g;
+  }
+  const modConnById = {}; for (const c of (data.modConnectors || [])) modConnById[c.uid] = c;
+  for (const c of (data.modConnectors || [])) groups.modCables.add(makeModConnector(c));
+  const modOff = { kl: [0, 0, 8], kr: [0, 0, 8], el: [16, 4, 8], er: [-16, 4, 8], fad: [22, 0, 8], jacks: [-30, 0, 8], mems: [-20, 8, 8], lcd: [-16, 0, 8], pwr20: [-24, -12, 8], pwr12: [30, 8, 8] };
+  for (const cb of (data.modCables || [])) {
+    const pts = cb.points.map((p) => new THREE.Vector3(p[0], p[1], p[2]));
+    const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.35);
+    const geo = new THREE.TubeGeometry(curve, 40, CABLE_R[cb.kind] || 1.4, 8, false);
+    const col = new THREE.Color(cb.color || '#e8b047');
+    const mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.45, metalness: 0.15, emissive: col.clone().multiplyScalar(0.18) });
+    const mesh = new THREE.Mesh(geo, mat); mesh.renderOrder = 3; groups.modCables.add(mesh);
+    const mid = curve.getPoint(0.5); const fb = modConnById[cb.from], tb = modConnById[cb.to];
+    const fid = fb ? fb.id : cb.from, tid = tb ? tb.id : cb.to;
+    const txt = (fb ? fb.board : '') + ':' + fid + ' → ' + (tb ? tb.board : '') + ':' + tid + ' · ' + (CABLE_NAME[cb.kind] || cb.id);
+    const off = modOff[cb.id] || [0, 12, 8];
+    const lbl = makeConnLabel(txt, cb.short || (fid + '→' + tid), mid.x + off[0], mid.y + off[1], mid.z + off[2], 'cable', groups.modConnLabels);
+    connLabelObjs.push(lbl);
+  }
+  groups.modules.visible = true; groups.modCables.visible = false; groups.modConnLabels.visible = false;
+  // hide legacy panel PCB until setLayout() decides
   // ----- apply modes/views
   setCaseMode(state.caseMode);
   setBoards(state.boards);
   setLabels(state.labels);
+  setLayout(state.layout);
   applyView('hero', true);
+  updateLabelButton();
   state.ready = true; requestRender();
   el('loading')?.classList.add('hidden');
   setStatus('');
@@ -315,9 +437,11 @@ function setCaseMode(mode) {
   syncAria(); requestRender();
 }
 function applyOpacity(mat, o) { if (!mat) return; mat.transparent = o < 1; mat.opacity = o; mat.depthWrite = o > 0.5; mat.needsUpdate = true; }
-function setBoards(on) { state.boards = !!on; for (const k of ['core', 'pwr']) if (groups[k]) groups[k].visible = state.boards; if (groups.panelPCB) groups.panelPCB.visible = state.boards && !state.hidePanelPCB; syncAria(); requestRender(); }
+function setBoards(on) { state.boards = !!on; for (const k of ['core', 'pwr']) if (groups[k]) groups[k].visible = state.boards; if (groups.panelPCB) groups.panelPCB.visible = state.boards && !state.hidePanelPCB && state.layout === 'legacy'; if (groups.modules) groups.modules.visible = state.boards && state.layout === 'modules'; syncAria(); requestRender(); }
 function setUI(on) { state.ui = !!on; if (groups.ui) groups.ui.visible = state.ui && state.caseMode !== 2; syncAria(); requestRender(); }
-function setLabels(on) { state.labels = !!on; for (const o of labelObjs) o.visible = state.labels; if (groups.labels) groups.labels.visible = state.labels; syncConnLabels(); syncAria(); requestRender(); }
+function applyLabelMode() { for (const o of connLabelObjs) { const d = o.element || o; if (d && d.dataset && d.dataset.full) d.textContent = state.labelMode === 'full' ? d.dataset.full : d.dataset.short; } }
+function setLabels(on, mode) { state.labels = !!on; if (on) state.labelMode = mode || (state.labelMode === 'off' ? 'short' : state.labelMode); else state.labelMode = 'off'; for (const o of labelObjs) o.visible = state.labels || !!(o.userData && o.userData.always); if (groups.labels) groups.labels.visible = state.labels; syncConnLabels(); applyLabelMode(); syncAria(); updateLabelButton(); requestRender(); }
+function updateLabelButton() { const b = el('btnLabels'); if (b) b.textContent = state.labelMode === 'full' ? L('Подписи: полно', 'Labels: full') : state.labelMode === 'short' ? L('Подписи: кратко', 'Labels: short') : L('Подписи: выкл', 'Labels: off'); }
 function setExplode(v) {
   state.explode = Math.max(0, Math.min(1, +v || 0)); const e = state.explode;
   if (groups.ui) groups.ui.position.z = 72 * e;
@@ -333,8 +457,11 @@ function setAuto(on) {
   if (el('auto')) el('auto').checked = want;
   syncAria(); requestRender();
 }
-function syncConnLabels() { if (groups.connLabels) groups.connLabels.visible = !!(state.labels && state.cables); }
-function setCables(on) { state.cables = !!on; if (groups.cables) groups.cables.visible = state.cables; syncConnLabels(); syncAria(); requestRender(); }
+function syncConnLabels() { const vis = !!(state.labels && state.cables && state.labelMode !== 'off'); if (groups.connLabels) groups.connLabels.visible = vis && state.layout === 'legacy'; if (groups.modConnLabels) groups.modConnLabels.visible = vis && state.layout === 'modules'; }
+function setCables(on) { state.cables = !!on; if (groups.cables) groups.cables.visible = state.cables && state.layout === 'legacy'; if (groups.modCables) groups.modCables.visible = state.cables && state.layout === 'modules'; syncConnLabels(); syncAria(); requestRender(); }
+function setLed(on) { state.led = !!on; if (groups.led) groups.led.visible = state.led && state.layout === 'modules'; const b = el('btnLed'); if (b) b.textContent = state.led ? L('LED: вкл', 'LED: on') : L('LED: выкл', 'LED: off'); syncAria(); requestRender(); }
+function setLayout(layout) { state.layout = layout === 'legacy' ? 'legacy' : 'modules'; applyView(state.view, true); buildServiceBox(DATA); updateLayoutButton(); setLed(state.led); syncAria(); requestRender(); }
+function updateLayoutButton() { const b = el('btnLayout'); if (b) b.textContent = state.layout === 'modules' ? L('Платы: модули', 'Boards: modules') : L('Платы: 4 (v1.0)', 'Boards: 4 (v1.0)'); }
 function setScreen(name) {
   state.screen = name === 'fx' ? 'fx' : 'main';
   if (screenMesh) { screenMesh.material.map = state.screen === 'fx' ? screenTexFx : screenTexMain; screenMesh.material.needsUpdate = true; }
@@ -343,7 +470,7 @@ function setScreen(name) {
 }
 function syncAria() {
   document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === state.view ? 'true' : 'false'));
-  const map = { btnCase: true, btnLabels: state.labels, btnBoards: state.boards, btnUI: state.ui, btnCables: state.cables };
+  const map = { btnCase: true, btnLabels: state.labels, btnBoards: state.boards, btnUI: state.ui, btnCables: state.cables, btnLed: state.led };
   for (const [id, v] of Object.entries(map)) { const b = el(id); if (b) b.setAttribute('aria-pressed', v === undefined ? 'false' : (id === 'btnCase' ? 'false' : (v ? 'true' : 'false'))); }
 }
 
@@ -351,11 +478,11 @@ const VIEWS = {
   hero: { pos: [-235, -310, 410], target: [178, 105, 40], caseMode: 0, explode: 0, ui: true, boards: true, labels: false, cables: false },
   top: { pos: [190, 105, 900], target: [190, 105, 40], caseMode: 0, explode: 0, ui: true, boards: true, labels: false, cables: false },
   rear: { pos: [560, 560, 380], target: [190, 105, 38], caseMode: 0, explode: 0, ui: true, boards: true, labels: false, cables: false },
-  boards: { pos: [-225, -330, 375], target: [190, 105, 44], caseMode: 1, explode: 0, ui: true, boards: true, labels: true, cables: true },
-  exploded: { pos: [-390, -480, 560], target: [190, 105, 104], caseMode: 0, explode: 1, ui: true, boards: true, labels: true, cables: false },
-  cutaway: { pos: [-150, -235, 235], target: [205, 105, 24], caseMode: 2, explode: 0, ui: false, boards: true, labels: true, cables: true },
-  cables: { pos: [-180, -285, 270], target: [190, 105, 34], caseMode: 1, explode: 0, ui: false, boards: true, labels: true, cables: true },
-  service: { pos: [-170, -300, 300], target: [190, 105, 38], caseMode: 1, explode: 0, ui: false, boards: true, labels: true, cables: true },
+  boards: { pos: [-225, -330, 375], target: [190, 105, 44], caseMode: 1, explode: 0, ui: true, boards: true, labels: false, cables: true },
+  exploded: { pos: [-390, -480, 560], target: [190, 105, 104], caseMode: 0, explode: 1, ui: true, boards: true, labels: false, cables: false },
+  cutaway: { pos: [-150, -235, 235], target: [205, 105, 24], caseMode: 2, explode: 0, ui: false, boards: true, labels: false, cables: true },
+  cables: { pos: [-180, -285, 270], target: [190, 105, 34], caseMode: 1, explode: 0, ui: false, boards: true, labels: false, cables: true },
+  service: { pos: [-170, -300, 300], target: [190, 105, 38], caseMode: 1, explode: 0, ui: false, boards: true, labels: false, cables: true },
 };
 function applyView(name, instant = false) {
   const v = VIEWS[name] || VIEWS.hero; state.view = name;
@@ -387,15 +514,18 @@ function onResize() {
 }
 
 el('btnCase')?.addEventListener('click', () => setCaseMode((state.caseMode + 1) % 3));
-el('btnLabels')?.addEventListener('click', () => setLabels(!state.labels));
+el('btnLabels')?.addEventListener('click', () => { if (!state.labels) setLabels(true, 'short'); else if (state.labelMode === 'short') setLabels(true, 'full'); else setLabels(false); });
+el('btnPanels')?.addEventListener('click', () => { document.body.classList.toggle('panels-hidden'); });
 el('btnBoards')?.addEventListener('click', () => setBoards(!state.boards));
 el('btnUI')?.addEventListener('click', () => setUI(!state.ui));
 el('btnCables')?.addEventListener('click', () => setCables(!state.cables));
+el('btnLed')?.addEventListener('click', () => setLed(!state.led));
+el('btnLayout')?.addEventListener('click', () => setLayout(state.layout === 'modules' ? 'legacy' : 'modules'));
 el('screenSel')?.addEventListener('change', (e) => setScreen(e.target.value));
 el('auto')?.addEventListener('change', (e) => setAuto(e.target.checked));
 el('explode')?.addEventListener('input', (e) => { setExplode(+e.target.value / 100); state.view = 'custom'; document.querySelectorAll('[data-view]').forEach((b) => b.classList.remove('active')); });
 document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => applyView(b.dataset.view)));
 
-window.__virtual = { state, applyView, setCase: (m) => setCaseMode(m), setExplode, setBoards, setUI, setLabels, setCables, setScreen, setAuto, setCamera: (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); }, hideOverlay: (h) => { document.querySelectorAll('.overlay').forEach((e) => (e.style.display = h ? 'none' : '')); } };
+window.__virtual = { state, applyView, setCase: (m) => setCaseMode(m), setExplode, setBoards, setUI, setLabels, setCables, setLayout, setLed, setScreen, setAuto, setCamera: (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); }, hideOverlay: (h) => { document.querySelectorAll('.overlay').forEach((e) => (e.style.display = h ? 'none' : '')); } };
 
 init().catch(fail);

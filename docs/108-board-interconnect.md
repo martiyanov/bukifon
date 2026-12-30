@@ -100,3 +100,22 @@ TPS61088/LMR33630/BQ24074/MAX17048; экран, клавиши, энкодеры
   serviceBox с 4 карточками и B-148-нотой, 0 пересечений клавиш (mesh audit + negative fixture).
 - **3D-модель:** `model.json` (17 connectors, 8 cables, `service`), `viewer.js`, `.blend`/GLB — пересобрать
   при изменении; B-148 остаётся проектом, не электрическим решением.
+
+
+## 8. Модульная компоновка v0.70.0 (проект; default в 3D)
+
+**10 плат / 10 жгутов / 20 разъёмов** (проект, не утверждено): `KEY-L`, `KEY-R` (реальный контур PCB
+Lapka-42, Edge.Cuts; поворот ±18°; x 11…158 / 217…369, y 100…206), `ENC-L`, `ENC-R` (8 энкодеров + LED-кольца),
+`FADER`, `JACKS` (10 CV/GATE), `MEMS`, `LCD-ADP` (FPC-40↔FFC-40), `CORE-2` (ESP32-P4/C6), `PWR-2`.
+- `KEY-L` J1→`CORE:KL` (IDC-16), `KEY-R` J1→`CORE:KR`; `ENC-L`→`CORE:EL`, `ENC-R`→`CORE:ER`; `FADER`→`CORE:FAD`;
+  `JACKS`→`CORE:JACK` (IDC-26); `MEMS`→`CORE:MEMS` (IDC-6); `LCD-ADP`→`CORE:LCD` (FFC-40); `PWR`→`CORE:PWR`,
+  `PWR`→`CORE:CTRL`.
+- **B-148** в этом проекте решается напрямую: правые KEY-R/ENC-R идут в CORE (2 жгута), не через левую;
+  +2 разъёма на CORE. **B-156/B-157/B-09** не пересчитаны; это новая ревизия.
+- **CORE-2 — ESP32-P4, не Raspberry Pi** (Pico был в CORE-1). LED 42 per-key + 16 колец — проект B-161/B-193:
+  оригинальная Lapka-42 без LED; SK6812MINI-E на лицевой стороне; новая ревизия KEY-L/R PCB.
+- **POWER:** тумблер на задней стенке справа (≈X 318, Z 36), рядом USB-C; вырез в B-light STL — B-190.
+- **4-платный legacy** (v0.69.0: 17 разъёмов/8 кабелей) остался переключателем «Платы: модули / 4 (v1.0)»;
+  Blender/GLB сейчас legacy — B-196. Подробно: [docs/115](115-3d-modular-power-flat.md).
+- `test_virtual.js`: RU/EN, 8 ракурсов; default = 10 модулей/20 разъёмов/10 жгутов; real Lapka42 outlines;
+  LED/POWER; legacy 17/8; service cards 10/4; 0 пересечений — PASS.
