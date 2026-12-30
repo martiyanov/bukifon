@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bukifon crowdfunding — an open synthesizer built together</title>
+<meta name="description" content="Prelaunch: how and why we are raising funds for bench hardware, PCB and prototypes of the open Bukifon synthesizer. Draft budget, rewards, platforms, honest risks. No payments yet.">
+<link rel="canonical" href="https://bukifon.com/en/crowdfunding/">
+<link rel="alternate" hreflang="ru" href="https://bukifon.ru/crowdfunding/">
+<link rel="alternate" hreflang="en" href="https://bukifon.com/en/crowdfunding/">
+<meta property="og:title" content="Bukifon: crowdfunding an open synthesizer">
+<meta property="og:description" content="Benches → PWR/P1 → PCB → EVT → pilot. Draft budget $6–8k. Prelaunch; no payments yet.">
+<meta property="og:url" content="https://bukifon.com/en/crowdfunding/">
+<meta property="og:image" content="https://bukifon.ru/assets/panel_ru.jpg">
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+.cfhero{background:linear-gradient(135deg,#1d231f 0%,#1a1a1a 60%);border:1px solid #2e3a31;border-radius:18px;padding:28px 26px;margin:22px 0}
+.pill{display:inline-block;border-radius:999px;padding:4px 12px;font-size:13px;margin:0 6px 8px 0;background:#233024;color:#b9d6b0;border:1px solid #34483a}
+.pill.warn{background:#3a2c1c;color:#f0c27a;border-color:#574326}
+.small{font-size:13px;color:var(--mut)}
+ul.tight li{margin:4px 0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <nav><a href="../">← Bukifon</a><a href="../#help">How to help</a><a href="../#fx">Effects</a><a href="../#docs">Docs</a><a href="https://bukifon.ru/crowdfunding/" hreflang="ru">Русский</a></nav>
+</div></header>
+<main class="wrap">
+<div class="cfhero">
+  <span class="pill warn">PRELAUNCH · no payments yet</span><span class="pill">R&amp;D budget $6–8k · not a product campaign</span><span class="pill">open source hardware</span>
+  <h1>Let's build an open synthesizer together</h1>
+  <p class="sub">Bukifon is a desktop synthesizer, sampler and effects unit that is 3D-printed, assembled from
+  accessible parts and lives in an open repository. Software, schematics and enclosures are ready; what is
+  left is turning them into measured hardware. To do that, we are preparing a crowdfunding campaign.</p>
+  <p><a class="cta" href="#budget">Where the money goes</a>
+     <a class="cta alt" href="#rewards">Rewards</a>
+     <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">Backlog</a></p>
+</div>
+
+<section id="why">
+  <h2>Why raise, and why now</h2>
+  <p>Everything possible without physical hardware is done and verified: 4 enclosures, rev.3 boards
+  (ERC 0/0), PCB rev.1 scaffolds (DRC 0/0), 407 firmware tests, website and demo. What comes next needs
+  <strong>real measurements</strong>: without them we cannot freeze the MCU, route the board or ship v1.0-rc.
+  The project is currently blocked on three owner actions: bench orders (~$800), printing the case and
+  recreating the repository.</p>
+  <div class="grid">
+    <div class="card"><h3>1. Measure</h3><p>PWR bench: 13 measurements (ripple, load-step, thermal, BMS).
+    P1 bench: P4 vs H743 on the same workload; 24-hour soak.</p></div>
+    <div class="card"><h3>2. Route</h3><p>Real footprints (328 simplified → 0), GND pours, a 200×108 board
+    (P4+C6, USB HS, audio), SI/PI/RF review, fab package.</p></div>
+    <div class="card"><h3>3. Build EVT</h3><p>EVT0 (1–2 boards) → fixes → EVT1 (3–5). Bring-up, self-test
+    21/21, 24 h burn-in, 5-person UX test.</p></div>
+  </div>
+  <p class="small">We <strong>do not sell EVT</strong> and do not promise an RC date: per the external review
+  (ChatGPT, 2026-12-26) the realistic horizon is 8–16 weeks given available parts.</p>
+</section>
+
+<section id="budget">
+  <h2>Draft campaign budget</h2>
+  <p><strong>This is the R&amp;D stage budget</strong>, not a production campaign: estimates before purchasing; after
+  the benches and EVT0 we will publish actual receipts. The minimum goal is a measured EVT1. The <strong>product
+  campaign</strong> (device preorders) will be separate — after EVT1 and RFQ: goal = fixed costs + N × landed COGS
+  + tax/fees + warranty + ≥15 % contingency.</p>
+  <table>
+    <tr><th>Item</th><th>Estimate</th><th>Outcome</th></tr>
+    <tr><td>P1 + PWR + LCD benches</td><td><strong>$800</strong></td><td>PWR 13/13, P1 P4 vs H743, MCU freeze</td></tr>
+    <tr><td>PCB rev.1 (5 pcs) + stencil + parts</td><td>$2,000–2,500</td><td>first real board after routing</td></tr>
+    <tr><td>EVT0/EVT1: 5 prototype builds</td><td>$1,200–1,800</td><td>bring-up, self-test, measurements, UX</td></tr>
+    <tr><td>Pre-compliance: ESD/EMC/RF/USB</td><td>$1,000–2,000</td><td>know limits before pilot</td></tr>
+    <tr><td>Logistics, packaging, fees, reserve</td><td>~12–18 %</td><td>delivery and one respin</td></tr>
+    <tr><td><strong>Total</strong></td><td><strong>$6,000–8,000</strong></td><td>measured EVT1 + pilot plan</td></tr>
+  </table>
+  <p class="small">Separately: B-light print 228.9 g (~$42) and repo recreation (free) happen before the campaign.
+  EVT is not for sale; a 10–20 unit pilot follows EVT1.</p>
+</section>
+
+<section id="rewards">
+  <h2>Rewards (preliminary)</h2>
+  <p><strong>Physical rewards only after EVT1</strong>: prices depend on landed COGS, MOQ and tax. The tiers below
+  are discussion guides, not an offer. Before EVT0 there is only development support (credits, dev diary) and
+  the waitlist. STL/schematics are open anyway — we do not sell them as an "exclusive".</p>
+  <table>
+    <tr><th>Tier</th><th>Guide</th><th>Includes</th></tr>
+    <tr><td>Supporter</td><td>$25</td><td>name in README/credits, dev diary, wallpaper/demo pack</td></tr>
+    <tr><td>Builder</td><td>$60</td><td>above + paper kit/STL pack + extended assembly notes</td></tr>
+    <tr><td>Early kit*</td><td>$349–399</td><td>pilot S3/P4 kit — <strong>only after EVT1</strong> (priced from landed COGS)</td></tr>
+    <tr><td>Standard*</td><td>$399–449</td><td>pilot Bukifon P4 — <strong>after EVT1</strong></td></tr>
+    <tr><td>Full / Patron</td><td>$499+ / $1,500</td><td>Full Bundle with cartridges / project support + name on board (by agreement)</td></tr>
+  </table>
+  <p class="small">* Guides, not an offer. Review: pilot $399–449; serial Base target $349, $299 only after cost-down.
+  Product campaign price = landed COGS + tax + fees + warranty + reserve; calculate after RFQ/MOQ.</p>
+</section>
+
+<section id="platforms">
+  <h2>Where we will raise</h2>
+  <table>
+    <tr><th>Platform</th><th>Why</th><th>Status / condition</th></tr>
+    <tr><td><a href="https://planeta.ru/">Planeta.ru</a></td><td>Russian-speaking audience, creative/tech projects, RUB</td><td>Prelaunch: owner account + project page required; fee depends on % raised (15 % at 50–99.9 % per platform rules; verify)</td></tr>
+    <tr><td><a href="https://www.kickstarter.com/">Kickstarter</a></td><td>Global storefront, all-or-nothing</td><td><strong>Not a priority:</strong> Russia is not a creator country; a real foreign entity/residency and bank are needed; creating a US/EU entity just for the campaign is premature</td></tr>
+    <tr><td><a href="https://www.crowdsupply.com/project-submission">Crowd Supply</a></td><td>Hardware focus, accepts projects worldwide, helps with production/logistics</td><td>Apply after EVT0/EVT1; almost always requires a working prototype</td></tr>
+    <tr><td><a href="https://www.indiegogo.com/">Indiegogo</a></td><td>Alternative international platform</td><td><strong>Unconfirmed</strong> until eligibility/KYC/bank are verified</td></tr>
+    <tr><td><a href="https://github.com/sponsors">GitHub Sponsors</a> / <a href="https://opencollective.com/">Open Collective</a></td><td>Ongoing open-source support, no rewards</td><td>Can start immediately if the owner is ready; does not replace the campaign</td></tr>
+    <tr><td><a href="https://boosty.to/">Boosty</a> / Patreon</td><td>Development diary, community subscription</td><td>After campaign launch</td></tr>
+    <tr><td><a href="https://www.tindie.com/">Tindie</a></td><td>Selling finished boards/kits</td><td>After EVT1; not crowdfunding</td></tr>
+  </table>
+  <p class="small"><strong>"Register everywhere" is not worth it</strong> (review 2026-12-26): KYC/tax tails without demand.
+  Sequence: waitlist → Planeta.ru feasibility → EVT0/EVT1 → Crowd Supply application → decide on a foreign
+  entity. Kickstarter is not a priority (Russia is not a creator country); Indiegogo is unconfirmed pending KYC.
+  Accounts, KYC, bank and taxes are the owner's job; the agent has copy, assets, budget and a checklist ready.</p>
+</section>
+
+<section id="timeline">
+  <h2>Campaign plan</h2>
+  <table>
+    <tr><th>Stage</th><th>When</th><th>Outcome</th></tr>
+    <tr><td>0. Benches + body_L + UX test</td><td>now</td><td>PWR 13/13, P1, photos/video, 5 reviews</td></tr>
+    <tr><td>1. MCU freeze + routing</td><td>+2–6 weeks</td><td>PCB rev.1, fab package, SI/PI/RF review</td></tr>
+    <tr><td>2. EVT0 → EVT1</td><td>+4–10 weeks</td><td>working prototype, self-test, measurements</td></tr>
+    <tr><td>3. Prelaunch page</td><td>parallel with EVT</td><td>landing, video, rewards, platform profiles</td></tr>
+    <tr><td>4. Campaign</td><td>after EVT1</td><td>30–45 days, 10–20 unit pilot</td></tr>
+    <tr><td>5. Pilot & delivery</td><td>after campaign</td><td>assembly, tests, shipping, report</td></tr>
+  </table>
+</section>
+
+<section id="risks">
+  <h2>Risks and honesty</h2>
+  <ul class="tight">
+    <li><strong>Hardware:</strong> P4 may fail P1 — then fallback to H743; the board changes, the idea does not.</li>
+    <li><strong>Timeline:</strong> 8–16 weeks to RC is an estimate, not a guarantee; one respin is possible.</li>
+    <li><strong>Money:</strong> the campaign starts only after EVT0, when photos/measurements and a real budget exist.</li>
+    <li><strong>Logistics/payments:</strong> international platforms may be unavailable for RF — hence Planeta.ru + Crowd Supply/entity options.</li>
+    <li><strong>No claims without evidence:</strong> all artifacts and the backlog are public; progress is in CHANGELOG and STATUS.</li>
+  </ul>
+</section>
+
+<section id="help">
+  <h2>You can help right now — without money</h2>
+  <div class="grid">
+    <div class="card"><h3>Engineers</h3><p>Schematic review, footprint/stackup, SI/PI/RF, DSP/FX, routing. Tasks B-44…B-47, B-56… in <a href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">BACKLOG.md</a>.</p></div>
+    <div class="card"><h3>Testers</h3><p>5 blind UX sessions: <a href="https://bukifon.ru/demo/?test=1">/demo/?test=1</a> — 8 tasks, 20 minutes.</p></div>
+    <div class="card"><h3>Designers & translators</h3><p>Icons, themes, covers, EN/DE/中文 translations; campaign visuals.</p></div>
+    <div class="card"><h3>Builders & musicians</h3><p>Print the case, build it, record demos, give honest feedback, test effects.</p></div>
+  </div>
+  <p><a class="cta" href="https://github.com/martiyanov/bukifon/issues">Open an issue / idea</a>
+     <a class="cta alt" href="../#help">All roles and how to start</a>
+     <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">Backlog</a></p>
+</section>
+
+<section id="faq">
+  <h2>Short answers</h2>
+  <h3>Can I send money now?</h3>
+  <p>No. This is a prelaunch: we are preparing pages and a budget, but we do not accept payments before the campaign starts.</p>
+  <h3>Why not Kickstarter right away?</h3>
+  <p>Kickstarter is not open to creators from Russia, and hardware needs a working prototype. Hence Planeta.ru for RF, Crowd Supply/international platforms after EVT and an entity.</p>
+  <h3>Where will the money go?</h3>
+  <p>Benches → PCB/parts → EVT0/EVT1 → pre-compliance → logistics/reserve. Actual receipts will be published.</p>
+  <h3>What do I get as a backer?</h3>
+  <p>Reports, access to artifacts (open anyway), and at higher tiers a pilot kit after EVT1. EVT is not for sale.</p>
+</section>
+</main>
+<footer><div class="wrap">
+  <p>Bukifon · <a href="../">home</a> · <a href="https://github.com/martiyanov/bukifon">GitHub</a> · <a href="https://bukifon.com/">bukifon.com</a> · v0.59.0 · 2026-12-26</p>
+</div></footer>
+</body>
+</html>

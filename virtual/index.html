@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Букифон — 3D-прототип: корпус, платы, разводка, ручки</title>
+<meta name="description" content="Интерактивный 3D-прототип Букифона: корпус flat-light 0°, 42 клавиши Lapka-42, 16 энкодеров, экран 5″, 10 модульных плат; реальные 3D-модели плат и ручек. Утверждение внешнего вида до сборки.">
+<link rel="canonical" href="https://bukifon.ru/virtual/">
+<link rel="alternate" hreflang="ru" href="https://bukifon.ru/virtual/">
+<link rel="alternate" hreflang="en" href="https://bukifon.com/en/virtual/">
+<meta property="og:title" content="Букифон — 3D-прототип (визуальный концепт)">
+<meta property="og:description" content="Посмотрите корпус, платы, разводку и ручки в 3D до заказа железа.">
+<meta property="og:url" content="https://bukifon.ru/virtual/">
+<meta property="og:image" content="https://bukifon.ru/assets/virtual/renders/hero.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎛️</text></svg>">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+html,body{height:100%;margin:0;background:#15171b;color:#eaeaea;overflow:hidden;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif}
+#viewport{position:fixed;inset:0}
+#stage{width:100%;height:100%;display:block;touch-action:none}
+.label-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{background:rgba(13,15,18,.82);border:1px solid #3a3f46;color:#e8e4d8;border-radius:8px;padding:4px 9px;font-size:12px;white-space:nowrap;backdrop-filter:blur(4px);pointer-events:none;transform:translate(-50%,-50%)}
+.lbl.gold{border-color:#6a5a32;color:#f0d59b}.lbl.blue{border-color:#2f4a63;color:#b5d8ff}.lbl.accent{border-color:#6b4a25;color:#ffd39a}.lbl.muted{color:#aab0b6}
+.lbl.conn{font-size:11px;padding:2px 6px;border-color:#7a6030;color:#ffe0a0;background:rgba(20,15,6,.9)}.lbl.conn.major{border-color:#e8b047;color:#fff0c8}.lbl.cable{font-size:11px;padding:2px 6px;border-color:#345660;color:#bfe9f2;background:rgba(8,18,22,.88)}.lbl.proposed{border-color:#ff5ad1;color:#ffd2f3;background:rgba(40,8,30,.92)}
+select{font:inherit;color:#e6e8ea;background:#22262b;border:1px solid #363b42;border-radius:8px;padding:4px 6px}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:linear-gradient(180deg,rgba(12,13,15,.92),rgba(12,13,15,0));pointer-events:none}
+.topbar a,.topbar span{pointer-events:auto}
+.brand{font-weight:800;letter-spacing:.3px}.brand small{font-weight:500;color:#8f969d;margin-left:6px}
+.topnav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}
+.topnav a{color:#cfd3d6;text-decoration:none;border:1px solid #32363c;border-radius:8px;padding:5px 9px;background:rgba(18,20,23,.7)}
+.badge{font-size:12px;color:#ffd39a;border:1px solid #5a4526;background:#251c10;border-radius:999px;padding:3px 9px}
+.panel{position:fixed;z-index:6;background:rgba(16,18,21,.88);border:1px solid #2f3339;border-radius:14px;backdrop-filter:blur(10px);font-size:13px}
+#controls{left:14px;bottom:14px;padding:10px;width:252px}
+#info{right:14px;bottom:14px;padding:10px 12px;width:280px;max-height:55vh;overflow:auto;font-size:12px}
+#controls .row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+button{font:inherit;color:#e6e8ea;background:#22262b;border:1px solid #363b42;border-radius:8px;padding:6px 9px;cursor:pointer}
+button:hover{border-color:#5a6270}button.active{background:#e8b047;color:#161616;border-color:#e8b047;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #ffd39a;outline-offset:2px}
+button.t{font-size:12px}
+input[type=range]{width:100%;accent-color:#e8b047}
+.small{font-size:12px;color:#979ea6} .dim{color:#8d949c}
+#info h3{margin:0 0 4px;font-size:14px;color:#ffd39a} #info ul{margin:4px 0 8px;padding-left:16px} #info li{margin:3px 0}
+#info a{color:#8fc4ef}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+#loading{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#15171b;color:#d7dbe0;font-size:15px;flex-direction:column;gap:10px;text-align:center;padding:20px}
+#loading.hidden{display:none}
+#status{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;background:#2a1c17;border:1px solid #6b4334;color:#ffd2bd;border-radius:12px;padding:12px 16px;max-width:560px;display:none;text-align:center}
+
+#serviceBox{display:none;border-bottom:1px solid #30343a;padding-bottom:8px;margin-bottom:10px}
+#serviceBox h3{margin-bottom:6px}
+.svc{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;border-top:1px solid #262a2f;padding:6px 0;font-size:12px}
+.svc b{color:#ffe0a8}
+
+
+.lbl{font-size:10.5px;padding:2px 6px;max-width:260px;white-space:normal;line-height:1.25;text-align:center}
+.lbl.cable{font-size:9.5px;padding:2px 5px}
+.lbl.conn{font-size:10px;padding:2px 5px}
+#btnPanels{background:rgba(18,20,23,.85);pointer-events:auto}
+body.panels-hidden #controls,body.panels-hidden #info{display:none!important}
+
+@media (max-width:860px){
+ .panel{position:fixed;left:8px;right:8px;width:auto;max-height:34vh;overflow:auto}
+ #controls{top:64px;bottom:auto} #info{bottom:8px;max-height:30vh}
+ .topbar{padding:8px 10px}.brand small{display:none}
+}
+</style>
+</head>
+<body>
+<div id="viewport"><canvas id="stage" aria-label="Трёхмерная модель Букифона: корпус, платы, ручки"></canvas></div>
+<div id="loading">Загрузка 3D-модели…<span class="small">STL корпуса + текстуры плат + three.js</span></div>
+<div id="status"></div>
+<div class="topbar">
+  <div class="brand">БУКИФОН <small>3D-прототип · визуальный концепт</small></div>
+  <div class="topnav"><span class="badge">v0.74.0 · не для заказа</span><a href="../">← сайт</a><a href="../#crowdfunding">краудфандинг</a><a href="../demo/">Демо</a><a href="https://bukifon.com/en/virtual/" hreflang="en">English</a><button id="btnPanels" class="t" title="Скрыть/показать панели">Панели</button></div>
+</div>
+<div class="panel" id="controls">
+  <div class="row"><strong style="width:100%;font-size:12px;color:#979ea6">РАКУРС</strong>
+    <button class="t" data-view="hero" aria-pressed="false" aria-label="Raкурс: герой">Герой</button><button class="t" data-view="top" aria-pressed="false">Сверху</button><button class="t" data-view="rear" aria-pressed="false">Сзади</button><button class="t" data-view="boards" aria-pressed="false">Платы</button><button class="t" data-view="exploded" aria-pressed="false">Разнести</button><button class="t" data-view="cutaway" aria-pressed="false">Ядро</button><button class="t" data-view="cables" aria-pressed="false">Связи</button><button class="t" data-view="service" aria-pressed="false">Сервис</button><button class="t" data-view="bottom" aria-pressed="false">Снизу</button>
+  </div>
+  <div class="row">
+    <button class="t" id="btnCase" aria-pressed="false">Корпус: непрозр.</button><button class="t" id="btnBoards" aria-pressed="false">Платы</button><button class="t" id="btnLabels" aria-pressed="false">Подписи</button><button class="t" id="btnUI" aria-pressed="true">Клавиши</button><button class="t" id="btnCables" aria-pressed="false">Кабели</button>
+  </div>
+  <div class="row" style="align-items:center"><span class="small" style="width:100%">Разнести слои</span><input id="explode" type="range" min="0" max="100" value="0" aria-label="Разнести слои"></div>
+  <div class="row" style="margin-bottom:0"><label class="small"><input type="checkbox" id="auto"> авто-вращение</label></div>
+  <div class="small" style="margin-top:8px">Мышь/палец — вращение · колесо — зум · правая кнопка — сдвиг.</div>
+</div>
+<div class="panel" id="info">
+  <div id="serviceBox"></div>
+  <h3>Что перед вами</h3>
+  <p style="margin:4px 0 6px">flat-light, 380×210×56, <b>0° (без наклона)</b>: <strong>42 клавиши</strong> Lapka-42, <strong>16 энкодеров</strong>, 5″ 800×480, 10 джеков, 2 фейдера, микрофон.</p>
+  <div class="legend"><span><i style="background:#e8b047"></i>CORE-2 · ESP32-P4 · 200×108</span><span><i style="background:#5a9bd8"></i>KEY-L/R · Lapka-42 PCB · ENC-L/R · FADER · JACKS · MEMS · LCD-ADP</span><span><i style="background:#b98a4a"></i>PWR-2 · 90×70</span></div>
+  <p><strong>Платы — реальные 3D-модели из CAD (STEP→GLB), не картинки и не боксы.</strong> Медь/трассы/шелк не показаны (трассировка — B-09/B-191). Корпус — flat-light 0° (56 мм), панель v0.4; <strong>пересечений клавиш 0</strong> (tools/test_virtual.js).</p>
+  <p><strong>Компоновка (проект v0.72.0):</strong> 10 плат — <b>KEY-L / KEY-R</b> (реальная PCB Lapka-42: контур Edge.Cuts, Choc-свитчи, hot-swap, диоды, nice!nano, батарея), <b>ENC-L / ENC-R</b> (16 × EC11E + ручки Ø18×15), <b>FADER</b> (2 × PTA6043 60 мм + колпачки), <b>JACKS</b> (10 × PJ398SM), <b>MEMS</b>, <b>LCD-ADP</b>, <b>CORE-2</b> (ESP32-P4, 200×108), <b>PWR-2</b> (90×70). Реальные 3D-модели — из CAD (KiCad/marbastlib/kiswitch/clacktronics); реконструированы: nice!nano, ручка Ø18×15, PTA6043 (открытых лицензированных моделей нет — см. docs/118). <b>8 жгутов / 16 разъёмов</b>; PWR↔CORE не трассируется. Это <b>проект</b>, не утверждено; спецификация/трассировка/крепёж — B-191, DEC-16.</p>
+  <p><strong>Высоты (обосновано реальными деталями):</strong> KEY-L/R — z=48.9 (плата поднята с 40.2): шток Choc входит в колпачок на 1.7 мм, nice!nano сверху 52.9 &lt; 53.0; ENC-L/R — z=44.2: втулка M7 выходит на панель под гайку, ручки 57.95…72.95; MEMS — 40.2 (выше не даёт джек J01; звуковод — B-207); CORE-2 — z=20.0 (под ним PWR-2 с IDC до 16.68; зазор 0.64 мм; поднять CORE заставила реальная высота PWR); FADER — плата 54×79 (PTA6043 75 мм). <b>Открыто:</b> ход клавиш упирается в панель (нужны колодцы/рамка), у Lapka-42 нет крепёжных M3-отверстий, PWR↔CORE нужен разъём/перекомпоновка — B-191/B-207/B-208/B-210, DEC-16/22/23.</p>
+  <p><strong>Проверено геометрически (`tools/test_3d_assembly.py`):</strong> стык стенок и крышки — контуры совпадают (380×210, R10), контакт 99.9% кромки, зазор 0; все стойки вертикальны; стойки вне нижних компонентов реальных плат; 8 жгутов — 0 пересечений с корпусом/панелью/платами; вырез POWER; корпус 53 + панель 3 = 56. <b>Не проверено:</b> прочность/печать/допуски, трассировка, крепёж KEY (B-191).</p>
+  <p><strong>«Связи»</strong> — 8 жгутов и разъёмы; <b>«Сервис»</b> — карточки замены плат. <b>LED-кольца под ручками убраны</b> (решение владельца, «без них пока»); per-key LED — проект B-161/B-193, в 3D не показан. Кнопка <b>«Снизу»</b> — подписи для сборки снизу.</p>
+  <p><strong>Включение:</strong> тумблер <b>POWER</b> на задней стенке справа, рядом с USB-C (в 3D — красный рокер + зелёный LED); вырез 18×13 в flat-STL есть (B-190).</p>
+  <p><strong>Софт на экране:</strong> на 3D-экране — рендер прошивки UI800, экран <strong>MAIN</strong>. Экран <strong>FX</strong> (8-я вкладка, цифры на выбранном энкодере) проверяется в <a href="../demo/">демо</a>. Это host-рендер; на железе — после P1.</p>
+  <p class="small"><a href="../assets/virtual/renders/hero.jpg">Статичный рендер (flat 0°)</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/118a-real-board-models.md">Реальные модели плат</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/118b-real-knob-models.md">Ручки/энкодеры</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/117-3d-validation.md">3D-аудит</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/108-board-interconnect.md">Карта связей</a></p>
+</div>
+<script type="importmap">{"imports":{"three":"../assets/virtual/vendor/three.module.js"}}</script>
+<script type="module" src="../assets/virtual/viewer.js?v=0.74.0"></script>
+</body>
+</html>

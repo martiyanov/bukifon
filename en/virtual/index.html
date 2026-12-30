@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bukifon — 3D prototype: case, boards, routing, knobs</title>
+<meta name="description" content="Interactive Bukifon 3D prototype: flat-light 0° case, 42 Lapka-42 keys, 16 encoders, 5″ screen, 10 modular boards with real CAD models (boards, knobs, encoders, jacks). Appearance review before building.">
+<link rel="canonical" href="https://bukifon.com/en/virtual/">
+<link rel="alternate" hreflang="ru" href="https://bukifon.ru/virtual/">
+<link rel="alternate" hreflang="en" href="https://bukifon.com/en/virtual/">
+<meta property="og:title" content="Bukifon — 3D prototype (visual concept)">
+<meta property="og:description" content="See the case, boards, concept routing and knobs in 3D before ordering hardware.">
+<meta property="og:url" content="https://bukifon.com/en/virtual/">
+<meta property="og:image" content="https://bukifon.ru/assets/virtual/renders/hero.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎛️</text></svg>">
+<link rel="stylesheet" href="../../assets/site.css">
+<style>
+html,body{height:100%;margin:0;background:#15171b;color:#eaeaea;overflow:hidden;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif}
+#viewport{position:fixed;inset:0}
+#stage{width:100%;height:100%;display:block;touch-action:none}
+.label-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{background:rgba(13,15,18,.82);border:1px solid #3a3f46;color:#e8e4d8;border-radius:8px;padding:4px 9px;font-size:12px;white-space:nowrap;backdrop-filter:blur(4px);pointer-events:none;transform:translate(-50%,-50%)}
+.lbl.gold{border-color:#6a5a32;color:#f0d59b}.lbl.blue{border-color:#2f4a63;color:#b5d8ff}.lbl.accent{border-color:#6b4a25;color:#ffd39a}.lbl.muted{color:#aab0b6}
+.lbl.conn{font-size:11px;padding:2px 6px;border-color:#7a6030;color:#ffe0a0;background:rgba(20,15,6,.9)}.lbl.conn.major{border-color:#e8b047;color:#fff0c8}.lbl.cable{font-size:11px;padding:2px 6px;border-color:#345660;color:#bfe9f2;background:rgba(8,18,22,.88)}.lbl.proposed{border-color:#ff5ad1;color:#ffd2f3;background:rgba(40,8,30,.92)}
+select{font:inherit;color:#e6e8ea;background:#22262b;border:1px solid #363b42;border-radius:8px;padding:4px 6px}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:linear-gradient(180deg,rgba(12,13,15,.92),rgba(12,13,15,0));pointer-events:none}
+.topbar a,.topbar span{pointer-events:auto}
+.brand{font-weight:800;letter-spacing:.3px}.brand small{font-weight:500;color:#8f969d;margin-left:6px}
+.topnav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}
+.topnav a{color:#cfd3d6;text-decoration:none;border:1px solid #32363c;border-radius:8px;padding:5px 9px;background:rgba(18,20,23,.7)}
+.badge{font-size:12px;color:#ffd39a;border:1px solid #5a4526;background:#251c10;border-radius:999px;padding:3px 9px}
+.panel{position:fixed;z-index:6;background:rgba(16,18,21,.88);border:1px solid #2f3339;border-radius:14px;backdrop-filter:blur(10px);font-size:13px}
+#controls{left:14px;bottom:14px;padding:10px;width:252px}
+#info{right:14px;bottom:14px;padding:10px 12px;width:280px;max-height:55vh;overflow:auto;font-size:12px}
+#controls .row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+button{font:inherit;color:#e6e8ea;background:#22262b;border:1px solid #363b42;border-radius:8px;padding:6px 9px;cursor:pointer}
+button:hover{border-color:#5a6270}button.active{background:#e8b047;color:#161616;border-color:#e8b047;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #ffd39a;outline-offset:2px}
+button.t{font-size:12px}
+input[type=range]{width:100%;accent-color:#e8b047}
+.small{font-size:12px;color:#979ea6} .dim{color:#8d949c}
+#info h3{margin:0 0 4px;font-size:14px;color:#ffd39a} #info ul{margin:4px 0 8px;padding-left:16px} #info li{margin:3px 0}
+#info a{color:#8fc4ef}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+#loading{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#15171b;color:#d7dbe0;font-size:15px;flex-direction:column;gap:10px;text-align:center;padding:20px}
+#loading.hidden{display:none}
+#status{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;background:#2a1c17;border:1px solid #6b4334;color:#ffd2bd;border-radius:12px;padding:12px 16px;max-width:560px;display:none;text-align:center}
+
+#serviceBox{display:none;border-bottom:1px solid #30343a;padding-bottom:8px;margin-bottom:10px}
+#serviceBox h3{margin-bottom:6px}
+.svc{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;border-top:1px solid #262a2f;padding:6px 0;font-size:12px}
+.svc b{color:#ffe0a8}
+
+
+.lbl{font-size:10.5px;padding:2px 6px;max-width:260px;white-space:normal;line-height:1.25;text-align:center}
+.lbl.cable{font-size:9.5px;padding:2px 5px}
+.lbl.conn{font-size:10px;padding:2px 5px}
+#btnPanels{background:rgba(18,20,23,.85);pointer-events:auto}
+body.panels-hidden #controls,body.panels-hidden #info{display:none!important}
+
+@media (max-width:860px){
+ .panel{position:fixed;left:8px;right:8px;width:auto;max-height:34vh;overflow:auto}
+ #controls{top:64px;bottom:auto} #info{bottom:8px;max-height:30vh}
+ .topbar{padding:8px 10px}.brand small{display:none}
+}
+</style>
+</head>
+<body>
+<div id="viewport"><canvas id="stage" aria-label="3D model of Bukifon: case, boards, knobs"></canvas></div>
+<div id="loading">Loading 3D model…<span class="small">case STL + board textures + three.js</span></div>
+<div id="status"></div>
+<div class="topbar">
+  <div class="brand">BUKIFON <small>3D prototype · visual concept</small></div>
+  <div class="topnav"><span class="badge">v0.74.0 · not for order</span><a href="../">← site</a><a href="../#crowdfunding">crowdfunding</a><a href="../../demo/?lang=en">Demo</a><a href="https://bukifon.ru/virtual/" hreflang="ru">Русский</a><button id="btnPanels" class="t" title="Hide/show panels">Panels</button></div>
+</div>
+<div class="panel" id="controls">
+  <div class="row"><strong style="width:100%;font-size:12px;color:#979ea6">VIEW</strong>
+    <button class="t" data-view="hero" aria-pressed="false" aria-label="Raкурс: герой">Hero</button><button class="t" data-view="top" aria-pressed="false">Top</button><button class="t" data-view="rear" aria-pressed="false">Rear</button><button class="t" data-view="boards" aria-pressed="false">Boards</button><button class="t" data-view="exploded" aria-pressed="false">Exploded</button><button class="t" data-view="cutaway" aria-pressed="false">Core</button><button class="t" data-view="cables" aria-pressed="false">Wiring</button><button class="t" data-view="service" aria-pressed="false">Service</button><button class="t" data-view="bottom" aria-pressed="false">Bottom</button>
+  </div>
+  <div class="row">
+    <button class="t" id="btnCase" aria-pressed="false">Case: solid</button><button class="t" id="btnBoards" aria-pressed="false">Boards</button><button class="t" id="btnLabels" aria-pressed="false">Labels</button><button class="t" id="btnUI" aria-pressed="true">Keys</button><button class="t" id="btnCables" aria-pressed="false">Cables</button>
+  </div>
+  <div class="row" style="align-items:center"><span class="small" style="width:100%">Explode layers</span><input id="explode" type="range" min="0" max="100" value="0" aria-label="Explode layers"></div>
+  <div class="row" style="margin-bottom:0"><label class="small"><input type="checkbox" id="auto"> auto-rotate</label></div>
+  <div class="small" style="margin-top:8px">Drag — orbit · wheel — zoom · right-drag — pan.</div>
+</div>
+<div class="panel" id="info">
+  <div id="serviceBox"></div>
+  <h3>What you see</h3>
+  <p style="margin:4px 0 6px">flat-light, 380×210×56, <b>0° (flat)</b>: <strong>42 Lapka-42 keys</strong>, <strong>16 encoders</strong>, 5″ 800×480, 10 jacks, 2 faders, microphone.</p>
+  <div class="legend"><span><i style="background:#e8b047"></i>CORE-2 · ESP32-P4 · 200×108</span><span><i style="background:#5a9bd8"></i>KEY-L/R · Lapka-42 PCB · ENC-L/R · FADER · JACKS · MEMS · LCD-ADP</span><span><i style="background:#b98a4a"></i>PWR-2 · 90×70</span></div>
+  <p><strong>Boards are real 3D models from CAD (STEP→GLB), not pictures or boxes.</strong> Copper/traces/silkscreen are not shown (routing — B-09/B-191). Case: flat-light 0° (56 mm), panel v0.4; <strong>key overlaps: 0</strong> (tools/test_virtual.js).</p>
+  <p><strong>Layout (v0.72.0 proposal):</strong> 10 boards — <b>KEY-L / KEY-R</b> (real Lapka-42 PCB: Edge.Cuts, Choc switches, hot-swap, diodes, nice!nano, battery), <b>ENC-L / ENC-R</b> (16 × EC11E + Ø18×15 knobs), <b>FADER</b> (2 × PTA6043 60 mm + caps), <b>JACKS</b> (10 × PJ398SM), <b>MEMS</b>, <b>LCD-ADP</b>, <b>CORE-2</b> (ESP32-P4, 200×108), <b>PWR-2</b> (90×70). Real 3D models come from CAD (KiCad/marbastlib/kiswitch/clacktronics); reconstructed: nice!nano, Ø18×15 knob, PTA6043 (no licensed open models — see docs/118). <b>8 harnesses / 16 connectors</b>; PWR↔CORE is not routed. This is a <b>proposal</b>, not approved; schematic/routing/fasteners — B-191, DEC-16.</p>
+  <p><strong>Heights (justified by real parts):</strong> KEY-L/R — z=48.9 (raised from 40.2): the Choc stem enters the keycap by 1.7 mm, nice!nano top 52.9 &lt; 53.0; ENC-L/R — z=44.2: the M7 bushing reaches the panel under the nut, knobs 57.95…72.95; MEMS — 40.2 (jack J01 prevents raising; sound duct — B-207); CORE-2 — z=20.0 (PWR-2 with IDCs up to 16.68 below it; 0.64 mm clearance; real PWR height forced the raise); FADER — 54×79 board (PTA6043 is 75 mm). <b>Open:</b> key travel hits the panel (wells/frame needed), Lapka-42 has no M3 mounting holes, PWR↔CORE needs a connector/relayout — B-191/B-207/B-208/B-210, DEC-16/22/23.</p>
+  <p><strong>Verified geometrically (`tools/test_3d_assembly.py`):</strong> body/lid seam — contours match (380×210, R10), 99.9% rim contact, zero gap; every standoff is vertical; standoffs clear real bottom components; 8 harnesses — 0 collisions with body/panel/boards; POWER cutout; body 53 + panel 3 = 56. <b>Not verified:</b> strength/print/tolerances, routing, KEY fastening (B-191).</p>
+  <p><strong>“Wiring”</strong> — 8 harnesses and connectors; <b>“Service”</b> — board swap cards. <b>LED rings under knobs are removed</b> (owner decision, “none for now”); per-key LEDs are B-161/B-193, not shown in 3D. The <b>Bottom</b> view shows underside labels for assembly.</p>
+  <p><strong>Power on:</strong> the <b>POWER</b> switch on the rear wall, right side near USB-C (red rocker + green LED in 3D); the 18×13 cutout is in the flat STL (B-190).</p>
+  <p><strong>Software on screen:</strong> a render of the firmware UI800 — the <strong>MAIN</strong> screen. The <strong>FX</strong> screen (8th tab, digits on the selected encoder) is checked in the <a href="../../demo/?lang=en">demo</a>. This is a host render; on hardware — after P1.</p>
+  <h3>What to approve</h3>
+  <ul><li>Case look and proportions</li><li>Placement of knobs, keys, screen, faders, jacks</li><li>Legibility and character of the front panel</li><li>10-board layout: KEY-L/R, ENC-L/R, FADER, JACKS, MEMS, LCD-ADP, CORE-2, PWR-2</li><li><strong>Wiring:</strong> 8 harnesses; PWR↔CORE is an open issue (B-191)</li><li><strong>Service/upgrade:</strong> every board is removable via keyed harnesses (B-185); what else is needed for easy replacement?</li><li><strong>Software:</strong> MAIN (UI800) on the screen; FX — in the <a href="../../demo/?lang=en">demo</a></li></ul>
+  <p class="small">Feedback — via <a href="https://github.com/martiyanov/bukifon/issues">GitHub Issues</a> or <a href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">backlog</a> (B-85…).</p>
+  <p class="small"><a href="../../assets/virtual/renders/hero.jpg">Still render (flat 0°)</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/118a-real-board-models.md">Real board models</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/118b-real-knob-models.md">Knobs/encoders</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/117-3d-validation.md">3D audit</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/108-board-interconnect.md">Wiring map</a></p>
+</div>
+<script type="importmap">{"imports":{"three":"../../assets/virtual/vendor/three.module.js"}}</script>
+<script type="module" src="../../assets/virtual/viewer.js?v=0.74.0"></script>
+</body>
+</html>

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bukifon — open synthesizer, sampler and effects unit in development</title>
+<meta name="description" content="Bukifon is an open-source desktop synthesizer and sampler: 42 Lapka-42 keys, 16 encoders, 5″ display, 10 mini-jacks, 2 faders, 380×210×63 mm 3D-printed case. KiCad schematics, C++ firmware, community modules.">
+<meta name="keywords" content="Bukifon, open source synthesizer, open hardware, sampler, DIY synth, 3D printed synth, Lapka-42, Choc keyboard, RP2040, ESP32-P4, KiCad, MIDI, CV, modular synth, music hardware">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="Bukifon project">
+<link rel="canonical" href="https://bukifon.com/en/">
+<link rel="alternate" hreflang="ru" href="https://bukifon.ru/">
+<link rel="alternate" hreflang="en" href="https://bukifon.com/en/">
+<link rel="alternate" hreflang="x-default" href="https://bukifon.com/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bukifon">
+<meta property="og:title" content="Bukifon — open-source synthesizer and sampler, 3D-printed">
+<meta property="og:description" content="A platform: Digitakt-class sampler + Syntakt-class synth + user modules. 380×210×63 mm, 42 keys, 16 encoders, 5″ display, 10 mini-jacks.">
+<meta property="og:url" content="https://bukifon.com/en/">
+<meta property="og:image" content="https://bukifon.ru/assets/panel-ru.jpg">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bukifon — open-source synthesizer and sampler">
+<meta name="twitter:description" content="42 Lapka-42 keys, 16 encoders, 5″ display, 10 mini-jacks, 3D-printed case. Open hardware and firmware.">
+<meta name="twitter:image" content="https://bukifon.ru/assets/panel-ru.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎛️</text></svg>">
+<style>
+:root{--bg:#141414;--card:#1d1d1d;--fg:#eaeaea;--mut:#9a9a9a;--acc:#e8b047;--acc2:#7fb3d5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif}
+a{color:var(--acc2)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+header{padding:56px 0 28px;border-bottom:1px solid #2a2a2a}
+h1{font-size:clamp(30px,5vw,46px);margin:0 0 8px;letter-spacing:.5px}
+.sub{color:var(--mut);font-size:clamp(16px,2.2vw,20px);margin:0 0 18px}
+.badge{display:inline-block;background:#232323;border:1px solid #333;border-radius:999px;padding:3px 12px;font-size:13px;color:var(--mut);margin:0 8px 8px 0}
+nav a{margin-right:18px;text-decoration:none;font-weight:600}
+section{padding:38px 0;border-bottom:1px solid #232323}
+h2{font-size:clamp(22px,3.2vw,30px);margin:0 0 14px}
+h3{font-size:19px;margin:22px 0 6px}
+p,li{color:#d6d6d6}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--card);border:1px solid #2c2c2c;border-radius:14px;padding:18px}
+.card h3{margin-top:0}
+img{max-width:100%;border-radius:12px;border:1px solid #2c2c2c}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+th,td{border-bottom:1px solid #2c2c2c;padding:8px 10px;text-align:left;font-size:15px}
+th{color:var(--acc)}
+code{background:#242424;padding:2px 6px;border-radius:6px;font-size:14px}
+footer{padding:30px 0 60px;color:var(--mut);font-size:14px}
+.cta{display:inline-block;background:var(--acc);color:#1a1a1a;font-weight:700;padding:12px 22px;border-radius:10px;text-decoration:none;margin:6px 10px 6px 0}
+.cta.alt{background:#2a2a2a;color:var(--fg);border:1px solid #3a3a3a}
+.small{font-size:14px;color:var(--mut)}
+
+@media (max-width:760px){
+  header{padding:10px 12px;flex-wrap:wrap;gap:8px}
+  nav{display:flex;flex-wrap:wrap;gap:6px 12px}
+  nav a{margin-right:0!important;font-size:14px}
+  h1{font-size:clamp(26px,9vw,44px)!important;line-height:1.05}
+  h2{font-size:clamp(20px,6vw,30px)!important}
+  .wrap,main,section{padding-left:12px!important;padding-right:12px!important}
+  .grid,.grid.three,.grid.four{grid-template-columns:1fr!important;display:grid!important}
+  img,.hero-img{max-width:100%!important;height:auto!important}
+  table{display:block;overflow-x:auto;white-space:normal}
+  pre,code{overflow-x:auto;max-width:100%}
+  .cta{display:block;text-align:center}
+  .badge{font-size:12px}
+}
+
+/* ===== 2026-12-26: верхняя панель, hero, статус-полоса ===== */
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:radial-gradient(1100px 600px at 15% -10%,#1b2420 0,#141514 55%,#111211 100%)}
+.sitebar{position:sticky;top:0;z-index:50;padding:0;border-bottom:1px solid #262a27;background:rgba(15,17,16,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.sitebar .bar{display:flex;align-items:center;gap:18px;min-height:54px}
+.brandmark{display:flex;align-items:baseline;gap:8px;font-weight:900;letter-spacing:.12em;color:var(--fg);text-decoration:none;white-space:nowrap}
+.brandmark small{font-weight:500;letter-spacing:0;color:var(--mut);font-size:11px;text-transform:uppercase}
+.mainnav{display:flex;align-items:center;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap!important;min-width:0}
+.mainnav::-webkit-scrollbar{display:none}
+.mainnav a{color:#c9cfca;text-decoration:none;font-weight:600;font-size:14px;padding:8px 11px;border-radius:8px;white-space:nowrap}
+.mainnav a:hover{background:#222723;color:#fff}
+.lang{display:flex;align-items:center;gap:2px;border:1px solid #303632;border-radius:9px;padding:2px;flex:none}
+.lang a{color:#aeb6b0;text-decoration:none;font-size:12px;font-weight:700;padding:4px 8px;border-radius:6px;letter-spacing:.04em}
+.lang a.on{background:var(--acc);color:#1a1a1a}
+.lang a:hover{color:#fff}.lang a.on:hover{color:#1a1a1a}
+.hero{padding:54px 0 26px;border-bottom:1px solid #232323}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:42px;align-items:center}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#a7b3aa;margin:0 0 12px}
+.hero h1{font-size:clamp(46px,7vw,78px);line-height:.98;margin:0 0 16px;letter-spacing:-.02em}
+.hero-lead{font-size:clamp(17px,1.8vw,20px);line-height:1.55;color:#cfd5d0;margin:0 0 22px;max-width:37em}
+.hero-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hero-actions .cta{margin:0}
+.hero-meta{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#9aa49c;margin:16px 0 0}
+.dot{width:7px;height:7px;border-radius:50%;background:#63d18a;display:inline-block;box-shadow:0 0 10px #63d18a99}
+.hero-art{margin:0}
+.hero-art img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:18px;border:1px solid #343a35;box-shadow:0 24px 70px #0009}
+.hero-art a{display:block}
+.hero-art figcaption{font-size:12px;color:#8f9a92;margin-top:10px;text-align:center}
+.status-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:30px}
+.stat{display:block;text-decoration:none;background:#191c19;border:1px solid #2b312c;border-radius:14px;padding:14px 16px;transition:border-color .15s,transform .15s}
+.stat:hover{border-color:#55604f;transform:translateY(-1px)}
+.stat b{display:block;color:var(--fg);font-size:14px;margin-bottom:4px}
+.stat span{display:block;color:#9aa49c;font-size:12.5px;line-height:1.45}
+section{padding:46px 0}
+h2{letter-spacing:-.01em}
+.card{background:#191c19;border-color:#2b312c}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
+@media(max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:26px}
+  .hero{padding:28px 0 20px}
+  .hero h1{font-size:clamp(42px,12vw,64px)}
+  .brandmark small{display:none}
+  .sitebar .bar{gap:10px;min-height:50px}
+  .mainnav a{padding:7px 8px;font-size:13px}
+  .status-strip{grid-template-columns:1fr;margin-top:22px}
+  .hero-actions .cta{flex:1 1 auto}
+}
+@media(max-width:520px){.mainnav{order:3;flex-basis:100%;padding-bottom:4px}.sitebar .bar{flex-wrap:wrap;padding-top:6px;gap:6px}.lang{margin-left:auto}}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Bukifon",
+  "alternateName": "Букифон",
+  "operatingSystem": "Bare metal / RP2040, ESP32-P4 (planned)",
+  "applicationCategory": "MultimediaApplication",
+  "description": "Open-source desktop synthesizer and sampler platform: 42 Lapka-42 keys, 16 encoders, 5-inch display, 10 mini-jacks, 2 faders, 380x210x63 mm 3D-printed case; open KiCad schematics and C++ firmware, user modules.",
+  "url": "https://bukifon.ru/en/",
+  "image": "https://bukifon.ru/assets/panel-ru.jpg",
+  "license": "https://www.cern.ch/ohl",
+  "author": {"@type": "Organization", "name": "Bukifon project", "url": "https://github.com/martiyanov/bukifon"},
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "inLanguage": "en"
+}
+</script>
+</head>
+<body>
+<header class="sitebar"><div class="wrap bar">
+  <a class="brandmark" href="#top" aria-label="Bukifon — home">BUKIFON <small>open synthesizer</small></a>
+  <nav class="mainnav" aria-label="Site sections"><a href="#about">About</a><a href="virtual/">3D</a><a href="../demo/?lang=en">Demo</a><a href="#status">Status</a><a href="#help">Help</a><a href="#docs">Docs</a></nav>
+  <div class="lang" aria-label="Language"><a href="https://bukifon.ru/" hreflang="ru">RU</a><a class="on" href="https://bukifon.com/en/" hreflang="en" aria-current="page">EN</a></div>
+</div></header>
+<section class="hero" id="top"><div class="wrap hero-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">Open hardware · open firmware · 3D printed</p>
+    <h1>Bukifon</h1>
+    <p class="hero-lead">A desktop <strong>synthesizer, sampler and effects unit</strong> you can build yourself. Start by seeing and trying it: <strong>3D model</strong> and <strong>live demo</strong>. Hardware comes after the virtual freeze and approval.</p>
+    <div class="hero-actions"><a class="cta" href="../demo/?lang=en">Try the demo</a><a class="cta alt" href="virtual/">3D prototype</a><a class="cta alt" href="#help">How to help</a></div>
+    <p class="hero-meta"><span class="dot"></span>v0.74.0 · software prototype · hardware not ordered</p>
+  </div>
+  <figure class="hero-art"><a href="virtual/"><img src="../assets/virtual/renders/hero.jpg" alt="Bukifon 3D prototype: flat case, 10 modular boards, Lapka-42 keys, knobs and screen"></a><figcaption>flat-light 0° · 380×210 mm · 10 modular boards · 42 Lapka-42 keys · 16 encoders · 5″ MAIN screen</figcaption></figure>
+</div>
+<div class="wrap status-strip">
+  <a class="stat" href="virtual/"><b>3D prototype</b><span>single MAIN screen · 10 modular boards · 8 harnesses · honest audit</span></a>
+  <a class="stat" href="../demo/?lang=en"><b>Demo</b><span>1:1 top panel · Night · 3 modes · FX: mirrored map</span></a>
+  <a class="stat" href="#status"><b>Hardware</b><span>not ordered · benches ≈ $747 (to pay ≈ $713) · first sound ≈ $148–218</span></a>
+</div></section>
+
+<main class="wrap">
+<section id="virtual">
+  <h2>3D prototype: see it first, build it later</h2>
+  <p>An interactive 3D model of the <strong>flat-light 0°</strong> (380×210×56 mm): the real case (STL), 42 Lapka-42 keys, 16 encoders,
+  a single 5″ screen (MAIN), faders, jacks and <strong>10 modular boards</strong> — KEY-L/R, ENC-L/R, FADER, JACKS, MEMS, LCD-ADP, CORE-2, PWR-2 — with a board/connector map and 8 harnesses. Orbit it, switch “Ghost case”, “Boards”, “Wiring”, “Service”; the screen shows MAIN only (FX is in the demo).</p>
+  <p><a class="cta" href="virtual/">Open the 3D prototype</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/docs/99-virtual-prototype.md">How it is made →</a></p>
+  <p><img src="../assets/virtual/renders/hero.jpg" alt="Bukifon 3D prototype: case, keys, knobs, screen" loading="lazy"></p>
+  <p class="small"><strong>Honest:</strong> the case, keys and layout are real (STL + spec v0.4); key overlaps = 0. Boards are <strong>CAD outlines/parts + reconstructions</strong>; traces/copper are not shown (real routing after B-09/B-191). <strong>8 harnesses are an incomplete assembly</strong> (PWR↔CORE not routed, B-210). Audit: regular run is `audit ok` with <strong>6 known blockers</strong>; `--strict` → <strong>exit 1, acceptance forbidden</strong> (B-207…B-211, B-214). This is a visual concept, not for order.</p>
+</section>
+
+<section id="about">
+  <h2>About</h2>
+  <p><strong>A people's synthesizer</strong> is a requirement, not a slogan: one BOM, one STL set, 1:1 paper templates and SemVer releases, so any workshop can build the same instrument. Open schematics, firmware and geometry — no vendor lock-in, no cloud.</p>
+  <p><strong>Bukifon</strong> is a musical instrument platform built from accessible parts and printed on a
+  regular 3D printer. The idea is to combine three worlds in one enclosure: a <strong>sampler</strong> in the
+  spirit of Elektron Digitakt, a <strong>synthesizer</strong> in the spirit of Elektron Syntakt, and an
+  <strong>open platform</strong> where anyone can write their own modules — software (C++/Lua) and
+  analog (bus cartridges).</p>
+  <p>The project is fully open: KiCad schematics, C++ firmware, parametric mechanics (STL/3MF),
+  documentation and semantic-versioning rules. The name comes from “buki” (the second letter of the
+  Cyrillic alphabet) and Greek <em>φωνή</em> — “sound of letters”, “voice of signs”.</p>
+  <div class="grid">
+    <div class="card"><h3>Ergonomics</h3><p>Two Lapka-42 keyboard halves splayed outward (±18°) with thumb clusters facing the centre, and two 60 mm faders between them. Hands rest like on a console, not on a laptop.</p></div>
+    <div class="card"><h3>Sound</h3><p>4 parts, 8 voices, 4-operator FM, wavetable, ZDF filters, Moog-style ladder (AS3320), Polyvox character, 3D modulation matrix with 16 slots.</p></div>
+    <div class="card"><h3>Sequencer</h3><p>Elektron-style workflow: p-locks, trig conditions, microtiming, sound locks, macros and ctrl-all.</p></div>
+    <div class="card"><h3>RF/display</h3><p>ESP32-P4 + ESP32-C6: Wi-Fi 6/BLE 5.3, RGB565/DSI 800×480, 32 MB PSRAM, USB HS.</p></div><div class="card"><h3>Keyboard &amp; DAW</h3><p>Works as a USB keyboard: 42 Lapka-42 keys as a typing layout with layers, 16 encoders as CC controllers, transport. Plus BLE MIDI and BLE HID.</p></div><div class="card"><h3>Modules</h3><p>26-pin bus for analog cartridges (VCO, filters, PT2399), software modules through an SDK, and swappable input decks: 18 pads or 42 keys.</p></div>
+  </div>
+</section>
+
+
+<section id="goal">
+  <h2>What this site is for</h2>
+  <p><strong>The site explains the Bukifon idea in a minute, honestly shows that the project is in development,
+  and invites you to help build it.</strong> It is not a shop for a finished product — it is an open workshop.</p>
+  <div class="grid">
+    <div class="card"><h3>1. Understand the idea</h3><p>A desktop synthesizer, sampler and effects unit that is 3D-printed, built from accessible parts and never locked in the cloud. 42 Lapka-42 keys, 16 encoders, a 5″ screen, 10 jacks, a microphone.</p></div>
+    <div class="card"><h3>2. See the status</h3><p>Everything possible without hardware is done and verified; v1.0-rc is not released yet — bench orders, printing and measurements are pending. Status, blockers and backlog are public.</p></div>
+    <div class="card"><h3>3. Join in</h3><p>We need electronics engineers, PCB designers, DSP/firmware developers, designers, testers, translators and builders. <strong>Any help is welcome</strong> — even a 20-minute UX test or one issue.</p></div>
+  </div>
+  <p><a class="cta" href="#help">How to help</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon">GitHub</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">Backlog</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/STATUS.md">Status</a></p>
+</section>
+
+<section id="help">
+  <h2>Join in: any help is welcome</h2>
+  <p>The project is open to co-authors. You do not need a team or a ready device: one reviewed schematic,
+  one test, one theme or 20 minutes of a blind test already move things forward. Code, design, schematics
+  and docs are open (CERN-OHL-S / GPL-3.0 / CC-BY-SA).</p>
+  <div class="grid">
+    <div class="card"><h3>Engineers</h3><p>Review power/audio/USB schematics, footprints and stackup, SI/PI/RF, PCB routing, DSP effects. See B-15/B-16/B-44…B-47 and B-56… in the backlog.</p></div>
+    <div class="card"><h3>Developers</h3><p>C++17: engine, sequencer, UI, DSP/FX, module manager. 407 host tests — start without hardware. See B-56… and P1 tasks.</p></div>
+    <div class="card"><h3>Designers</h3><p>Icons, 800×480 themes, campaign covers and banners, 5″ legibility. Send mockups or a PR.</p></div>
+    <div class="card"><h3>Testers</h3><p>Blind UX test: <a href="../demo/?test=1">/demo/?test=1</a> — 7 tasks, ~15 minutes. We need 5 people; results in JSON and notes.</p></div>
+    <div class="card"><h3>Builders</h3><p>Print the flat-light 0° case (56 mm), check fits, assemble, send honest photos and notes. B-light 8° is history. See docs/35 and docs/72.</p></div>
+    <div class="card"><h3>Translators & writers</h3><p>EN/DE/中文, proofreading, press kit, articles, demo tracks, campaign copy.</p></div>
+  </div>
+  <p><strong>How to start:</strong> 1) pick a task in <a href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">BACKLOG.md</a>;
+  2) open an issue or PR on <a href="https://github.com/martiyanov/bukifon/issues">GitHub</a>; 3) say what you take
+  (or ask where to start); 4) the result goes to CHANGELOG and the site. Discussion stays in issues, no closed chats.</p>
+  <p><a class="cta" href="https://github.com/martiyanov/bukifon/issues">Open an issue / idea</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">Backlog</a> <a class="cta alt" href="../demo/?test=1">Take the UX test</a></p>
+</section>
+
+<section id="modes">
+  <h2>Three modes, one enclosure</h2>
+  <table>
+    <tr><th>Mode</th><th>What it does</th></tr>
+    <tr><td><strong>Sampler</strong></td><td>8 tracks (mono/stereo pending benchmark), recording and import via USB-C/SD, slicing, granular, insert FX, p-locks. Digitakt class.</td></tr>
+    <tr><td><strong>Synth</strong></td><td>8-voice FM/wavetable, ZDF filters, analog modules on the bus. Syntakt class.</td></tr>
+    <tr><td><strong>Hybrid</strong></td><td>Samples as synthesis sources; shared sequencer and mod matrix across all modes.</td></tr>
+  </table>
+</section>
+
+<section id="hardware">
+  <h2>Hardware</h2>
+  <p><strong>Case v0.5-B — 8° wedge:</strong> front edge 32 mm, rear 61.5 mm, 29.5 mm rise, R4 chamfer, display at 35° to the panel. Support-free print: 279 g / 18.3 h. Verified with a 1:1 cardboard profile.</p>
+  <p><img src="../assets/panel-ru.jpg" alt="Bukifon panel 380×210 mm: 42 Lapka-42 keys, 16 encoders, 5-inch display, 10 mini-jacks, two faders" loading="lazy"></p>
+  <table>
+    <tr><th>Parameter</th><th>Value</th></tr>
+    <tr><td>Case</td><td>v0.5-B: 380 × 210 × 61.5 mm, <strong>8° wedge</strong> (front 32 / rear 61.5), PETG, support-free; panel splits 193 + 190 mm with a dovetail</td></tr>
+    <tr><td>Keyboard</td><td>2 × 21 = 42 Lapka-42 keys, Choc 18 × 17 mm, halves at ±18°</td></tr>
+    <tr><td>Encoders</td><td>16 × Ø14 mm, two 4 × 2 blocks</td></tr>
+    <tr><td>Display</td><td>5.0″ 800×480, cutout 108 × 64.8 mm, bezel-less</td></tr>
+    <tr><td>Connectors</td><td>10 × 3.5 mm mini-jacks on top, USB-C, MIDI TRS, CV/Gate</td></tr>
+    <tr><td>Audio</td><td>PCM5102A DAC + PCM1808 ADC (sampling input)</td></tr>
+    <tr><td>Power</td><td>1S2P 18650 / LiPo battery, USB-C charging</td></tr>
+    <tr><td>Power</td><td>PWR-2: 1S2P + BMS + MAX17048; +12 V 330 mA, −12 V 95 mA for the module bus, +5 V 1.6 A; fed from BQ24074 OUT/VSYS</td></tr>
+    <tr><td>MCU</td><td>ESP32-S3 (people&rsquo;s version, native Wi-Fi/BT) or ESP32-P4 + ESP32-C6 (Wi-Fi 6 / BLE 5.3)</td></tr><tr><td>USB</td><td>single-port composite: HID keyboard + MIDI + UAC2 + CDC</td></tr>
+  </table>
+  <p><img src="../assets/case-iso.jpg" alt="Bukifon 3D case render: 16 knobs, display, faders, two keyboard halves" loading="lazy"></p>
+  <p><img src="../assets/case-wedge8.jpg" alt="Case v0.5-B: 8-degree wedge, 16 knobs, two Lapka-42 halves" loading="lazy"></p>
+  <p><img src="../assets/profile8.jpg" alt="Case side profile: front 32 mm, rear 61.5 mm, 8-degree slope, R4 chamfer" loading="lazy"></p>
+</section>
+
+<section id="status">
+  <h2>Status (v0.74.0) · 2026-12-30</h2>
+    <ul>
+    <li><strong>In short:</strong> a 3D model, web demo and host firmware exist; <strong>there is no physical instrument yet</strong> — benches are not ordered. Codex acceptance 26.12: 3D and demo <em>accepted with fixes</em>; wiring/B-148 is open; v1.0-rc is not released.</li>
+    <li>✅ <strong>Canon v0.74.0 (30 Dec):</strong> <strong>one display Newhaven NHD-5.0-800480AF-ASXP ×2</strong>; <strong>Night</strong> theme; modes <strong>SYNTH / SAMPLER / EXT MIDI</strong>; faders <strong>TRACK</strong>; <strong>no per-key LEDs</strong>; 3D shows <strong>MAIN</strong> only; <strong>10 modular boards</strong> — the only target architecture; phone-as-screen — <strong>parked</strong>. HotLCD/EJ/DSI removed. Review — docs/reviews/chatgpt-review-2026-12-30-screen-release.md.</li>
+    <li>✅ <strong>3D (v0.74.0):</strong> <strong>flat-light 0° 56 mm</strong>; <strong>10 boards: CAD outlines/parts + reconstructions</strong> (Lapka-42 Choc/hot-swap/nice!nano, CORE-2/PWR-2 rev1, EC11E, PJ398SM) + Ø18×15 knobs; LED rings and per-key LEDs not shown; <strong>8 harnesses / 16 connectors</strong> (PWR↔CORE — incomplete assembly, B-210); seam <strong>99.91%</strong>; 33 standoffs; <strong>0 collisions</strong>; <strong>no false-green audit: `--strict` → exit 1</strong>. <strong>Open:</strong> B-207…B-211 (assembly), B-214 (LCD adapter), B-197 (generator).</li>
+    <li>✅ <strong>demo (v0.74.0):</strong> <strong>the synthesizer top panel, top view, 1:1 with 3D</strong> — 42 Lapka-42 keys, 16 Ø18 encoders, 5″ screen at true scale (+ “Screen large”), 2 faders, 10 jacks, MIC; <strong>knobs turn, keys press, faders move</strong>; <strong>Night, 3 modes, TRACK, no LED</strong>; FX — <strong>mirrored 4×2+4×2 map</strong>, text ≥12 px, BPM/STEP 21 px, clickable tabs; 4 parts×16, GEN, FM, reverb/compressor/delay/drive + EXT FX; UX test RU/EN <strong>7/7</strong> PASS.</li>
+    <li>✅ <strong>firmware:</strong> 417/417 host tests, 8 tabs (incl. FX), 12 tracks, GEN, project v2, self-test 21, SDK v0.2; P4 bin 369,552 B (65 % free); C++ ReverbFx/CompressorFx/processExternal.</li>
+    <li>✅ <strong>boards/cases:</strong> CORE-2/PANEL-2/PWR-2 — PRE-FREEZE (ERC 0/0, 0/6w, 0/0); PCB rev.1 — scaffolds, DRC 0/0, not for order; <strong>case canon — flat-light 0° 56 mm</strong> (body 53 + panel 3); B-light 8° is history.</li>
+    <li>⏳ <strong>Hardware:</strong> full bench ≈$747 (to pay ≈$713); <strong>minimal “first sound” ≈$148–218</strong> (P4 EV + PCM5102A + PCM1808 + display + Corne); budget to EVT0 ≈$3.6–4.6k (estimate). Owner decision needed — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/107-first-sound-decision.md">docs/107</a>.</li>
+    <li>⏳ <strong>Before ordering:</strong> <strong>block M “Assemblable virtual prototype”</strong> — B-197, B-207…B-211, B-214 (LCD adapter for Newhaven; do not order the adapter board before verification); B-160 (approve 3D + software), B-13 (5-person UX test).</li>
+    <li>💡 <strong>LED/phone:</strong> per-key LEDs and the LED language are <strong>out of v1.0</strong> (D-132); phone-as-screen is <strong>parked</strong>; idea/history — docs/110, docs/116, B-161/B-193, B-198…B-202.</li>
+  </ul>
+</section>
+
+
+<section id="fx">
+  <h2>Effects: inside the synth and as an external effects unit</h2>
+  <p>Bukifon is not only a sound source but also <strong>processing</strong>. The firmware already has a global
+  FX chain: <strong>overdrive, ensemble chorus, stereo delay, bitcrush and limiter</strong>. Planned: a minimal
+  pedal-style set — reverb, compressor, 5-band EQ, flanger/phaser and FX presets. We do <strong>not</strong> add
+  a dedicated DSP chip to rev.1: first we measure the ESP32-P4 headroom; if it is not enough, we consider
+  SHARC/Blackfin/Daisy as a co-processor in a later revision.</p>
+  <div class="grid">
+    <div class="card"><h3>Already there</h3><p>Drive (overdrive), Ensemble chorus, stereo delay (up to 1 s), bitcrush, limiter. Parameters live on the FX page and are modulatable.</p></div>
+    <div class="card"><h3>Minimum for v1.1</h3><p>Reverb (Freeverb/plate), compressor, 5-band EQ, flanger; master chain and bypass; FX presets.</p></div>
+    <div class="card"><h3>External input</h3><p>CORE-2 already routes AUDIO IN → PCM1808 → P4 → PCM5102A → LINE/PHONES. What is missing is a live FX mode and bypass — task B-58.</p></div>
+  </div>
+  <p>Why: Zoom MultiStomp uses its own ZFX-IV DSP (32-bit float/fixed, “DSP Full!” when short on cycles);
+  Hologram Microcosm is reported to use an ADSP-BF707 Blackfin. Open ESP32-P4 @360 MHz benchmarks show
+  ~17 % of a core for reverb, ~9.5 % for chorus, ~4 % for delay and ~2.5 % for bitcrusher — headroom for a
+  minimal FX set exists, but it must be measured on our actual project (B-56/B-57).</p>
+  <p><strong>C++ host (v0.62.0):</strong> ReverbFx (Freeverb), CompressorFx (stereo-linked) and <code>Engine::processExternal</code> for AUDIO IN → FX → output. <strong>Firmware UI800 (host, v0.71.0):</strong> the 8th FX tab — 4 shapes/colours, 8 params А–З + macros, digits only on the selected encoder; <strong>417/417 tests</strong>. Remaining: EXT FX on hardware/latency (B-106).</p>
+  <p><strong>Already working in the web demo:</strong> reverb, compressor, delay and drive on the FX page; the <strong>“EXT FX”</strong> button routes microphone/line input through the effects (use headphones!). <strong>Concept FX page:</strong> reverb as “space”, delay as echo bars, drive as a wave shape, compressor as “squeeze”; digits on Shift.</p>
+  <p><img src="../assets/ui-fx.jpg" alt="Demo FX page: reverb, delay, drive, compressor — colour and shape; digits on Shift" loading="lazy"></p>
+  <p><a class="cta" href="../demo/?lang=en">Try FX in the demo</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/docs/96-effects.md">FX research →</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">Tasks B-56… →</a></p>
+</section>
+
+<section id="demo">
+  <h2>Try the interface in your browser</h2>
+  <a href="../demo/" class="hero-link"><img src="../assets/web-demo.jpg" alt="Bukifon web demo: synthesizer top panel — 42 keys, 16 encoders, screen, faders, jacks" class="hero-img" loading="lazy"></a>
+  <p><strong>Interactive demo:</strong> 5 pages incl. a GEN page (prob/euclid/mutate/scale/arp/evolve/seed), 4 parts × 16 steps, 16 encoders, 42 Lapka-42 keys, 2 faders,
+     10 jacks, FM sound and Web MIDI. It is a UI/UX model, not the firmware — but you can feel the workflow now.</p>
+  <p><a class="cta" href="../demo/">Open demo →</a> <a class="cta" href="../demo/?lang=en">Demo in English →</a> <a class="cta" href="../demo/?test=1">Take the UX test (7 tasks) →</a></p>
+</section>
+
+<section id="limitations">
+  <h2>Honest limitations</h2>
+  <p>What the instrument <strong>does not</strong> do in v1.0-rc — before purchase, not after:
+     S3-lite uses an SPI display (10–20 fps partial) and stereo USB instead of 8×8; looper and
+     vocoder are v1.1; the microphone is for ideas/beatbox/vocoder, not studio vocals; battery is
+     an option, not in the first batch; CC p-lock only on external MIDI tracks (1 CC per step);
+     Module API v0 is experimental. Full list — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/76-known-limitations.md">docs/76</a>.</p>
+</section>
+
+<section id="faq">
+  <h2>FAQ</h2>
+  <div class="grid three">
+    <div class="card"><h3>Price?</h3><p>Target: P4 Standard <strong>$299</strong> (Full $399), S3-lite $199. Not on sale yet — pending PWR 13/13, P1, PCB rev.1 (docs/75).</p></div>
+    <div class="card"><h3>Can I build it?</h3><p>Yes: KiCad + C++ + STL + 1:1 paper kit. flat-light 0° 56 mm case; workshops — docs/72.</p></div>
+    <div class="card"><h3>Microphone?</h3><p>Voice recording → pad, beatbox → steps; vocoder v1.1. Hardware mute + LED.</p></div>
+    <div class="card"><h3>P4 or S3?</h3><p>P4 — RGB565/USB HS 8×8; S3-lite — SPI display and stereo USB. Decided after P1 (docs/56).</p></div>
+    <div class="card"><h3>Vs Digitakt/Move?</h3><p>42 keys, 16 encoders, CV/GATE, microphone, open hardware/firmware/STL at $299 (docs/79).</p></div>
+    <div class="card"><h3>How to help?</h3><p>Take the UX test (demo/?test=1), build from the paper kit, propose a module, help with BOM/supply.</p></div>
+  </div>
+  <p><a class="cta" href="https://github.com/martiyanov/bukifon/blob/main/docs/81-faq.md">Full FAQ</a> <a class="cta" href="https://github.com/martiyanov/bukifon/tree/main/docs/press">Press kit</a></p>
+</section>
+
+<section id="build">
+  <h2>Where to build in Russia</h2>
+  <p>Boards and cases can be ordered from local workshops — guide with RFQ template and price ranges:
+     <a href="https://github.com/martiyanov/bukifon/blob/main/docs/72-assembly-workshops.md">docs/72</a>.</p>
+  <div class="grid three">
+    <div class="card"><h3>Moscow</h3><p>Rezonit (Zelenograd, prototypes 2–3 days), A-Contract, Inter-Plata (5–500 boards), NPP Asti (full cycle), Moscow Polytech pilot, <strong>VG-Line</strong> (music gear assembly), Skoltech FabLab; 3D printing — Modelica3D/PIMTEH.</p></div>
+    <div class="card"><h3>St. Petersburg</h3><p>Rezonit SPb (2–3 days), AXIOMA, Erikon (2 SMT lines), FabLab Polytech, LETI center.</p></div>
+    <div class="card"><h3>Nizhny Novgorod</h3><p>TeleREM (SMD/BGA, device assembly, tuning), NPO Promyshlennye Resheniya (boards + assembly).</p></div>
+  </div>
+</section>
+
+<section id="design">
+  <h2>Design: panel concepts & screen themes</h2>
+  <p>One panel — different materials and colours. Below: external design concepts (history).
+     <strong>Canon v0.74.0 — a single screen theme: Night</strong>; the other 800×480 palettes are outside the release configuration (history/research — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/62-screen-palette.md">docs/62</a>).</p>
+  <div class="grid three">
+    <div class="card"><img src="../assets/design-panel-1.jpg" alt="Panel concept: light, red accents" loading="lazy"><h3>Concept A · light</h3><p>Light panel, red accents, dark knobs.</p></div>
+    <div class="card"><img src="../assets/design-panel-2.jpg" alt="Panel concept: beige, amber screen" loading="lazy"><h3>Concept B · beige</h3><p>Beige panel, amber screen, warm character.</p></div>
+    <div class="card"><img src="../assets/design-panel-3.jpg" alt="Panel concept: dark, green screen" loading="lazy"><h3>Concept C · dark</h3><p>Dark panel, phosphor-green screen.</p></div>
+  </div>
+  <h3 style="margin-top:22px">800×480 screen themes: Night is canon; Amber/Phosphor/Cream are history</h3>
+  <div class="grid four">
+    <div class="card"><img src="../assets/ui-theme-night.jpg" alt="Night theme" loading="lazy"><h3>Night</h3></div>
+    <div class="card"><img src="../assets/ui-theme-amber.jpg" alt="Amber theme (history)" loading="lazy"><h3>Amber · history</h3></div>
+    <div class="card"><img src="../assets/ui-theme-green.jpg" alt="Phosphor theme (history)" loading="lazy"><h3>Phosphor · history</h3></div>
+    <div class="card"><img src="../assets/ui-theme-cream.jpg" alt="Cream theme (history)" loading="lazy"><h3>Cream · history</h3></div>
+  </div>
+  <p><a class="cta" href="../demo/">Try themes in the demo →</a></p>
+</section>
+
+
+<section id="crowdfunding">
+  <h2>Crowdfunding: preparing the campaign</h2>
+  <p>Software, schematics and enclosures are ready; turning them into measured hardware needs benches, PCBs
+  and prototypes. We are preparing a campaign on platforms (Planeta.ru, Crowd Supply, and after an entity —
+  Kickstarter/Indiegogo) with an honest budget. <strong>This is a prelaunch: no payments are accepted.</strong></p>
+  <div class="grid">
+    <div class="card"><h3>R&amp;D budget: $6–8k</h3><p>This is the <strong>internal stage budget</strong> (benches $800 → PCB → EVT0/EVT1 → pre-compliance → reserve), not a product campaign. The minimum goal is a measured EVT1.</p></div>
+    <div class="card"><h3>Two campaigns</h3><p><strong>Now</strong> — R&amp;D/patron support (no devices). <strong>After EVT1</strong> — a product campaign: goal = landed COGS + tax + fees + warranty + reserve; the $399–449 pilot price is a guide, not an offer.</p></div>
+    <div class="card"><h3>Honest</h3><p>EVT is not for sale; launch after EVT0; 10–15 interviews and 100–200 waitlist sign-ups first; one respin budgeted; report and refund/defer on delay.</p></div>
+  </div>
+  <p><a class="cta" href="crowdfunding/">Campaign plan: budget, rewards, platforms →</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/docs/97-crowdfunding.md">docs/97 →</a></p>
+  <p class="small">You can help right now without money: engineering review, UX test, design, translations, printing the case. See <a href="#help">How to help</a>.</p>
+</section>
+
+<section id="downloads">
+  <h2>Download</h2>
+  <div class="grid three">
+    <div class="card"><h3>flat-light 0° case</h3><p>STL/3MF, 380×210×56 mm, 33 standoffs, POWER cutout. B-light 8° and other variants are history.</p><a class="cta" href="https://github.com/martiyanov/bukifon/tree/main/mechanical/stl_v05_F_light">STL/3MF →</a></div>
+    <div class="card"><h3>1:1 panel</h3><p>A3 1:1 or 4×A4 tiles (83 cutouts, Lapka-42).</p><a class="cta" href="https://github.com/martiyanov/bukifon/blob/main/renders/templates/bukifon_v04_panel_1to1.pdf">PDF →</a></div>
+    <div class="card"><h3>BOM & firmware</h3><p>BOM-p4.csv, schematics/boards, firmware and SDK sources.</p><a class="cta" href="https://github.com/martiyanov/bukifon/blob/main/BOM-p4.csv">BOM →</a> <a class="cta" href="https://github.com/martiyanov/bukifon/tree/main/firmware">Firmware →</a></div>
+  </div>
+  <p>Quick start — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/77-quick-start.md">docs/77</a>; report — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/90-final-report.md">docs/90</a>; limitations — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/76-known-limitations.md">docs/76</a>.</p>
+</section>
+<section id="cases">
+  <h2>Case variants</h2>
+  <img src="../assets/case-profiles.jpg" alt="Case profiles 0°, 8°, 12°" class="hero-img" loading="lazy">
+  <div class="grid two"><img src="../assets/side-profile-panel.jpg" alt="Side profile: PANEL-2 parallel to panel" loading="lazy"><img src="../assets/rear-ports.jpg" alt="Rear ports" loading="lazy"></div>
+  <p><strong>Canon as of 30 Dec 2026 — flat-light 0° 56 mm</strong> (body 53 + panel 3): 10 modular boards, 33 standoffs, POWER cutout. Earlier: PANEL-2 parallel to the panel (0.00°, 12 mm gap), one v0.4 panel in four cases (history):
+     <strong>A</strong> flat 301 g (desk/studio), <strong>B</strong> 8° wedge 275.5 g,
+     <strong>B-light</strong> 228.9 g / 11.0 h (people's version), <strong>C</strong> 12° 314 g
+     with closed 1S2P bay, folding stand and cable channel. Fitcheck — 0 collisions.</p>
+  <p><a href="https://github.com/martiyanov/bukifon/blob/main/docs/45-case-variants.md">docs/45-case-variants</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/renders/templates/bukifon_assembly_map_1to1.pdf">assembly map</a></p>
+</section>
+
+<section id="modes-showcase">
+  <h2>Four modes — one instrument</h2>
+  <div class="grid">
+    <div class="card"><img src="../assets/ui-synth.jpg" alt="Synth screen: FM parameters" loading="lazy"><h3>Synth</h3><p>FM/wavetable: cutoff, resonance, ADSR — 16 encoders at hand.</p></div>
+    <div class="card"><img src="../assets/ui-sampler.jpg" alt="Sampler screen: grains" loading="lazy"><h3>Sampler</h3><p>Grains, start/end, 8 tracks; samples from SD.</p></div>
+    <div class="card"><img src="../assets/ui-daw.jpg" alt="DAW screen: CC banks" loading="lazy"><h3>DAW</h3><p>16 encoders as CC controllers, banks, transport.</p></div>
+    <div class="card"><img src="../assets/ui-usb_kbd.jpg" alt="USB keyboard screen" loading="lazy"><h3>USB keyboard</h3><p>HID layout with layers; 42 keys as a typing keyboard.</p></div>
+  </div>
+</section>
+
+<section id="kit">
+  <h2>Kits: <strong>P4 Standard $299</strong> · Full Bundle $399</h2>
+  <p>“People’s instrument” is not about cutting controls: it is an honest product BOM and volume purchasing. The kit includes CORE-S3, PANEL-2, simplified PWR-2, a 5″ display, case and fasteners, 42 hot-swap Choc keys, 16 encoders, 2 faders, 10 jacks, CV/GATE, printed knobs and basic keycaps. Options: cartridges, microSD, PSU, battery pack, premium keycaps.</p>
+  <p>The case prints in 11.0 h / 228.9 g. The S3 version uses an SPI display (10–20 fps partial); RGB565/DSI is reserved for the P4 version. Batch 10–25, direct sale, limited DIY/beta. P4 standard ($299) after the P1 benchmark; full ($399) as a cartridge bundle. Details — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/27-costdown.md">docs/27-costdown</a>.</p>
+  <p><a href="https://github.com/martiyanov/bukifon/blob/main/docs/26-p1-bench-kit.md">P1 bench</a> ·
+     <a href="https://github.com/martiyanov/bukifon/blob/main/docs/28-paper-kit.md">1:1 paper kit</a> ·
+     <a href="https://github.com/martiyanov/bukifon/raw/main/renders/templates/bukifon_paperkit_1to1.pdf">paperkit PDF</a></p>
+</section>
+
+<section id="bench">
+  <h2>Benchmark (P1)</h2>
+  <p>The workload is frozen and measured by a portable harness: 8 voices of 4-op FM + 8 granular tracks, PSRAM streaming, 800×480 UI, USB UAC2 8×8. The criterion is <strong>max block ≤ 650 µs</strong> against a 1.333 ms deadline with a 24-hour soak.</p>
+  <p>Host run: worst audio <strong>218 µs</strong> (16.4 % of the deadline), all 7 scenarios PASS, zero allocations in the audio path. Next — the same scenarios on ESP32-P4 and STM32H743 devkits: only they decide the MCU.</p>
+  <p><a href="https://github.com/martiyanov/bukifon/blob/main/docs/05-benchmark-workload.md">Workload freeze</a> ·
+     <a href="https://github.com/martiyanov/bukifon/blob/main/docs/05a-benchmark-howto.md">How to run</a> ·
+     <a href="https://github.com/martiyanov/bukifon/tree/main/firmware/bench">firmware/bench</a></p>
+</section>
+
+<section id="modules">
+  <h2>Modules &amp; SDK</h2>
+  <p>Bukifon is a platform: anyone can write their own module. Three extension kinds:</p>
+  <div class="grid">
+    <div class="card"><h3>Audio-rate (C++)</h3><p>Oscillators, effects, filters inside the audio callback. Module API v0: 10 functions, stack/state/time limits, WCET budget and automatic bypass on overload.</p></div>
+    <div class="card"><h3>Control-rate (Lua)</h3><p>Modulators, macros, sequencer logic — sandboxed with instruction/memory limits.</p></div>
+    <div class="card"><h3>Analog cartridge</h3><p>AS3340 VCO, LM13700/AS3320 filters, PT2399 — on the 26-pin bus, printable enclosure.</p></div>
+  </div>
+  <p><a href="https://github.com/martiyanov/bukifon/blob/main/docs/24-module-sdk.md">SDK: Module API v0</a> ·
+     <a href="https://github.com/martiyanov/bukifon/tree/main/modules">module catalog</a> ·
+     <a href="https://github.com/martiyanov/bukifon/blob/main/tools/validate_module.py">validator</a> ·
+     examples: <code>gain_fx</code> (C++), <code>lfo_module</code> (Lua)</p>
+</section>
+
+<section id="docs">
+  <h2>Documents and files</h2>
+  <ul>
+        <li>✅ <strong>P4 bring-up app</strong>: I2C 8/8, RGB565 patterns, engine bench, MEMS — 330 KB build, 0 warnings (IDF 5.5);</li>
+<li>✅ <strong>microphone implemented</strong>: PANEL-2 rev.3 (ICS-43434, port/grille, mute+LED), CORE-2 rev.3 (I2S1, 3.5 mm jack + MAX9814), firmware — voice recording, beatbox, MIC UI, <strong>311/311 tests</strong>;</li>
+    <li>✅ <strong>voice as input</strong>: microphone (I2S MEMS + 3.5 mm jack), mute+LED, voice→pad, beatbox→steps; vocoder v1.1 (docs/71);</li>
+    <li>✅ <strong>external sequencer</strong>: 8 MIDI tracks (CH/PC/vel/len, CC p-lock), clock in/out, GEN on external — firmware and demo (docs/70);</li>
+    <li><a href="https://github.com/martiyanov/bukifon/blob/main/spec/90-requirements-registry.md">Requirements registry</a> — the single source of truth;</li>
+    <li><a href="https://github.com/martiyanov/bukifon/blob/main/docs/12-roadmap.md">Roadmap P0–P8</a> with numeric exit criteria;</li>
+    <li><a href="https://github.com/martiyanov/bukifon/blob/main/docs/11-esp32-feasibility.md">Feasibility on ESP32</a> — workload math and platform comparison;</li>
+    <li><a href="https://github.com/martiyanov/bukifon/blob/main/docs/04-consultation-gpt.md">GPT consultation</a> and <a href="https://github.com/martiyanov/bukifon/blob/main/docs/03-second-opinion-mcu.md">independent review</a>;</li>
+    <li><a href="https://github.com/martiyanov/bukifon/blob/main/spec/panel-spec-v0.4.json">Machine-readable panel spec (JSON)</a>;</li>
+    <li><a href="https://github.com/martiyanov/bukifon/blob/main/renders/templates/bukifon_v04_panel_1to1.pdf">1:1 panel template (PDF, A3 or 4×A4)</a>;</li>
+    <li><a href="https://github.com/martiyanov/bukifon/tree/main/mechanical/stl_v05_B_light">Case STL/3MF</a>.</li>
+  </ul>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <p>Bukifon is an open project. Hardware and mechanics: CERN-OHL-S-2.0; firmware: GPL-3.0-or-later; documentation: CC BY-SA 4.0. Lapka-42 keyboard attribution — braindefender/lapka-42.</p>
+  <p class="small">Site: <a href="https://bukifon.com/">bukifon.com</a> · <a href="crowdfunding/">Crowdfunding</a> · <a href="https://bukifon.ru/" hreflang="ru">Русская версия</a> · <a href="https://martiyanov.com/">More projects</a></p>
+</div></footer>
+</body>
+</html>

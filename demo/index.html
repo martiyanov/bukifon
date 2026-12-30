@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Букифон — верхняя панель синтезатора (демо)</title>
+<meta name="description" content="Виртуальный Букифон: верхняя панель реального синтезатора — 42 клавиши Lapka-42, 16 энкодеров EC11, экран 5″, 2 фейдера, 10 джеков. Крутилки крутятся, клавиши нажимаются; раскладка 1:1 с 3D-моделью.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎛️</text></svg>">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<link rel="stylesheet" href="demo.css?v=0.74.0">
+</head>
+<body>
+<header class="top">
+  <div class="brand" data-build="0.74.0"><b data-i18n="app.brand">БУКИФОН</b> <span>demo</span></div>
+  <div class="langswitch" id="langSwitch" role="group" aria-label="Язык интерфейса" data-i18n-aria="a11y.langGroup">
+    <button type="button" data-lang="ru" class="active" aria-pressed="true" title="Русский">RU</button>
+    <button type="button" data-lang="en" aria-pressed="false" title="English">EN</button>
+  </div>
+  <nav>
+    <a href="../index.html" data-i18n="nav.site">← сайт</a>
+    <a href="../virtual/" data-i18n="nav.3d">3D-модель</a>
+    <a href="https://github.com/martiyanov/bukifon" rel="noopener">github</a>
+    <a href="https://github.com/martiyanov/bukifon/blob/main/docs/65-ux-patterns.md" rel="noopener">UX</a>
+    <a href="?test=1" data-i18n="nav.test">Тест софта</a>
+    <a href="https://github.com/martiyanov/bukifon/blob/main/docs/114-virtual-test.md" rel="noopener" data-i18n="nav.guide">Чек-лист</a>
+  </nav>
+</header>
+
+<main>
+  <!-- Верхняя панель: 380×210 мм, вид сверху, 1:1 с 3D-моделью (spec/panel-spec-v0.4, flat 0°). -->
+  <div class="deck-scroll">
+    <div class="deck" id="deck" role="application" aria-label="Верхняя панель Букифона" data-i18n-aria="a11y.panelCaption">
+      <div class="jacks" id="jacks" role="group" aria-label="10 джеков" data-i18n-aria="a11y.jacks"></div>
+
+      <div class="encblock" id="knobs" role="group" aria-label="Энкодеры А–З: параметры страницы" data-i18n-aria="a11y.knobsPage"></div>
+      <div class="encblock" id="knobsMacro" role="group" aria-label="Энкодеры И–П: макросы выбранных партий" data-i18n-aria="a11y.knobsMacro"></div>
+
+      <div class="screen-wrap">
+        <canvas id="screen" width="800" height="480" role="img" aria-label="Экран Букифона 800×480" data-i18n-aria="a11y.screen"></canvas>
+        <button type="button" id="zoomClose" class="zoom-close" data-i18n-label="a11y.zoomClose" title="Закрыть крупный экран">×</button>
+      </div>
+
+      <div class="keys lapka left" id="keysLeft" role="group" aria-label="Левая половина клавиатуры" data-i18n-aria="a11y.keysLeft"></div>
+      <div class="keys lapka right" id="keysRight" role="group" aria-label="Правая половина клавиатуры" data-i18n-aria="a11y.keysRight"></div>
+
+      <div class="faders" role="group" aria-label="Фейдеры" data-i18n-aria="a11y.faders">
+        <div class="fader" data-fader="0" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100"><div class="cap"></div><span>F1</span></div>
+        <div class="fader" data-fader="1" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100"><div class="cap"></div><span>F2</span></div>
+      </div>
+
+      <div class="mic-port" aria-hidden="true"><i></i></div>
+      <div class="mic-led" id="micLed" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <div id="zoomBackdrop"></div>
+  <p class="panel-caption" data-i18n="panel.caption">Верхняя панель · 380×210 мм · flat 0° · 1:1 по spec/panel-spec-v0.4 — как в 3D-модели</p>
+
+  <div class="contextbar" id="contextbar" aria-live="polite"></div>
+
+  <!-- Вторичный пульт демо: только то, чего нет на физической панели (транспорт/страницы/режимы). -->
+  <div class="console">
+    <div class="console-main">
+      <span class="grp transport">
+        <button id="btnPlay" class="primary" data-i18n="btn.play" data-i18n-label="a11y.play" title="Играть или остановить секвенсор (SPACE)">ИГРА</button>
+        <button id="btnStop" data-i18n="btn.stop" data-i18n-label="a11y.stop" title="Остановить секвенсор">СТОП</button>
+        <button id="btnRec" class="danger" data-i18n="btn.rec" data-i18n-label="a11y.rec" title="Запись выхода на пэд (Shift+R)">ЗАП</button>
+        <button id="btnHome" data-i18n="btn.home" data-i18n-label="a11y.home" title="Вернуться в MAIN (HOME)">ГЛАВН</button>
+      </span>
+      <span class="grp">
+        <button id="btnMic" data-i18n="btn.mic" data-i18n-label="a11y.mic" title="Включить или выключить микрофон">МИК</button>
+        <button id="btnRecMic" data-i18n="btn.recMic" data-i18n-label="a11y.recMic" title="Запись с микрофона на пэд, до 30 секунд">ЗАП МИК</button>
+        <button id="btnExtFx" data-i18n="btn.extFx" data-i18n-label="a11y.extFx" data-i18n-title="title.extFx" title="Внешний вход (микрофон/линейный) → эффекты → выход; используйте наушники">ВНЕШ. FX</button>
+      </span>
+      <span class="grp">
+        <span class="grp-label" data-i18n="console.pages">Страницы</span>
+        <span class="pagechips" id="pagechips" role="group" aria-label="Страницы параметров" data-i18n-aria="a11y.pages"></span>
+      </span>
+      <button id="btnScreenZoom" data-i18n="console.screenZoom" data-i18n-label="a11y.zoom" title="Открыть экран крупно">Экран крупно</button>
+    </div>
+    <details class="more" id="moreControls">
+      <summary data-i18n="console.more">Демо-настройки</summary>
+      <div class="more-body">
+        <label><span data-i18n="label.bpm">BPM</span> <input id="bpm" type="number" min="40" max="220" value="120" aria-label="Темп, BPM" data-i18n-aria="a11y.bpm"></label>
+        <label><span data-i18n="label.volume">VOL</span> <input id="volume" type="range" min="0" max="100" value="70" aria-label="Громкость" data-i18n-aria="a11y.volume"></label>
+        <label><span data-i18n="label.micGain">УСИЛ MIC</span> <input id="micGain" type="range" min="0" max="200" value="100" aria-label="Усиление микрофона" data-i18n-aria="a11y.micGain"></label>
+        <span class="presetgrp">
+          <select id="presetSel" aria-label="Слот пресета" data-i18n-aria="a11y.preset"></select>
+          <button id="btnPresetSave" data-i18n="btn.save" data-i18n-label="a11y.save" title="Сохранить пресет в слот">СОХР</button>
+          <button id="btnPresetLoad" data-i18n="btn.load" data-i18n-label="a11y.load" title="Загрузить пресет из слота">ЗАГР</button>
+          <button id="btnAB" data-i18n="btn.compare" data-i18n-label="a11y.compare" title="Сравнить A/B паттерна">СРАВН</button>
+        </span>
+        <button id="btnRandom" data-i18n="btn.random" data-i18n-label="a11y.random" title="Случайный паттерн">СЛУЧАЙНЫЙ</button>
+        <button id="btnTransDown" aria-label="Транспонировать вниз на 12 полутонов" data-i18n-label="a11y.transDown">−12</button>
+        <button id="btnTransUp" aria-label="Транспонировать вверх на 12 полутонов" data-i18n-label="a11y.transUp">+12</button>
+        <button id="btnUndo" data-i18n="btn.undo" data-i18n-label="a11y.undo" title="Отменить последнее действие (Ctrl+Z)">ОТМЕНА</button>
+        <button id="btnBeatbox" data-i18n="btn.beatbox" data-i18n-label="a11y.beatbox" title="Битбокс: стучать 4 секунды, удары станут шагами">БИТБОКС→ШАГИ</button>
+        <button id="btnShare" data-i18n="btn.share" data-i18n-label="a11y.share" title="Скопировать ссылку на паттерн">Поделиться</button>
+        <button id="btnTest" style="display:none" data-i18n="btn.copyJson" data-i18n-label="a11y.copyJson" title="Скопировать результаты UX-теста в JSON">COPY JSON</button>
+        <span id="shareState" class="badge" aria-live="polite"></span>
+        <span id="midiState" class="badge" data-i18n="midi.waiting">MIDI: ждём</span>
+      </div>
+    </details>
+  </div>
+  <span id="live" class="sr-only" aria-live="polite"></span>
+</main>
+
+<footer>
+  <p><span data-i18n="footer.before">Это</span> <strong data-i18n="footer.strong">демо интерфейса и звука</strong><span data-i18n="footer.after">, а не прошивка: FM-движок упрощён, сэмплер/DAW схематичны. Реальный инструмент — ESP32-P4, RGB565 800×480, 16 энкодеров EC11, 42 клавиши Lapka-42, 2 фейдера, 10 джеков. UX-исследование и рубрика —</span>
+     <a href="https://github.com/martiyanov/bukifon/blob/main/docs/65-ux-patterns.md">docs/65</a>.</p>
+  <p class="small"><a href="https://martiyanov.com/" data-i18n="footer.more">Другие проекты → martiyanov.com</a></p>
+</footer>
+<script src="demo.js?v=0.74.0"></script>
+<span id="demoBuild" hidden>demo v0.74.0</span>
+</body>
+</html>

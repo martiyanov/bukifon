@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Букифон (Bukifon) — открытый синтезатор, сэмплер и эффектор в разработке</title>
+<meta name="description" content="Букифон — открытый настольный синтезатор, сэмплер и эффектор в разработке: 42 клавиши Lapka-42, 16 энкодеров, 5″, 10 джеков, микрофон, 3D-печать. Схемы и прошивка открыты — присоединяйтесь к разработке или поддержите краудфандинг.">
+<meta name="keywords" content="Букифон, Bukifon, открытый синтезатор, open source synthesizer, сэмплер, sampler, 3D-печать, 3D printed, Lapka-42, Choc, RP2040, ESP32-P4, KiCad, MIDI, CV, модульный синтезатор, DIY synth, открытое железо">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="Bukifon project">
+<link rel="canonical" href="https://bukifon.ru/">
+<link rel="alternate" hreflang="ru" href="https://bukifon.ru/">
+<link rel="alternate" hreflang="en" href="https://bukifon.com/en/">
+<link rel="alternate" hreflang="x-default" href="https://bukifon.com/en/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Букифон / Bukifon">
+<meta property="og:title" content="Букифон (Bukifon) — открытый синтезатор и сэмплер, 3D-печать">
+<meta property="og:description" content="Открытая платформа: сэмплер уровня Digitakt + синтезатор уровня Syntakt + пользовательские модули. 380×210×63 мм, 42 клавиши, 16 энкодеров, экран 5″, 10 mini-jack.">
+<meta property="og:url" content="https://bukifon.ru/">
+<meta property="og:image" content="https://bukifon.ru/assets/panel-ru.jpg">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Букифон (Bukifon) — открытый синтезатор и сэмплер">
+<meta name="twitter:description" content="42 клавиши Lapka-42, 16 энкодеров, экран 5″, 10 mini-jack, корпус 380×210×63 на 3D-принтере. Открытые схемы и прошивка.">
+<meta name="twitter:image" content="https://bukifon.ru/assets/panel-ru.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎛️</text></svg>">
+<style>
+:root{--bg:#141414;--card:#1d1d1d;--fg:#eaeaea;--mut:#9a9a9a;--acc:#e8b047;--acc2:#7fb3d5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif}
+a{color:var(--acc2)}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+header{padding:56px 0 28px;border-bottom:1px solid #2a2a2a}
+h1{font-size:clamp(30px,5vw,46px);margin:0 0 8px;letter-spacing:.5px}
+.sub{color:var(--mut);font-size:clamp(16px,2.2vw,20px);margin:0 0 18px}
+.badge{display:inline-block;background:#232323;border:1px solid #333;border-radius:999px;padding:3px 12px;font-size:13px;color:var(--mut);margin:0 8px 8px 0}
+nav a{margin-right:18px;text-decoration:none;font-weight:600}
+section{padding:38px 0;border-bottom:1px solid #232323}
+h2{font-size:clamp(22px,3.2vw,30px);margin:0 0 14px}
+h3{font-size:19px;margin:22px 0 6px}
+p,li{color:#d6d6d6}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.card{background:var(--card);border:1px solid #2c2c2c;border-radius:14px;padding:18px}
+.card h3{margin-top:0}
+img{max-width:100%;border-radius:12px;border:1px solid #2c2c2c}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+th,td{border-bottom:1px solid #2c2c2c;padding:8px 10px;text-align:left;font-size:15px}
+th{color:var(--acc)}
+code{background:#242424;padding:2px 6px;border-radius:6px;font-size:14px}
+footer{padding:30px 0 60px;color:var(--mut);font-size:14px}
+.cta{display:inline-block;background:var(--acc);color:#1a1a1a;font-weight:700;padding:12px 22px;border-radius:10px;text-decoration:none;margin:6px 10px 6px 0}
+.cta.alt{background:#2a2a2a;color:var(--fg);border:1px solid #3a3a3a}
+.small{font-size:14px;color:var(--mut)}
+
+@media (max-width:760px){
+  header{padding:10px 12px;flex-wrap:wrap;gap:8px}
+  nav{display:flex;flex-wrap:wrap;gap:6px 12px}
+  nav a{margin-right:0!important;font-size:14px}
+  h1{font-size:clamp(26px,9vw,44px)!important;line-height:1.05}
+  h2{font-size:clamp(20px,6vw,30px)!important}
+  .wrap,main,section{padding-left:12px!important;padding-right:12px!important}
+  .grid,.grid.three,.grid.four{grid-template-columns:1fr!important;display:grid!important}
+  img,.hero-img{max-width:100%!important;height:auto!important}
+  table{display:block;overflow-x:auto;white-space:normal}
+  pre,code{overflow-x:auto;max-width:100%}
+  .cta{display:block;text-align:center}
+  .badge{font-size:12px}
+}
+
+/* ===== 2026-12-26: верхняя панель, hero, статус-полоса ===== */
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:radial-gradient(1100px 600px at 15% -10%,#1b2420 0,#141514 55%,#111211 100%)}
+.sitebar{position:sticky;top:0;z-index:50;padding:0;border-bottom:1px solid #262a27;background:rgba(15,17,16,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.sitebar .bar{display:flex;align-items:center;gap:18px;min-height:54px}
+.brandmark{display:flex;align-items:baseline;gap:8px;font-weight:900;letter-spacing:.12em;color:var(--fg);text-decoration:none;white-space:nowrap}
+.brandmark small{font-weight:500;letter-spacing:0;color:var(--mut);font-size:11px;text-transform:uppercase}
+.mainnav{display:flex;align-items:center;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap!important;min-width:0}
+.mainnav::-webkit-scrollbar{display:none}
+.mainnav a{color:#c9cfca;text-decoration:none;font-weight:600;font-size:14px;padding:8px 11px;border-radius:8px;white-space:nowrap}
+.mainnav a:hover{background:#222723;color:#fff}
+.lang{display:flex;align-items:center;gap:2px;border:1px solid #303632;border-radius:9px;padding:2px;flex:none}
+.lang a{color:#aeb6b0;text-decoration:none;font-size:12px;font-weight:700;padding:4px 8px;border-radius:6px;letter-spacing:.04em}
+.lang a.on{background:var(--acc);color:#1a1a1a}
+.lang a:hover{color:#fff}.lang a.on:hover{color:#1a1a1a}
+.hero{padding:54px 0 26px;border-bottom:1px solid #232323}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:42px;align-items:center}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#a7b3aa;margin:0 0 12px}
+.hero h1{font-size:clamp(46px,7vw,78px);line-height:.98;margin:0 0 16px;letter-spacing:-.02em}
+.hero-lead{font-size:clamp(17px,1.8vw,20px);line-height:1.55;color:#cfd5d0;margin:0 0 22px;max-width:37em}
+.hero-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hero-actions .cta{margin:0}
+.hero-meta{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#9aa49c;margin:16px 0 0}
+.dot{width:7px;height:7px;border-radius:50%;background:#63d18a;display:inline-block;box-shadow:0 0 10px #63d18a99}
+.hero-art{margin:0}
+.hero-art img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:18px;border:1px solid #343a35;box-shadow:0 24px 70px #0009}
+.hero-art a{display:block}
+.hero-art figcaption{font-size:12px;color:#8f9a92;margin-top:10px;text-align:center}
+.status-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:30px}
+.stat{display:block;text-decoration:none;background:#191c19;border:1px solid #2b312c;border-radius:14px;padding:14px 16px;transition:border-color .15s,transform .15s}
+.stat:hover{border-color:#55604f;transform:translateY(-1px)}
+.stat b{display:block;color:var(--fg);font-size:14px;margin-bottom:4px}
+.stat span{display:block;color:#9aa49c;font-size:12.5px;line-height:1.45}
+section{padding:46px 0}
+h2{letter-spacing:-.01em}
+.card{background:#191c19;border-color:#2b312c}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
+@media(max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:26px}
+  .hero{padding:28px 0 20px}
+  .hero h1{font-size:clamp(42px,12vw,64px)}
+  .brandmark small{display:none}
+  .sitebar .bar{gap:10px;min-height:50px}
+  .mainnav a{padding:7px 8px;font-size:13px}
+  .status-strip{grid-template-columns:1fr;margin-top:22px}
+  .hero-actions .cta{flex:1 1 auto}
+}
+@media(max-width:520px){.mainnav{order:3;flex-basis:100%;padding-bottom:4px}.sitebar .bar{flex-wrap:wrap;padding-top:6px;gap:6px}.lang{margin-left:auto}}
+
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Букифон (Bukifon)",
+  "alternateName": "Bukifon",
+  "operatingSystem": "Bare metal / RP2040, ESP32-P4 (план)",
+  "applicationCategory": "MultimediaApplication",
+  "description": "Открытая платформа настольного синтезатора и сэмплера: 42 клавиши Lapka-42, 16 энкодеров, экран 5\", 10 mini-jack, 2 фейдера, корпус 380×210×63 мм на 3D-принтере; открытые схемы KiCad и прошивка C++, пользовательские модули.",
+  "url": "https://bukifon.ru/",
+  "image": "https://bukifon.ru/assets/panel-ru.jpg",
+  "license": "https://www.cern.ch/ohl",
+  "author": {"@type": "Organization", "name": "Bukifon project", "url": "https://github.com/martiyanov/bukifon"},
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "inLanguage": "ru"
+}
+</script>
+</head>
+<body>
+<header class="sitebar"><div class="wrap bar">
+  <a class="brandmark" href="#top" aria-label="Букифон — на главную">БУКИФОН <small>открытый синтезатор</small></a>
+  <nav class="mainnav" aria-label="Разделы сайта"><a href="#about">О проекте</a><a href="virtual/">3D</a><a href="#demo">Демо</a><a href="#status">Статус</a><a href="#help">Помочь</a><a href="#docs">Документы</a></nav>
+  <div class="lang" aria-label="Язык"><a class="on" href="https://bukifon.ru/" hreflang="ru" aria-current="page">RU</a><a href="https://bukifon.com/en/" hreflang="en">EN</a></div>
+</div></header>
+<section class="hero" id="top"><div class="wrap hero-grid">
+  <div class="hero-copy">
+    <p class="eyebrow">Открытое железо · открытая прошивка · 3D-печать</p>
+    <h1>Букифон</h1>
+    <p class="hero-lead">Настольный <strong>синтезатор, сэмплер и эффектор</strong>, который можно собрать самому. Сначала — увидеть и потрогать: <strong>3D-модель</strong> и <strong>живое демо</strong>. Железо — после виртуального freeze и утверждения.</p>
+    <div class="hero-actions"><a class="cta" href="demo/?lang=ru">Смотреть демо</a><a class="cta alt" href="virtual/">3D-прототип</a><a class="cta alt" href="#help">Как помочь</a></div>
+    <p class="hero-meta"><span class="dot"></span>v0.74.0 · софт-прототип · железо не заказано</p>
+  </div>
+  <figure class="hero-art"><a href="virtual/"><img src="assets/virtual/renders/hero.jpg" alt="3D-прототип Букифона: плоский корпус, 10 модульных плат, клавиши Lapka-42, ручки и экран"></a><figcaption>flat-light 0° · 380×210 мм · 10 модульных плат · 42 клавиши Lapka-42 · 16 энкодеров · 5″ экран MAIN</figcaption></figure>
+</div>
+<div class="wrap status-strip">
+  <a class="stat" href="virtual/"><b>3D-прототип</b><span>один экран MAIN · 10 модульных плат · 8 жгутов · честный аудит</span></a>
+  <a class="stat" href="demo/?lang=ru"><b>Демо</b><span>верхняя панель 1:1 · Night · 3 режима · FX: зеркальная карта</span></a>
+  <a class="stat" href="#status"><b>Железо</b><span>не заказано · стенды ≈ $747 (к оплате ≈ $713) · первый звук ≈ $148–218</span></a>
+</div></section>
+
+<main class="wrap">
+<section id="virtual">
+  <h2>3D-прототип: сначала увидеть, потом собирать</h2>
+  <p>Интерактивная 3D-модель <strong>flat-light 0°</strong> (380×210×56 мм): настоящий корпус (STL), 42 клавиши Lapka-42, 16 энкодеров,
+  один экран 5″ (MAIN), фейдеры, джеки и <strong>10 модульных плат</strong> — KEY-L/R, ENC-L/R, FADER, JACKS, MEMS, LCD-ADP, CORE-2, PWR-2 — с картой
+  блоков/разъёмов и 8 жгутами. Вращайте, включайте «Прозрачный корпус», «Платы», «Связи», «Сервис»; на экране — только MAIN (FX — в демо).</p>
+  <p><a class="cta" href="virtual/">Открыть 3D-прототип</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/docs/99-virtual-prototype.md">Как сделано →</a></p>
+  <p><img src="assets/virtual/renders/hero.jpg" alt="3D-прототип Букифона: корпус, клавиши, ручки, экран" loading="lazy"></p>
+  <p class="small"><strong>Честно:</strong> корпус, клавиши и раскладка — настоящие (STL + spec v0.4); пересечений клавиш 0. Платы — <strong>CAD-контуры/детали + реконструкции</strong>, трассы/медь не показаны (реальная разводка — после B-09/B-191). <strong>8 жгутов — незавершённая сборка</strong> (PWR↔CORE не трассирован, B-210). Аудит: обычный прогон — `audit ok`, но <strong>6 известных блокеров</strong>; `--strict` → <strong>exit 1, приёмка запрещена</strong> (B-207…B-211, B-214).</p>
+  Модель — визуальный концепт, не для заказа.</p>
+</section>
+
+<section id="about">
+  <h2>О проекте</h2>
+  <p><strong>Народный синтезатор</strong> — не лозунг, а требование к конструкции: один BOM, один набор STL, печатные шаблоны 1:1 и версии по SemVer, чтобы любой мастер или кружок мог собрать такой же инструмент. Открытые схемы, прошивка и геометрия — без заложников и облаков.</p>
+  <p><strong>Букифон</strong> — это музыкальный инструмент-платформа, который собирается из доступных
+  компонентов и печатается на обычном 3D-принтере. Идея в том, чтобы в одном корпусе совместить три
+  мира: <strong>сэмплер</strong> в духе Elektron Digitakt, <strong>синтезатор</strong> в духе Elektron
+  Syntakt и <strong>открытую платформу</strong>, для которой любой может писать свои модули —
+  программные (C++/Lua) и аналоговые (картриджи на шине).</p>
+  <p>Проект полностью открыт: схемы в KiCad, прошивка на C++, параметрическая механика (STL/3MF),
+  документация и правила версионирования. Название — от «буки» (вторая буква кириллицы) и греч.
+  <em>φωνή</em> — «звук букв», «голос знаков».</p>
+  <div class="grid">
+    <div class="card"><h3>Эргономика</h3><p>Две половины клавиатуры Lapka-42 развёрнуты наружу (±18°), тамбы смотрят к центру, между ними — два 60-мм фейдера. Руки лежат как на пульте, а не на ноутбуке.</p></div>
+    <div class="card"><h3>Звук</h3><p>4 части, 8 голосов, 4-операторный FM, wavetable, ZDF-фильтры, лестница Муга (AS3320), характер Поливокса, 3D-мод-матрица на 16 слотов.</p></div>
+    <div class="card"><h3>Секвенсор</h3><p>Воркфлоу Elektron: p-locks, условия триггеров, микротайминг, звуковые локи, макросы и ctrl-all.</p></div>
+    <div class="card"><h3>RF/дисплей</h3><p>ESP32-P4 + ESP32-C6: Wi-Fi 6/BLE 5.3, RGB565/DSI 800×480, 32 МБ PSRAM, USB HS.</p></div><div class="card"><h3>Клавиатура и DAW</h3><p>Работает как USB-клавиатура: 42 клавиши Lapka-42 как печатная раскладка со слоями, 16 энкодеров как CC-контроллеры, transport. Плюс BLE-MIDI и BLE HID.</p></div><div class="card"><h3>Модули</h3><p>Шина 26-pin для аналоговых картриджей (VCO, фильтры, PT2399), программные модули через SDK и сменные деки ввода: 18 пэдов или 42 клавиши.</p></div>
+  </div>
+</section>
+
+
+<section id="goal">
+  <h2>Зачем этот сайт</h2>
+  <p><strong>Цель сайта — за минуту объяснить идею Букифона, честно показать, что проект в разработке,
+  и пригласить вас помочь его сделать.</strong> Это не витрина готового товара: это открытая мастерская.</p>
+  <div class="grid">
+    <div class="card"><h3>1. Понять идею</h3><p>Настольный синтезатор, сэмплер и эффектор, который печатается на 3D-принтере, собирается из доступных деталей и не запирает вас в облаке. 42 клавиши Lapka-42, 16 энкодеров, 5″ экран, 10 джеков, микрофон.</p></div>
+    <div class="card"><h3>2. Увидеть статус</h3><p>Всё, что можно сделать без железа, готово и проверено; v1.0-rc ещё не выпущен — не хватает заказов стендов, печати и измерений. Статус, блокеры и бэклог открыты.</p></div>
+    <div class="card"><h3>3. Присоединиться</h3><p>Нужны схемотехники, PCB-дизайнеры, DSP/прошивка, дизайнеры, тестировщики, переводчики и сборщики. <strong>Любая помощь приветствуется</strong> — даже 20 минут UX-теста или один issue.</p></div>
+  </div>
+  <p><a class="cta" href="#help">Как помочь</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon">GitHub</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">Бэклог</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/STATUS.md">Статус</a></p>
+</section>
+
+<section id="help">
+  <h2>Присоединяйтесь: нужна любая помощь</h2>
+  <p>Проект открыт для соавторов. Не нужно быть «командой» или иметь готовое устройство: одна
+  проверенная схема, один тест, одна тема оформления или 20 минут blind-теста уже двигают дело.
+  Код, дизайн, схемы и документация — открытые (CERN-OHL-S / GPL-3.0 / CC-BY-SA).</p>
+  <div class="grid">
+    <div class="card"><h3>Инженерам</h3><p>Ревью схем питания/аудио/USB, footprint и stackup, SI/PI/RF, трассировка PCB, DSP-эффекты. Смотрите B-15/B-16/B-44…B-47 и B-56… в бэклоге.</p></div>
+    <div class="card"><h3>Разработчикам</h3><p>C++17: движок, секвенсор, UI, DSP/FX, менеджер модулей. 407 host-тестов — можно начать без железа. Задачи B-56… и P1 в бэклоге.</p></div>
+    <div class="card"><h3>Дизайнерам</h3><p>Иконки, темы 800×480, обложки и баннеры для кампании, читаемость 5″ экрана. Присылайте макеты или PR.</p></div>
+    <div class="card"><h3>Тестировщикам</h3><p>Blind UX-тест: <a href="demo/?test=1">/demo/?test=1</a> — 7 задач, ~15 минут. Нужны 5 человек; результаты — в JSON и заметках.</p></div>
+    <div class="card"><h3>Сборщикам</h3><p>Печать корпуса flat-light 0° (56 мм), примерка, сборка, честные фото и замечания. B-light 8° — история. Инструкции — docs/35 и docs/72.</p></div>
+    <div class="card"><h3>Переводчикам и авторам</h3><p>EN/DE/中文, вычитка, пресс-кит, статьи, демо-треки, помощь с текстами кампании.</p></div>
+  </div>
+  <p><strong>Как начать:</strong> 1) выберите задачу в <a href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">BACKLOG.md</a>;
+  2) откройте issue или PR в <a href="https://github.com/martiyanov/bukifon/issues">GitHub</a>; 3) напишите, что берёте
+  (или спросите, с чего начать); 4) результат попадёт в CHANGELOG и на сайт. Обсуждения — в issue, без закрытых чатов.</p>
+  <p><a class="cta" href="https://github.com/martiyanov/bukifon/issues">Открыть issue / идею</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">Бэклог</a> <a class="cta alt" href="demo/?test=1">Пройти UX-тест</a></p>
+</section>
+
+<section id="modes">
+  <h2>Три режима в одном корпусе</h2>
+  <table>
+    <tr><th>Режим</th><th>Что делает</th></tr>
+    <tr><td><strong>Sampler</strong></td><td>8 дорожек (моно/стерео — по итогам бенчмарка), запись и импорт по USB-C/SD, срезы, гранулярность, insert-FX, p-locks. Класс Digitakt.</td></tr>
+    <tr><td><strong>Synth</strong></td><td>8-голосный FM/wavetable, ZDF-фильтры, аналоговые модули на шине. Класс Syntakt.</td></tr>
+    <tr><td><strong>Hybrid</strong></td><td>Сэмплы как источники синтеза; общий секвенсор и мод-матрица для всех режимов.</td></tr>
+  </table>
+</section>
+
+<section id="hardware">
+  <h2>Железо</h2>
+  <p><strong>Корпус v0.5-B — клин 8°:</strong> передняя кромка 32 мм, задняя 61.5 мм, перепад 29.5 мм, фаска R4, экран 35° к панели. Печать без поддержек: 279 г / 18.3 ч. Проверено картонным профилем 1:1.</p>
+  <p><img src="assets/panel-ru.jpg" alt="Панель Букифона 380×210 мм: 42 клавиши Lapka-42, 16 энкодеров, экран 5 дюймов, 10 mini-jack, два фейдера" loading="lazy"></p>
+  <table>
+    <tr><th>Параметр</th><th>Значение</th></tr>
+    <tr><td>Корпус</td><td>v0.5-B: 380 × 210 × 61.5 мм, клин <strong>8°</strong> (перед 32 / зад 61.5), PETG, без поддержек; панель режется 193 + 190 мм с шипом</td></tr>
+    <tr><td>Клавиатура</td><td>2 × 21 = 42 клавиши Lapka-42, Choc 18 × 17 мм, половины ±18°</td></tr>
+    <tr><td>Энкодеры</td><td>16 × Ø14 мм, два блока 4 × 2</td></tr>
+    <tr><td>Экран</td><td>5.0″ 800×480, вырез 108 × 64.8 мм, без рамки</td></tr>
+    <tr><td>Разъёмы</td><td>10 × mini-jack 3.5 мм сверху, USB-C, MIDI TRS, CV/Gate</td></tr>
+    <tr><td>Аудио</td><td>PCM5102A ЦАП + PCM1808 АЦП (вход для сэмплирования)</td></tr>
+    <tr><td>Питание</td><td>аккумулятор 1S2P 18650 / LiPo, заряд по USB-C</td></tr>
+    <tr><td>Питание</td><td>PWR-2: 1S2P + BMS + MAX17048; +12 В 330 мА, −12 В 95 мА для шины модулей, +5 В 1.6 А; питание от BQ24074 OUT/VSYS</td></tr>
+    <tr><td>MCU</td><td>ESP32-S3 (народная версия, Wi-Fi/BT нативно) или ESP32-P4 + ESP32-C6 (Wi-Fi 6/BLE 5.3)</td></tr><tr><td>USB</td><td>композит на одном USB-C: HID-клавиатура + MIDI + UAC2 + CDC</td></tr>
+  </table>
+  <p><img src="assets/case-iso.jpg" alt="3D-модель корпуса Букифона: 16 ручек, экран, фейдеры, две половины клавиатуры" loading="lazy"></p>
+  <p><img src="assets/case-wedge8.jpg" alt="Корпус v0.5-B: клин 8 градусов, 16 ручек, две половины Lapka-42" loading="lazy"></p>
+  <p><img src="assets/profile8.jpg" alt="Боковой профиль корпуса: перед 32 мм, зад 61.5 мм, скос 8 градусов, фаска R4" loading="lazy"></p>
+</section>
+
+<section id="status">
+  <h2>Статус (v0.74.0) · 30.12.2026</h2>
+    <ul>
+    <li><strong>Коротко:</strong> есть 3D-модель, веб-демо и host-прошивка; <strong>физического инструмента нет</strong> — стенды не заказаны. Приёмка Codex 26.12: 3D и демо — <em>приняты с замечаниями</em>, связи/B-148 — открытый вопрос; v1.0-rc не выпущен.</li>
+    <li>✅ <strong>Канон v0.74.0 (30.12):</strong> <strong>один дисплей Newhaven NHD-5.0-800480AF-ASXP ×2</strong>; тема <strong>Night</strong>; режимы <strong>SYNTH / SAMPLER / ВНЕШ MIDI</strong>; фейдеры <strong>TRACK</strong>; <strong>без per-key LED</strong>; в 3D — только экран <strong>MAIN</strong>; <strong>10 модульных плат</strong> — единственная целевая архитектура; телефон-экран — <strong>parked</strong>. HotLCD/EJ/DSI сняты. Ревью — docs/reviews/chatgpt-review-2026-12-30-screen-release.md.</li>
+    <li>✅ <strong>3D (v0.74.0):</strong> <strong>flat-light 0° 56 мм</strong>; <strong>10 плат: CAD-контуры/детали + реконструкции</strong> (Lapka-42 Choc/hot-swap/nice!nano, CORE-2/PWR-2 rev1, EC11E, PJ398SM) + ручки Ø18×15; LED-кольца и per-key LED не показаны; <strong>8 жгутов/16 разъёмов</strong> (PWR↔CORE — незавершённая сборка, B-210); стык <strong>99.91%</strong>; 33 стойки; <strong>0 коллизий</strong>; <strong>аудит без ложного зелёного: `--strict` → exit 1</strong>. <strong>Открыто:</strong> B-207…B-211 (сборка), B-214 (LCD-адаптер), B-197 (генератор).</li>
+    <li>✅ <strong>демо (v0.74.0):</strong> <strong>верхняя панель синтезатора, вид сверху, 1:1 с 3D</strong> — 42 клавиши Lapka-42, 16 энкодеров Ø18, экран 5″ в реальном масштабе (+ «Экран крупно»), 2 фейдера, 10 джеков, MIC; <strong>ручки крутятся, клавиши нажимаются, фейдеры едут</strong>; <strong>Night, 3 режима, TRACK, без LED</strong>; FX — <strong>зеркальная карта 4×2+4×2</strong>, текст ≥12 px, BPM/STEP 21 px, вкладки кликабельны; 4 партии×16, GEN, FM, реверб/компрессор/дилей/драйв + EXT FX; UX-тест RU/EN <strong>7/7</strong> PASS.</li>
+    <li>✅ <strong>прошивка:</strong> 417/417 host-тестов, 8 вкладок (включая FX), 12 треков, GEN, project v2, self-test 21, SDK v0.2; P4 bin 369 552 Б (65 % free); C++ ReverbFx/CompressorFx/processExternal.</li>
+    <li>✅ <strong>платы/корпуса:</strong> CORE-2/PANEL-2/PWR-2 — PRE-FREEZE (ERC 0/0, 0/6w, 0/0); PCB rev.1 — каркасы, DRC 0/0, не для заказа; <strong>канон корпуса — flat-light 0° 56 мм</strong> (body 53 + панель 3); B-light 8° — история.</li>
+    <li>⏳ <strong>Железо:</strong> полный стенд ≈$747 (к оплате ≈$713); <strong>минимальный «первый звук» ≈$148–218</strong> (P4 EV + PCM5102A + PCM1808 + экран + Corne); бюджет до EVT0 ≈$3,6–4,6k (оценка). Нужно решение владельца — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/107-first-sound-decision.md">docs/107</a>.</li>
+    <li>⏳ <strong>До заказа:</strong> <strong>блок M «Собираемый виртуальный прототип»</strong> — B-197, B-207…B-211, B-214 (LCD-адаптер под Newhaven; плату адаптера не заказывать до проверки); B-160 (утверждение 3D+софта), B-13 (UX-тест 5 людей).</li>
+    <li>💡 <strong>LED/телефон:</strong> per-key LED и LED-язык — <strong>вне v1.0</strong> (D-132); телефон-экран — <strong>parked</strong>; идея и история — docs/110, docs/116, B-161/B-193, B-198…B-202.</li>
+  </ul>
+  <p><img src="assets/compare.jpg" alt="Сравнение концепта и раскладки v0.4" loading="lazy"></p>
+</section>
+
+
+<section id="fx">
+  <h2>Эффекты: внутри синтезатора и как внешний эффектор</h2>
+  <p>Букифон — не только источник звука, но и <strong>обработка</strong>. В прошивке уже есть глобальная
+  FX-цепочка: <strong>overdrive, ensemble-chorus, стерео-дилей, bitcrush и лимитер</strong>. В планах —
+  минимальный набор «как у педали»: reverb, компрессор, 5-полосный EQ, флэнджер/фазер и пресеты.
+  Отдельный DSP-чип в rev.1 <strong>не добавляем</strong>: сначала замеряем запас ESP32-P4; если не хватит —
+  рассматриваем SHARC/Blackfin/Daisy как co-processor в следующей ревизии.</p>
+  <div class="grid">
+    <div class="card"><h3>Уже есть</h3><p>Drive (overdrive), Ensemble chorus, Stereo delay (до 1 с), Bitcrush, Limiter. Параметры доступны со страницы FX и модулируются.</p></div>
+    <div class="card"><h3>Минимум для v1.1</h3><p>Reverb (Freeverb/plate), компрессор, 5-полосный EQ, флэнджер; мастер-цепочка и bypass; пресеты FX.</p></div>
+    <div class="card"><h3>Внешний вход</h3><p>На CORE-2 уже разведён тракт AUDIO IN → PCM1808 → P4 → PCM5102A → LINE/PHONES. Осталось сделать сквозной FX-режим и bypass — задача B-58.</p></div>
+  </div>
+  <p>Почему так: Zoom MultiStomp использует свой ZFX-IV DSP (32-бит float/fixed, «DSP Full!» при нехватке),
+  Hologram Microcosm — по данным разборов ADSP-BF707 Blackfin; открытые бенчмарки ESP32-P4 @360 МГц дают
+  ~17 % ядра на reverb, ~9.5 % на chorus, ~4 % на delay и ~2.5 % на bitcrusher — запас под минимальный
+  FX-набор есть, но нужен замер на нашем реальном проекте (B-56/B-57).</p>
+  <p><strong>C++ host (v0.62.0):</strong> ReverbFx (Freeverb), CompressorFx (stereo-linked) и <code>Engine::processExternal</code> для AUDIO IN → FX → выход. <strong>Прошивочный UI800 (host, v0.71.0):</strong> 8-я вкладка FX — 4 формы/цвета, 8 параметров А–З + макросы, цифры только у выбранного энкодера; <strong>417/417 тестов</strong>. Осталось: EXT FX на железе/латентность (B-106).</p>
+  <p><strong>В веб-демо уже работает:</strong> реверб, компрессор, дилей, драйв на FX-странице; кнопка <strong>«ВНЕШ. FX»</strong> пропускает микрофон/линейный вход через эффекты (в наушниках!). <strong>FX-страница по концепции:</strong> реверб — «пространство», дилей — эхо-полосы, драйв — форма волны, компрессор — «сжатие»; цифры — по Shift.</p>
+  <p><img src="assets/ui-fx.jpg" alt="FX-страница демо: реверб, дилей, драйв, компрессор — цвет и форма; цифры по Shift" loading="lazy"></p>
+  <p><a class="cta" href="demo/?lang=ru">Попробовать FX в демо</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/docs/96-effects.md">Исследование FX →</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">Задачи B-56… →</a></p>
+</section>
+
+<section id="demo">
+  <h2>Попробуйте интерфейс в браузере</h2>
+  <a href="demo/" class="hero-link"><img src="assets/web-demo.jpg" alt="Веб-демо Букифона: верхняя панель синтезатора — 42 клавиши, 16 энкодеров, экран, фейдеры, джеки" class="hero-img" loading="lazy"></a>
+  <p><strong>Интерактивное демо — верхняя панель как у реального синтезатора (вид сверху, 1:1 с 3D):</strong> 10 джеков сверху, 16 энкодеров Ø18 (4×2 слева А–З, 4×2 справа И–П) вокруг экрана 5″ 108×64.8, 42 клавиши Lapka-42 точно по spec/3D, 2 фейдера 60 мм между ними, MIC-порт. Ручки крутятся, клавиши нажимаются, фейдеры едут; для читаемости — «Экран крупно». 4 партии × 16 шагов, GEN-страница, FM-звук и Web MIDI. Это модель UI/UX, а не прошивка.</p>
+  <p><a class="cta" href="demo/">Открыть демо →</a> <a class="cta" href="demo/?test=1">Пройти UX-тест (7 задач) →</a></p>
+  <p style="color:#6f969b;font-size:12px">Философия и «зеркальная карта» ручка↔ячейка — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/68-interface-philosophy.md">docs/68</a>; читаемость на 5″ 800×480 — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/69-screen-legibility.md">docs/69</a>. Внешнее ревью: <strong>8,5/10</strong>; топология панели совпадает (<a href="https://github.com/martiyanov/bukifon/blob/main/docs/67-panel-demo-layout.md">docs/67</a>).</p>
+  <p style="color:#6f969b;font-size:12px">В демо: страницы MAIN/FM/ENV/FX/GEN, макросы выбранных партий, фейдеры TRACK/SCENE/DJ + Shift, REC-ресемплинг, пресеты/COMPARE, 4 темы, share паттерна.</p>
+</section>
+
+<section id="limitations">
+  <h2>Честные ограничения</h2>
+  <p>Что инструмент <strong>не</strong> делает в v1.0-rc — до покупки, а не после:
+     S3-lite — SPI-экран (10–20 fps partial) и стерео USB вместо 8×8; лупер и вокодер — v1.1;
+     микрофон — для идей/битбокса/вокодера, не студийный вокал; батарея — опция, не в первой партии;
+     p-lock CC — только внешние MIDI-треки (1 CC на шаг); Module API v0 — экспериментальный.
+     Полный список — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/76-known-limitations.md">docs/76</a>.</p>
+</section>
+
+<section id="faq">
+  <h2>FAQ</h2>
+  <div class="grid three">
+    <div class="card"><h3>Сколько стоит?</h3><p>Цель: P4 Standard <strong>$299</strong> (Full $399), S3-lite $199. Пока не продаётся — ждём PWR 13/13, P1 и PCB rev.1 (docs/75).</p></div>
+    <div class="card"><h3>Можно собрать самому?</h3><p>Да: KiCad + C++ + STL + paperkit 1:1. Корпус flat-light 0° 56 мм; мастерские — docs/72.</p></div>
+    <div class="card"><h3>Микрофон?</h3><p>Запись голоса → пэд, битбокс → шаги; вокодер v1.1. Аппаратный mute + LED.</p></div>
+    <div class="card"><h3>P4 или S3?</h3><p>P4 — RGB565/USB HS 8×8; S3-lite — SPI-экран и стерео USB. Решение после P1 (docs/56).</p></div>
+    <div class="card"><h3>Чем лучше Digitakt/Move?</h3><p>42 клавиши, 16 энкодеров, CV/GATE, микрофон, открытые схемы/прошивка/STL за $299 (docs/79).</p></div>
+    <div class="card"><h3>Как помочь?</h3><p>Пройти UX-тест (demo/?test=1), собрать по paperkit, предложить модуль, помочь с BOM/поставками.</p></div>
+  </div>
+  <p><a class="cta" href="https://github.com/martiyanov/bukifon/blob/main/docs/81-faq.md">Полный FAQ (RU)</a> <a class="cta" href="https://github.com/martiyanov/bukifon/tree/main/docs/press">Пресс-кит</a></p>
+</section>
+
+<section id="build">
+  <h2>Где собрать в России</h2>
+  <p>Платы и корпус можно заказать в локальных мастерских — гид с адресами, RFQ-шаблоном и
+     ориентирами цен: <a href="https://github.com/martiyanov/bukifon/blob/main/docs/72-assembly-workshops.md">docs/72</a>.</p>
+  <div class="grid three">
+    <div class="card"><h3>Москва</h3><p>Резонит (Зеленоград, прототипы 2–3 дня), А-Контракт, Интер-Плата (5–500 плат), НПП «Асти» (полный цикл), Пилот МосПолитеха, <strong>VG-Line</strong> (сборка музыкального оборудования), Фаблаб Сколтеха; печать — Modelica3D/ПИМТЕХ.</p></div>
+    <div class="card"><h3>Санкт-Петербург</h3><p>Резонит СПб (2–3 дня), AXIOMA, Эрикон (2 SMT-линии), Фаблаб Политех, центр ЛЭТИ.</p></div>
+    <div class="card"><h3>Нижний Новгород</h3><p>Телерем (SMD/BGA, сборка приборов, настройка), НПО «Промышленные решения» (платы + монтаж). Фаблаба нет — единичные прототипы через вузы или Москву/СПб.</p></div>
+  </div>
+</section>
+
+<section id="design">
+  <h2>Дизайн: концепты панели и темы экрана</h2>
+  <p>Панель одна и та же — меняются материалы и цвет. Ниже — концепты внешнего вида (история).
+     <strong>Канон v0.74.0 — одна тема экрана: Night</strong>; остальные палитры 800×480 сняты с релизной конфигурации (история/исследование — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/62-screen-palette.md">docs/62</a>).</p>
+  <div class="grid three">
+    <div class="card"><img src="assets/design-panel-1.jpg" alt="Концепт панели: светлая, красные акценты" loading="lazy"><h3>Concept A · light</h3><p>Светлая панель, красные акценты, тёмные ручки.</p></div>
+    <div class="card"><img src="assets/design-panel-2.jpg" alt="Концепт панели: бежевая с янтарным экраном" loading="lazy"><h3>Concept B · beige</h3><p>Бежевая панель, янтарный экран, тёплый характер.</p></div>
+    <div class="card"><img src="assets/design-panel-3.jpg" alt="Концепт панели: тёмная с зелёным экраном" loading="lazy"><h3>Concept C · dark</h3><p>Тёмная панель, фосфорный зелёный экран.</p></div>
+  </div>
+  <h3 style="margin-top:22px">Темы экрана 800×480: канон Night; Amber/Phosphor/Cream — история</h3>
+  <div class="grid four">
+    <div class="card"><img src="assets/ui-theme-night.jpg" alt="Тема Night" loading="lazy"><h3>Night</h3></div>
+    <div class="card"><img src="assets/ui-theme-amber.jpg" alt="Тема Amber (история)" loading="lazy"><h3>Amber · история</h3></div>
+    <div class="card"><img src="assets/ui-theme-green.jpg" alt="Тема Phosphor (история)" loading="lazy"><h3>Phosphor · история</h3></div>
+    <div class="card"><img src="assets/ui-theme-cream.jpg" alt="Тема Cream (история)" loading="lazy"><h3>Cream · история</h3></div>
+  </div>
+  <p><a class="cta" href="demo/">Попробовать темы в демо →</a></p>
+</section>
+
+
+<section id="crowdfunding">
+  <h2>Краудфандинг: готовим кампанию</h2>
+  <p>Софт, схемы и корпуса готовы; чтобы превратить их в измеренное железо, нужны стенды, PCB и
+  прототипы. Мы готовим кампанию на площадках (Planeta.ru, Crowd Supply, после юрлица — Kickstarter/Indiegogo)
+  и честный бюджет. <strong>Сейчас — предзапуск: платежи не принимаются.</strong></p>
+  <div class="grid">
+    <div class="card"><h3>R&D-бюджет: $6–8k</h3><p>Это <strong>внутренний бюджет этапа</strong> (стенды $800 → PCB → EVT0/EVT1 → pre-compliance → резерв), а не product-кампания. Цель-минимум — измеренный EVT1.</p></div>
+    <div class="card"><h3>Две кампании</h3><p><strong>Сейчас</strong> — поддержка R&D/patron (без устройств). <strong>После EVT1</strong> — product-кампания: цель = landed COGS + налоги + комиссии + гарантия + резерв; цена пилота $399–449 — ориентир, не оферта.</p></div>
+    <div class="card"><h3>Честно</h3><p>EVT не продаём; старт после EVT0; 10–15 интервью и 100–200 waitlist до запуска; один respin заложен; отчёт и возврат/перенос при задержке.</p></div>
+  </div>
+  <p><a class="cta" href="crowdfunding/">План кампании: бюджет, награды, площадки →</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/docs/97-crowdfunding.md">docs/97 →</a></p>
+  <p class="small">Помочь можно уже сейчас и без денег: инженерное ревью, UX-тест, дизайн, переводы, печать корпуса. См. <a href="#help">«Как помочь»</a>.</p>
+</section>
+
+<section id="downloads">
+  <h2>Скачать</h2>
+  <div class="grid three">
+    <div class="card"><h3>Корпус flat-light 0°</h3><p>STL/3MF, 380×210×56 мм, 33 стойки, POWER-вырез. B-light 8° и другие варианты — история.</p><a class="cta" href="https://github.com/martiyanov/bukifon/tree/main/mechanical/stl_v05_F_light">STL/3MF →</a></div>
+    <div class="card"><h3>Панель 1:1</h3><p>A3 1:1 или 4×A4 с перекрытием (83 выреза, Lapka-42).</p><a class="cta" href="https://github.com/martiyanov/bukifon/blob/main/renders/templates/bukifon_v04_panel_1to1.pdf">PDF →</a></div>
+    <div class="card"><h3>BOM и прошивка</h3><p>BOM-p4.csv, схема/платы, исходники прошивки и SDK.</p><a class="cta" href="https://github.com/martiyanov/bukifon/blob/main/BOM-p4.csv">BOM →</a> <a class="cta" href="https://github.com/martiyanov/bukifon/tree/main/firmware">Прошивка →</a></div>
+  </div>
+  <p>Быстрый старт — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/77-quick-start.md">docs/77</a>; отчёт — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/90-final-report.md">docs/90</a>; ограничения — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/76-known-limitations.md">docs/76</a>.</p>
+</section>
+<section id="cases">
+  <h2>Варианты корпуса</h2>
+  <img src="assets/case-profiles.jpg" alt="Профили корпусов 0°, 8°, 12°" class="hero-img" loading="lazy">
+  <div class="grid two"><img src="assets/side-profile-panel.jpg" alt="Боковой профиль: PANEL-2 параллельна панели" loading="lazy"><img src="assets/rear-ports.jpg" alt="Задняя стенка: MIDI TRS, DC, аудио, CV" loading="lazy"></div>
+  <p><strong>Канон 30.12.2026 — flat-light 0° 56 мм</strong> (body 53 + панель 3): 10 модульных плат, 33 стойки, POWER-вырез. Ранее: PANEL-2 параллельна панели (0.00°, зазор 12 мм), одна панель v0.4 в четырёх корпусах (история):
+     <strong>A</strong> — плоский 301 г (студия/стол), <strong>B</strong> — клин 8° 275.5 г,
+     <strong>B-light</strong> — 228.9 г / 11.0 ч (народная версия), <strong>C</strong> — 12° 313.2 г
+     с закрытым отсеком 1S2P, складной подставкой и кабельным каналом. Fitcheck — 0 конфликтов.</p>
+  <p><a href="https://github.com/martiyanov/bukifon/blob/main/docs/50-downloads.md">скачать STL/PDF/BOM</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/45-case-variants.md">docs/45-case-variants</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/renders/templates/bukifon_assembly_map_1to1.pdf">сборочная карта</a></p>
+</section>
+
+<section id="modes-showcase">
+  <h2>Четыре режима — один инструмент</h2>
+  <div class="grid">
+    <div class="card"><img src="assets/ui-synth.jpg" alt="Экран Synth: FM-параметры" loading="lazy"><h3>Synth</h3><p>FM/wavetable: cutoff, resonance, ADSR — 16 энкодеров под рукой.</p></div>
+    <div class="card"><img src="assets/ui-sampler.jpg" alt="Экран Sampler: гранулы" loading="lazy"><h3>Sampler</h3><p>Гранулы, start/end, 8 дорожек; сэмплы с SD.</p></div>
+    <div class="card"><img src="assets/ui-daw.jpg" alt="Экран DAW: CC-банки" loading="lazy"><h3>DAW</h3><p>16 энкодеров как CC-контроллеры, банки, транспорт.</p></div>
+    <div class="card"><img src="assets/ui-usb_kbd.jpg" alt="Экран USB-клавиатуры" loading="lazy"><h3>USB-клавиатура</h3><p>HID-раскладка со слоями; 42 клавиши как печатная клавиатура.</p></div>
+  </div>
+</section>
+
+<section id="kit">
+  <h2>Комплекты: <strong>P4 Standard $299</strong> · Full Bundle $399</h2>
+  <p>«Народность» — это не урезание органов управления, а честный product BOM и закупка. В kit входят CORE-S3, PANEL-2, упрощённый PWR-2, дисплей 5″, корпус и крепёж, 42 клавиши Choc с hot-swap, 16 энкодеров, 2 фейдера, 10 джеков, CV/GATE, печатные ручки и базовые колпачки. Опции: картриджи, microSD, БП, аккумуляторный pack, премиальные колпачки.</p>
+  <p>Корпус печатается за 11.0 ч / 228.9 г. Экран в S3-версии — SPI (10–20 fps partial); RGB565/DSI — в P4-версии. Партия 10–25, direct-sale, статус limited DIY/beta. P4-стандарт ($299) — после P1-бенчмарка; full ($399) — bundle с картриджами. Подробный разбор — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/27-costdown.md">docs/27-costdown</a>.</p>
+  <p><a href="https://github.com/martiyanov/bukifon/blob/main/docs/26-p1-bench-kit.md">P1-стенд</a> ·
+     <a href="https://github.com/martiyanov/bukifon/blob/main/docs/28-paper-kit.md">бумажный макет 1:1</a> ·
+     <a href="https://github.com/martiyanov/bukifon/raw/main/renders/templates/bukifon_paperkit_1to1.pdf">paperkit PDF</a></p>
+</section>
+
+<section id="bench">
+  <h2>Бенчмарк (P1)</h2>
+  <p>Workload заморожен и измеряется переносимым харнессом: 8 голосов 4-оп FM + 8 granular-дорожек, PSRAM-поток, UI 800×480, USB UAC2 8×8. Критерий — <strong>max block ≤ 650 µs</strong> при дедлайне 1.333 мс и 24-часовой soak.</p>
+  <p>Host-прогон: worst audio <strong>218 µs</strong> (16.4 % дедлайна), все 7 сценариев PASS, 0 аллокаций в audio-path. Дальше — те же сценарии на ESP32-P4 и STM32H743 (devkit): только они дают вердикт по MCU.</p>
+  <p><a href="https://github.com/martiyanov/bukifon/blob/main/docs/05-benchmark-workload.md">Workload freeze</a> ·
+     <a href="https://github.com/martiyanov/bukifon/blob/main/docs/05a-benchmark-howto.md">How to run</a> ·
+     <a href="https://github.com/martiyanov/bukifon/tree/main/firmware/bench">firmware/bench</a></p>
+</section>
+
+<section id="modules">
+  <h2>Модули и SDK</h2>
+  <p>Букифон — платформа: свои модули может писать каждый. Три вида расширений:</p>
+  <div class="grid">
+    <div class="card"><h3>Audio-rate (C++)</h3><p>Генераторы, эффекты, фильтры внутри аудио-колбэка. Module API v0: 10 функций, лимиты стека/состояния/времени, WCET-бюджет и автоматический bypass при перегрузке.</p></div>
+    <div class="card"><h3>Control-rate (Lua)</h3><p>Модуляторы, макросы, секвенсорные логики — безопасно, с лимитом инструкций и памяти.</p></div>
+    <div class="card"><h3>Аналоговый картридж</h3><p>VCO AS3340, фильтры LM13700/AS3320, PT2399 — на шине 26-pin, печатаемый корпус.</p></div>
+  </div>
+  <p><a href="https://github.com/martiyanov/bukifon/blob/main/docs/24-module-sdk.md">SDK: Module API v0</a> ·
+     <a href="https://github.com/martiyanov/bukifon/tree/main/modules">каталог модулей</a> ·
+     <a href="https://github.com/martiyanov/bukifon/blob/main/tools/validate_module.py">валидатор</a> ·
+     примеры: <code>gain_fx</code> (C++), <code>lfo_module</code> (Lua)</p>
+</section>
+
+<section id="docs">
+  <h2>Документы и файлы</h2>
+  <ul>
+        <li>✅ <strong>P4 bring-up app</strong>: I2C 8/8, RGB565-паттерны, engine bench, MEMS — сборка 330 КБ, 0 warnings (IDF 5.5);</li>
+<li>✅ <strong>микрофон реализован</strong>: PANEL-2 rev.3 (ICS-43434, порт/сетка, mute+LED), CORE-2 rev.3 (I2S1, 3.5 мм jack + MAX9814), прошивка — запись голоса, битбокс, UI MIC, <strong>311/311 тестов</strong>;</li>
+    <li>✅ <strong>голос как вход</strong>: микрофон (I2S MEMS + 3.5 мм), mute+LED, запись голоса→пэд, битбокс→шаги; вокодер — v1.1 (docs/71);</li>
+    <li>✅ <strong>внешний секвенсор</strong>: 8 MIDI-треков (CH/PC/vel/len, p-lock CC), clock in/out, GEN на внешних — прошивка и демо (docs/70);</li>
+    <li><a href="https://github.com/martiyanov/bukifon/blob/main/spec/90-requirements-registry.md">Реестр требований</a> — единственный источник истины;</li>
+    <li><a href="https://github.com/martiyanov/bukifon/blob/main/docs/12-roadmap.md">Дорожная карта P0–P8</a> с числовыми критериями;</li>
+    <li><a href="https://github.com/martiyanov/bukifon/blob/main/docs/11-esp32-feasibility.md">Можно ли на ESP32</a> — расчёт и сравнение платформ;</li>
+    <li><a href="https://github.com/martiyanov/bukifon/blob/main/docs/04-consultation-gpt.md">Консультация GPT</a> и <a href="https://github.com/martiyanov/bukifon/blob/main/docs/03-second-opinion-mcu.md">независимое ревью</a>;</li>
+    <li><a href="https://github.com/martiyanov/bukifon/blob/main/spec/panel-spec-v0.4.json">Машиночитаемая спека панели (JSON)</a>;</li>
+    <li><a href="https://github.com/martiyanov/bukifon/blob/main/renders/templates/bukifon_v04_panel_1to1.pdf">Шаблон панели 1:1 (PDF, A3 или 4×A4)</a>;</li>
+    <li><a href="https://github.com/martiyanov/bukifon/tree/main/mechanical/stl_v05_B_light">STL/3MF корпуса</a>.</li>
+  </ul>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <p>Букифон / Bukifon — открытый проект. Аппаратура и механика: CERN-OHL-S-2.0; прошивка: GPL-3.0-or-later; документация: CC BY-SA 4.0. Атрибуция клавиатуры Lapka-42 — braindefender/lapka-42.</p>
+  <p class="small">Сайт: <a href="https://bukifon.ru/">bukifon.ru</a> · <a href="crowdfunding/">Краудфандинг</a> · <a href="https://bukifon.com/en/" hreflang="en">English version</a> · <a href="https://martiyanov.com/">Другие проекты</a></p>
+</div></footer>
+</body>
+</html>

@@ -1,0 +1,473 @@
+{
+ "meta": {
+  "generated": "2026-12-30",
+  "task": "task-48 «Реальные 3D-модели плат»",
+  "generator": "docs/assets/virtual/models/real/boards/tools/build_real_boards.py",
+  "units": "mm (1 unit = 1 mm; GLB-вершины в мм, НЕ в метрах — осознанно, чтобы совпадать с model.json/viewer)",
+  "coordinate_system": "мировые координаты model.json: X вправо 0…380, Y 0…210, Z вверх; origin = (0,0,0) model.json",
+  "board_z": "центр платы = modules[i].z (model.json), верх = z+0.8, низ = z−0.8; компоненты сверху +Z, снизу −Z",
+  "scale": "1:1 (мм)",
+  "rotation": "0° — модели уже в мировых координатах; класть в сцену с position=(0,0,0), rotation=0",
+  "materials": "встроенные vertex colors (COLOR_0), 1 geometry 'board' на файл; можно переопределить материалом в viewer",
+  "kicad_cli": "10.0.4",
+  "totals": {
+   "boards": 10,
+   "triangles": 360722,
+   "bytes": 9870764,
+   "MiB": 9.41
+  }
+ },
+ "sources": [
+  {
+   "name": "Lapka-42 (KiCad PCB)",
+   "url": "https://github.com/braindefender/lapka-42",
+   "commit": "cc537f19f817bace7be89bc0aa520376609b7485",
+   "files": [
+    "KiCad/Lapka42.kicad_pcb",
+    "KiCad/Library.pretty/D_SOD-323_Increased.kicad_mod"
+   ],
+   "license": "LICENSE-файла в репозитории НЕТ (GitHub API license=null) → по умолчанию all rights reserved. Для внутреннего прототипа/утверждения внешнего вида ок; перед публикацией/релизом — запросить разрешение и указать автора (braindefender). Контур Edge.Cuts уже используется в model.json (v0.70+).",
+   "used": "контур KEY-L/R (Edge.Cuts → model.json keyboardOutlines), позиции/повороты 42 свитчей, 42 диодов, 2 MCU, 2 кнопок, 2 батарей; 3D-модель SOD-323 — из KiCad, не из Lapka"
+  },
+  {
+   "name": "KiCad 10.0.4 — 3D-модели (kicad-packages3D)",
+   "url": "https://gitlab.com/kicad/libraries/kicad-packages3D",
+   "license": "CC-BY-SA 4.0 (KiCad Libraries) — требуется атрибуция 'KiCad Libraries' и ShareAlike для производных 3D-ассетов",
+   "used": "STEP-модели: Hirose_FH12-40S-0.5SH, IDC-Header_2x13/2x08/2x03/2x10/2x06, USB_C_Receptacle_GCT_USB4085 (замена HRO TYPE-C-31-M-12), microSD_HC_Hirose_DM3AT-SF-PEJM5, D_SOD-323, SOIC-28W, TSSOP, DIP, QFN, SOT-23, MSOP, 18650 holders (Keystone 1042), SRN6045TA, электролиты и др. (102 ref в CORE-2, 38 в PWR-2; в CORE-2 109.9k tris, в PWR-2 22.8k tris)"
+  },
+  {
+   "name": "KiSwitch (perigoso/keyswitch-kicad-library) — Kailh Choc V1 + hot-swap",
+   "url": "https://github.com/perigoso/keyswitch-kicad-library",
+   "files": [
+    "library/3dmodels/3d-library.3dshapes/SW_Kailh_Choc_V1.stp",
+    "library/3dmodels/3d-library.3dshapes/SW_Hotswap_Kailh_Choc_V1.stp"
+   ],
+   "license": "CC-BY-SA 4.0 + MIT exception (см. LICENSE-CC-BY-SA, LICENSE-MIT в репозитории)",
+   "used": "реальные STEP Kailh Choc V1 (11913→1700 tris после decimate) и hot-swap (7258→949 tris) в KEY-L/R; origin = верх платы; замеры: корпус +3.0, верх штока +8.05, низ −2.95, hot-swap −3.47…−0.42 мм"
+  },
+  {
+   "name": "marbastlib — Alps EC11E (ROT_EC11E.step)",
+   "url": "https://github.com/ebastler/marbastlib",
+   "commit": "6b0a9a73f579e377816d60b58eac2b3252de7868",
+   "files": [
+    "3dmodels/ROT_EC11E.step → docs/assets/virtual/models/real/parts/ec11e_body.glb"
+   ],
+   "license": "CERN-OHL-P-2.0 (CERN Open Hardware Licence v2 — Permissive); файл лицензии — parts/licenses/marbastlib-CERN-OHL-P-2.0.txt",
+   "used": "8× EC11E на ENC-L/R (реальная CAD-модель через parts/ec11e_body.glb; origin: ось вала, z=0 — верх платы; втулка 6.5..12.5, вал до 24.55; 5000 tris/шт)"
+  },
+  {
+   "name": "Букифон (собственные материалы проекта)",
+   "url": "repo: hardware/panel2/rev1, hardware/core2/rev1, hardware/power2/rev1, docs/assets/virtual/model.json, spec/panel-spec-v0.4.json, hardware/panel2/rev1/*.kicad_pcb",
+   "license": "CERN-OHL-S-2.0 (как hardware/panel2/README.md); 3D-модели — внутренний прототип, не для заказа",
+   "used": "платы CORE-2 rev1 / PWR-2 rev1 (контур+реальные футпринты), контуры модулей и modConnectors, позиции энкодеров/джеков/фейдеров (model.json), габариты реконструкций; KEY-L/R — реальные позиции Lapka"
+  },
+  {
+   "name": "Даташиты / реконструкции",
+   "url": "TDK InvenSense ICS-43434, Espressif ESP32-C6-MINI-1, nice!nano v2, LiPo 401230, Kailh Choc (габариты для примитивов)",
+   "license": "геометрия-приближение по публичным габаритам; не является CAD-моделью производителя",
+   "used": "реконструированные корпуса: nice!nano (mid-mount), reset 5×5, батарея 401230, ICS-43434, ESP32-P4 adapter, ESP32-C6-MINI-1"
+  }
+ ],
+ "honesty": {
+  "real_cad": [
+   "контуры KEY-L/R (Lapka Edge.Cuts; сверка с model.json: 0.005 мм, 21/21 клавиш)",
+   "позиции компонентов Lapka (свитчи/диоды/MCU/кнопки/батареи)",
+   "Choc V1 + hot-swap — реальные STEP KiSwitch (decimated), стоят по реальным ключам model.json",
+   "EC11E — реальная CAD-модель marbastlib на 16 реальных позициях энкодеров",
+   "CORE-2 rev1 и PWR-2 rev1 целиком (плата + реальные KiCad STEP-модели по реальным футпринтам rev1: 102/38 refs)",
+   "IDC-16/26/6 и FH12-40S (KiCad STEP) в модулях; SOD-323 (KiCad STEP) в KEY-L/R на реальных позициях Lapka"
+  ],
+  "reconstructed": [
+   "nice!nano v2 (18×33, mid-mount: верх +3.2 мм), reset 5×5 (+2.9 мм), батарея 401230 (30×12×4.0, низ −4.0…−4.3 мм)",
+   "ICS-43434 (3.5×2.65×0.95) в MEMS; акустический порт — точка Ø1.8",
+   "ESP32-P4 adapter-модуль (32×25) и ESP32-C6-MINI-1 (13.2×16.6) в CORE-2 — примитивы; физический модуль P4 в BOM = TBD",
+   "платы ENC-L/R, FADER, JACKS, MEMS, LCD-ADP — прямоугольные контуры по model.json (собственные платы, PCB ещё нет)"
+  ],
+  "not_included_by_design": [
+   "ENC-L/R: WS2812B-2020 LED-кольца УБРАНЫ (решение владельца «не надо, без них пока»)",
+   "JACKS: 10× джеков PJ398SM НЕ включены (добавляются из parts/jack_pj398sm.glb); посадочные/keepout под них не разведены",
+   "FADER: тела PTA6043 и колпачки НЕ включены (parts/pta6043_body.glb, parts/fader_cap_lever.glb); плата пересобрана 54×79 (y 111…190) + 4×Ø3.2 NPTH под PTA6043 60 мм",
+   "per-key LED 42 на KEY-L/R: в Lapka-42 LED нет (B-161/B-193 — новая ревизия PCB)"
+  ],
+  "not_possible": [
+   "трассы/медь/шелкография (в viewer — плоские текстуры; в моделях только подложка+компоненты)",
+   "точные позиции разъёмов модульных плат: ENC/FADER/JACKS/MEMS/LCD-ADP — по modConnectors (проект); CORE-2/PWR-2 — по rev1 (разъёмы rev1 могут не совпадать с modConnectors)",
+   "отверстия крепежа в KEY/ENC/FADER/JACKS/MEMS/LCD-ADP (в model.json их нет; CORE-2/PWR-2 — из rev1)",
+   "keepout/посадочные под PJ398SM на плате JACKS (PCB-этап B-191)"
+  ],
+  "layout_inconsistencies_found": [
+   "JACKS: модуль в model.json x 129…252 (123 мм), а реальные джеки CUI SJ1-3523N на позициях J01=129.9…J10=247.8 имеют корпус ~12.5 мм → вылет x 123.9…253.8 и наложение на MEMS (x 112…128, y 4…18) ~4 мм. Для реальной компоновки JACKS нужен контур ≥124…254 (или сдвиг MEMS).",
+   "FADER (ИСПРАВЛЕНО): модуль был 54×66 (y 132…198), а PTA6043 60 мм имеет задний габарит 16×75 (spec rear_envelope, центр y=150 → y 112.5…187.5). Плата FADER пересобрана 54×79: x 162…216, y 111…190 + 4×Ø3.2 NPTH (168;163),(212;163),(168;184),(212;184); IDC-6 на (190;134). model.json уже обновлён lead (fader x162 y111 w54 h79), стойки — за lead.",
+   "PWR-2 rev1 (ИСПРАВЛЕНО в модели): 18650-холдеры Keystone 1042 (86.4×20.6 мм) BT1/BT2 стояли сеткой (наложение, вылет до x=101.2) — УБРАНЫ из pwr.glb как off-board (по BOM-power2 батареи в отсеке корпуса, x≈302/322). Оставшиеся компоненты rev1 проверены на контур 90×70 (x 145…235, y 65…135) — см. bbox_mm; U5/U7 оставлены как в rev1. Реальная компоновка PWR-2 — B-191.",
+   "KEY-L/R: modConnectors J1 (84;102) и (300;102) — на реальном контуре Lapka IDC-16 ставится с клампингом в контур (позиция может отличаться от modConnectors на несколько мм); IDC-16 снизу: центр на z=39.4 (низ платы), выступ вниз до ~30.3; modConnectors z=37.1 — точка крепления жгута (на 2.3 мм ниже низа платы)."
+  ]
+ },
+ "heights_mm": {
+  "measured_real_step": {
+   "choc_v1_housing_top": 3.0,
+   "choc_v1_stem_top": 8.05,
+   "choc_v1_below_pcb": -2.95,
+   "choc_hotswap_z": [
+    -3.47,
+    -0.42
+   ],
+   "ec11e_shaft_top": 24.55,
+   "ec11e_bushing_z": [
+    6.5,
+    12.5
+   ],
+   "ec11e_pins_bottom": -3.65,
+   "keycap_base_world_z": 56.06,
+   "panel_underside_z": 53.0,
+   "panel_top_z": 56.0,
+   "note": "keycap_v17.stl стоит в viewer на z=63.06, но panel_matrix сдвигает на −7.0 → реально 56.06; Choc STEP origin = верх платы"
+  },
+  "primitives_top_side": {
+   "nice_nano_midmount_top": 3.2,
+   "reset_5x5_top": 2.9,
+   "battery_401230_bottom": -4.3,
+   "note": "nice!nano смоделирован mid-mount: PCB утоплен в вырез на 1.6 мм; выше +3.2 мм ничего нет (кроме Choc-свитчей +8.05)"
+  },
+  "target_z_for_keycaps": "верх штока = z_center+0.8+8.05; для захода 2.5–3.5 мм в колпачок (база 56.06) нужен z_center = 49.7…50.7; при z=48.8 (решено lead, model.json) заход 1.6 мм, nice!nano top = 52.8 ≤ 53.0 ✓; при z=47–48 захода нет",
+  "pwr_under_core": "PWR bbox при z=6.8: x 145…235, y 65…135, z 4.3…16.7 (IDC J3/J4 — до 16.7; PinHeader J2 — 16.1). CORE при z=12.8: bbox 90…290 × 51…159 × 10.1…22.7; низ платы 12.0. Прямое наложение: PWR IDC 16.7 > CORE низ 12.0 на 4.7 мм; кроме того нижние выводы CORE SW1–SW3 (до z=10.1; SW3 x≈155…161, y≈125) попадают над IDC J3 PWR (x 159.6…167.4, y 97…130, z до 16.7). ВЫВОД: при z_CORE=12.8 PWR под CORE НЕ помещается. Нужно поднять CORE: z_CORE ≥ 19.7 (низ платы 18.9; нижние выводы 17.0 > 16.7) → рекомендую z_CORE = 19.8–20.0 (верх компонентов CORE ≈29.6–29.8, до панели 53 запас ~23 мм). При этом USB-C CORE (z 11.5…17.1 при 12.8) поднимется на ~7 мм → окно в задней стенке (B-190) и высоту стоек CORE пересчитать. Альтернатива: заменить J3/J4 на низкие/угловые разъёмы (тогда можно меньший подъём)."
+ },
+ "integration": {
+  "how": "заменить плоскость/бокс модуля на GLB из manifest.boards[id].file; файл уже в мировых координатах → mesh.position=(0,0,0), rotation=0, scale=1; можно добавить в groups.modules. Для подъёма KEY/MEMS сдвигать GLB по Z в viewer (геометрия не привязана к z=40.2).",
+  "render": "KEY-L/R: 68k tris/плата (Choc 1700 + hot-swap 949 на ключ — уже decimated; дальше можно InstancedMesh ×21/42). CORE-2 109.9k (основной вес — реальные IC/разъёмы). ENC-L/R 41.7k (EC11 8×5000). Все 10 GLB ≈ 363k tris.",
+  "z_order": "модели включают подложку 1.6 мм и компоненты по обе стороны; скрывать старые BoxGeometry/PlaneGeometry плат, чтобы не было z-fighting (top-плоскость старой платы на 0.83 выше центра).",
+  "performance": "все 10 файлов ≈ 9 МБ, 360722 tris; при необходимости CORE-2/ENC можно упростить (decimate) или инстансить. KEY-L/R и MEMS поднимаются сдвигом GLB по Z (KEY 40.2→48.8, MEMS 40.2→49.2) — геометрия не привязана к z. FADER: после обновления model.json (54×79, y 111…190) и стоек модель встанет без правок; IDC-6 на (190;134). PWR-2 под CORE: см. bbox_mm (x/y/z)."
+ },
+ "boards": {
+  "keyL": {
+   "id": "keyL",
+   "name": "KEY-L",
+   "file": "keyL.glb",
+   "bytes": 1822868,
+   "triangles": 68087,
+   "vertices": 62805,
+   "z_center": 48.9,
+   "z_top": 49.7,
+   "z_bottom": 48.1,
+   "bbox_mm": {
+    "min": [
+     11.12,
+     99.98,
+     38.98
+    ],
+    "max": [
+     157.7,
+     205.87,
+     57.75
+    ]
+   },
+   "size_mm": [
+    146.6,
+    105.9,
+    18.8
+   ],
+   "description": "Реальный контур Lapka-42 + 21 Choc-свитч + 21 hot-swap + 21 SOD-323 (KiCad STEP) + nice!nano + reset + батарея; IDC-16 — проект"
+  },
+  "keyR": {
+   "id": "keyR",
+   "name": "KEY-R",
+   "file": "keyR.glb",
+   "bytes": 1822952,
+   "triangles": 68091,
+   "vertices": 62807,
+   "z_center": 48.9,
+   "z_top": 49.7,
+   "z_bottom": 48.1,
+   "bbox_mm": {
+    "min": [
+     217.16,
+     99.99,
+     38.98
+    ],
+    "max": [
+     368.89,
+     205.9,
+     57.75
+    ]
+   },
+   "size_mm": [
+    151.7,
+    105.9,
+    18.8
+   ],
+   "description": "Реальный контур Lapka-42 + 21 Choc-свитч + 21 hot-swap + 21 SOD-323 (KiCad STEP) + nice!nano + reset + батарея; IDC-16 — проект"
+  },
+  "encL": {
+   "id": "encL",
+   "name": "ENC-L",
+   "file": "encL.glb",
+   "bytes": 882856,
+   "triangles": 41672,
+   "vertices": 23868,
+   "z_center": 44.2,
+   "z_top": 45.0,
+   "z_bottom": 43.4,
+   "bbox_mm": {
+    "min": [
+     12.0,
+     29.0,
+     34.28
+    ],
+    "max": [
+     122.0,
+     81.0,
+     69.55
+    ]
+   },
+   "size_mm": [
+    110.0,
+    52.0,
+    35.3
+   ],
+   "description": "8× Alps EC11E (реальная CAD-модель marbastlib, реальные позиции model.json) + IDC-16 (KiCad STEP); LED-кольца убраны (решение владельца)"
+  },
+  "encR": {
+   "id": "encR",
+   "name": "ENC-R",
+   "file": "encR.glb",
+   "bytes": 882856,
+   "triangles": 41672,
+   "vertices": 23868,
+   "z_center": 44.2,
+   "z_top": 45.0,
+   "z_bottom": 43.4,
+   "bbox_mm": {
+    "min": [
+     258.0,
+     29.0,
+     34.28
+    ],
+    "max": [
+     368.0,
+     81.0,
+     69.55
+    ]
+   },
+   "size_mm": [
+    110.0,
+    52.0,
+    35.3
+   ],
+   "description": "8× Alps EC11E (реальная CAD-модель marbastlib, реальные позиции model.json) + IDC-16 (KiCad STEP); LED-кольца убраны (решение владельца)"
+  },
+  "fader": {
+   "id": "fader",
+   "name": "FADER",
+   "file": "fader.glb",
+   "bytes": 63344,
+   "triangles": 2484,
+   "vertices": 2040,
+   "z_center": 40.2,
+   "z_top": 41.0,
+   "z_bottom": 39.4,
+   "bbox_mm": {
+    "min": [
+     162.0,
+     111.0,
+     30.28
+    ],
+    "max": [
+     216.0,
+     190.0,
+     42.38
+    ]
+   },
+   "size_mm": [
+    54.0,
+    79.0,
+    12.1
+   ],
+   "description": "плата FADER 54×79 (x 162…216, y 111…190) под PTA6043 60 мм + 4×Ø3.2 NPTH (168;163),(212;163),(168;184),(212;184) + IDC-6 (KiCad STEP, (190;134)); тела PTA6043 и колпачки не включены — из parts (pta6043_body, fader_cap_lever)",
+   "board_local": {
+    "x": 162.0,
+    "y": 111.0,
+    "w": 54.0,
+    "h": 79.0
+   },
+   "mounting_holes_mm": [
+    {
+     "x": 168.0,
+     "y": 163.0,
+     "dia": 3.2,
+     "type": "NPTH",
+     "screw": "M3"
+    },
+    {
+     "x": 212.0,
+     "y": 163.0,
+     "dia": 3.2,
+     "type": "NPTH",
+     "screw": "M3"
+    },
+    {
+     "x": 168.0,
+     "y": 184.0,
+     "dia": 3.2,
+     "type": "NPTH",
+     "screw": "M3"
+    },
+    {
+     "x": 212.0,
+     "y": 184.0,
+     "dia": 3.2,
+     "type": "NPTH",
+     "screw": "M3"
+    }
+   ],
+   "note": "пересобран по решению lead: 54×79 (y 111…190) вместо 54×66 (y 132…198); model.json уже обновлён (fader x162 y111 w54 h79, z 40.2), осталось обновить стойки"
+  },
+  "jacks": {
+   "id": "jacks",
+   "name": "JACKS",
+   "file": "jacks.glb",
+   "bytes": 74892,
+   "triangles": 2156,
+   "vertices": 3008,
+   "z_center": 40.2,
+   "z_top": 41.0,
+   "z_bottom": 39.4,
+   "bbox_mm": {
+    "min": [
+     129.0,
+     3.0,
+     30.28
+    ],
+    "max": [
+     252.0,
+     25.0,
+     42.38
+    ]
+   },
+   "size_mm": [
+    123.0,
+    22.0,
+    12.1
+   ],
+   "description": "только плата JACKS 123×22 + IDC-26 (KiCad STEP); 10× джеков PJ398SM не включены — добавляются из parts (jack_pj398sm); посадочные/keepout под джеки на плате не разведены (PCB-этап, B-191)"
+  },
+  "mems": {
+   "id": "mems",
+   "name": "MEMS",
+   "file": "mems.glb",
+   "bytes": 39916,
+   "triangles": 1300,
+   "vertices": 1464,
+   "z_center": 40.2,
+   "z_top": 41.0,
+   "z_bottom": 39.4,
+   "bbox_mm": {
+    "min": [
+     112.0,
+     4.0,
+     30.28
+    ],
+    "max": [
+     128.0,
+     18.0,
+     42.38
+    ]
+   },
+   "size_mm": [
+    16.0,
+    14.0,
+    12.1
+   ],
+   "description": "ICS-43434 (реконструкция 3.5×2.65×0.95) + IDC-6 (KiCad STEP); звуковод/порт показаны точкой"
+  },
+  "lcdAdp": {
+   "id": "lcdAdp",
+   "name": "LCD-ADP",
+   "file": "lcdAdp.glb",
+   "bytes": 202608,
+   "triangles": 6068,
+   "vertices": 8056,
+   "z_center": 40.2,
+   "z_top": 41.0,
+   "z_bottom": 39.4,
+   "bbox_mm": {
+    "min": [
+     148.0,
+     32.0,
+     39.4
+    ],
+    "max": [
+     232.0,
+     88.0,
+     43.02
+    ]
+   },
+   "size_mm": [
+    84.0,
+    56.0,
+    3.6
+   ],
+   "description": "2× Hirose FH12-40S-0.5SH (KiCad STEP); расположение FPC-40/FFC-40 — проектное (условное)"
+  },
+  "core": {
+   "id": "core",
+   "name": "CORE-2",
+   "file": "core.glb",
+   "bytes": 3463408,
+   "triangles": 109924,
+   "vertices": 133962,
+   "z_center": 20.0,
+   "z_top": 20.8,
+   "z_bottom": 19.2,
+   "bbox_mm": {
+    "min": [
+     90.0,
+     51.0,
+     17.31
+    ],
+    "max": [
+     290.0,
+     159.0,
+     29.92
+    ]
+   },
+   "size_mm": [
+    200.0,
+    108.0,
+    12.6
+   ],
+   "description": "CORE-2 rev1: плата 200×108 (реальные футпринты rev1 + KiCad STEP: USB-C GCT, microSD, 8×jacks, IDC, FH12-40S, IC); ESP32-P4/C6-модули — реконструкция"
+  },
+  "pwr": {
+   "id": "pwr",
+   "name": "PWR-2",
+   "file": "pwr.glb",
+   "bytes": 615064,
+   "triangles": 19268,
+   "vertices": 23934,
+   "z_center": 6.8,
+   "z_top": 7.6,
+   "z_bottom": 6.0,
+   "bbox_mm": {
+    "min": [
+     145.0,
+     65.0,
+     4.28
+    ],
+    "max": [
+     235.0,
+     135.0,
+     16.68
+    ]
+   },
+   "size_mm": [
+    90.0,
+    70.0,
+    12.4
+   ],
+   "description": "PWR-2 rev1: плата 90×70 (x 145…235, y 65…135) + реальные KiCad STEP (TPS61088/LMR33630/BQ24074/MAX17048, SRN6045, электролиты, IDC, SOT/SOIC); 2× Keystone 1042 (18650) УБРАНЫ — off-board по BOM-power2",
+   "off_board_removed": [
+    "BatteryHolder_Keystone_1042_1x18650 ×2 (BT1, BT2) — off-board, батарейный отсек корпуса (x≈302/322); банки в плату не входят"
+   ],
+   "note": "U5/U7 оставлены как в rev1; после удаления Keystone компоненты не выходят за контур 90×70 (bbox 145…235 × 65…135); max z=16.7 (IDC J3/J4), PinHeader J2 16.1, L 11.8, остальное ≤11.3; см. heights_mm.pwr_under_core"
+  }
+ }
+}
