@@ -8,7 +8,7 @@ import { CSS2DRenderer, CSS2DObject } from './vendor/CSS2DRenderer.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 
 const A = new URL('./', import.meta.url).href; // assets/virtual/
-const BUILD = new URL(import.meta.url).searchParams.get('v') || '0.72.0';
+const BUILD = new URL(import.meta.url).searchParams.get('v') || '0.73.0';
 const bust = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + encodeURIComponent(BUILD); // cache-busting: старые 8° STL/текстуры не должны подмешиваться
 const RU = document.documentElement.lang.toLowerCase().startsWith('ru');
 const L = (ru, en) => (RU ? ru : en);

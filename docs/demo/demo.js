@@ -13,12 +13,20 @@ const LANG_KEY = "bukifon-demo-lang";
 const LANGS = ["ru", "en"];
 const I18N = {
   ru: {
-    "app.title": "Букифон — интерактивное демо интерфейса",
-    "app.desc": "Виртуальный Букифон: панель как у реального синтезатора — 16 энкодеров вокруг экрана 800×480, 42 клавиши Lapka-42 двумя кластерами ±18°, 2 фейдера, 10 джеков, FM-звук, генеративные функции.",
+    "app.title": "Букифон — верхняя панель синтезатора (демо)",
+    "app.desc": "Виртуальный Букифон: верхняя панель реального синтезатора — 42 клавиши Lapka-42, 16 энкодеров EC11, экран 5″, 2 фейдера, 10 джеков; крутилки крутятся, клавиши нажимаются. Раскладка 1:1 с 3D-моделью.",
     "app.brand": "БУКИФОН",
     "nav.site": "← сайт",
+    "nav.3d": "3D-модель",
     "nav.test": "Тест софта",
     "nav.guide": "Чек-лист",
+    "panel.caption": "Верхняя панель · 380×210 мм · flat 0° · 1:1 по spec/panel-spec-v0.4 — как в 3D-модели",
+    "console.more": "Демо-настройки",
+    "console.pages": "Страницы",
+    "console.screenZoom": "Экран крупно",
+    "a11y.zoom": "Открыть экран крупно",
+    "a11y.zoomClose": "Закрыть крупный экран",
+    "a11y.panelCaption": "Верхняя панель синтезатора 380×210 мм, вид сверху",
     "a11y.panel": "Виртуальная панель Букифона",
     "a11y.jacks": "10 джеков",
     "a11y.screen": "Экран Букифона 800×480",
@@ -62,7 +70,7 @@ const I18N = {
     "led.seq": "ШАГ",
     "led.scale": "ГАММА",
     "led.off": "ВЫКЛ",
-    "led.legend": "Подсветка клавиш: цвет = партия · яркая группа = текущий шаг · ГАММА = ноты гаммы · нажатая — белая. В железе сейчас 17 LED (кольца энкодеров + статус); для клавиш нужны 42 per-key LED — проект B-161/162.",
+    "led.legend": "Подсветка клавиш: цвет = партия · яркая группа = текущий шаг · ГАММА = ноты гаммы · нажатая — белая. Кольца под ручками убраны (30.12); per-key LED — проект B-161/B-193.",
     "a11y.led": "Режим подсветки клавиш",
     "btn.play": "ИГРА",
     "btn.stop": "СТОП",
@@ -296,12 +304,20 @@ const I18N = {
     "footer.more": "Другие проекты → martiyanov.com",
   },
   en: {
-    "app.title": "Bukifon — interactive interface demo",
-    "app.desc": "Virtual Bukifon: a panel like the real synth — 16 encoders around the 800×480 screen, 42 Lapka-42 keys in two ±18° clusters, 2 faders, 10 jacks, FM sound, generative functions.",
+    "app.title": "Bukifon — synthesizer top panel (demo)",
+    "app.desc": "Virtual Bukifon: the real synth's top panel — 42 Lapka-42 keys, 16 EC11 encoders, 5″ screen, 2 faders, 10 jacks; knobs turn, keys press. Layout is 1:1 with the 3D model.",
     "app.brand": "BUKIFON",
     "nav.site": "← site",
+    "nav.3d": "3D model",
     "nav.test": "Software test",
     "nav.guide": "Checklist",
+    "panel.caption": "Top panel · 380×210 mm · flat 0° · 1:1 per spec/panel-spec-v0.4 — same as the 3D model",
+    "console.more": "Demo settings",
+    "console.pages": "Pages",
+    "console.screenZoom": "Screen large",
+    "a11y.zoom": "Open large screen",
+    "a11y.zoomClose": "Close large screen",
+    "a11y.panelCaption": "Synthesizer top panel 380×210 mm, top view",
     "a11y.panel": "Bukifon virtual panel",
     "a11y.jacks": "10 jacks",
     "a11y.screen": "Bukifon screen 800×480",
@@ -345,7 +361,7 @@ const I18N = {
     "led.seq": "STEP",
     "led.scale": "SCALE",
     "led.off": "OFF",
-    "led.legend": "Key lighting: colour = part · bright group = current step · SCALE = scale notes · pressed key = white. Hardware now has 17 LEDs (encoder rings + status); keys need 42 per-key LEDs — project B-161/162.",
+    "led.legend": "Key lighting: colour = part · bright group = current step · SCALE = scale notes · pressed key = white. Knob rings removed (30.12); per-key LEDs — B-161/B-193 proposal.",
     "a11y.led": "Key lighting mode",
     "btn.play": "PLAY",
     "btn.stop": "STOP",
@@ -845,11 +861,11 @@ async function micToggle(){
     micRecNode=AC.createScriptProcessor(4096,1,1);
     micRecNode.onaudioprocess=(ev)=>{ if(!micRecording) return; const d=ev.inputBuffer.getChannelData(0); micChunks.push(new Float32Array(d)); if(micChunks.length> (30*48000/4096)) stopMicRec(); };
     g.connect(micRecNode); const silent=AC.createGain(); silent.gain.value=0; micRecNode.connect(silent); silent.connect(AC.destination);
-    state.mic.on=true; $("btnMic").classList.add("on");
+    state.mic.on=true; $("btnMic").classList.add("on"); const _ml=$("micLed"); if(_ml)_ml.classList.add("on");
     flashMsg(t("msg.micOn")); renderContextBar();
   }catch(e){ state.mic.err=String(e && e.message || e); flashMsg(t("msg.micErr",{err:state.mic.err})); }
 }
-function micStop(){ if(micRecording) stopMicRec(); if(state.extFx){ state.extFx=false; const eb=$("btnExtFx"); if(eb) eb.classList.remove("on"); } if(micGainNode){ try{ micGainNode.disconnect(master); }catch(e){} } if(micStream){ micStream.getTracks().forEach(t=>t.stop()); micStream=null; } micAnalyser=null; micRecNode=null; micGainNode=null; state.mic.on=false; state.mic.level=0; $("btnMic").classList.remove("on"); renderContextBar(); }
+function micStop(){ if(micRecording) stopMicRec(); if(state.extFx){ state.extFx=false; const eb=$("btnExtFx"); if(eb) eb.classList.remove("on"); } if(micGainNode){ try{ micGainNode.disconnect(master); }catch(e){} } if(micStream){ micStream.getTracks().forEach(t=>t.stop()); micStream=null; } micAnalyser=null; micRecNode=null; micGainNode=null; state.mic.on=false; state.mic.level=0; $("btnMic").classList.remove("on"); const _ml=$("micLed"); if(_ml)_ml.classList.remove("on"); renderContextBar(); }
 async function toggleExtFx(){
   if(state.extFx){
     state.extFx=false; if(micGainNode){ try{ micGainNode.disconnect(master); }catch(e){} micGainNode.gain.value=state.mic.gain; }
@@ -1090,10 +1106,10 @@ function applyKeyLed(el,color,level,kind){
   el.dataset.led=kind||'off';
   if(!color || kind==='off'){ el.style.background=''; el.style.borderColor=''; el.style.boxShadow=''; el.style.color=''; return; }
   const hot=level>=0.55;
-  el.style.background=`linear-gradient(180deg, ${hexToRgba(color,0.22+0.68*level)}, ${hexToRgba(color,0.06+0.38*level)})`;
-  el.style.borderColor=hexToRgba(color,0.35+0.55*level);
+  el.style.background=`linear-gradient(180deg, ${hexToRgba(color,level<0.35?(0.01+0.10*level):(0.10+0.58*level))}, ${hexToRgba(color,level<0.35?(0.0+0.06*level):(0.04+0.38*level))}), linear-gradient(180deg,#f7f3ea,#ddd7c9)`;
+  el.style.borderColor=level<0.35?hexToRgba(color,0.10+0.35*level):hexToRgba(color,0.35+0.55*level);
   el.style.boxShadow=hot?`0 0 ${8+8*level}px ${hexToRgba(color,0.7)}`:'none';
-  el.style.color=hot?'#04140b':'';
+  el.style.color='#111418';
 }
 // LED-язык демо-стенда: цвет = партия; яркая группа = текущий шаг; ГАММА = ноты гаммы; нажатая — белая.
 function updateLeds(){
@@ -1216,6 +1232,10 @@ function makeKnob(host, i, opts){
   k.addEventListener("blur",()=>{ keySnap=false; });
   return k;
 }
+// Верхняя панель: реальные позиции энкодеров/джеков/фейдеров из spec/panel-spec-v0.4 (мм, 380×210).
+const ENC_POS_L=[[25.2,35.7],[54.1,35.7],[82.6,35.7],[111.4,35.7],[25.2,68.5],[54.1,68.5],[82.6,68.5],[111.4,68.5]];
+const ENC_POS_R=[[269.3,35.7],[297.8,35.7],[326.6,35.7],[355.8,35.7],[269.3,68.5],[297.8,68.5],[326.6,68.5],[355.8,68.5]];
+const JACK_POS=[[129.9,10.5],[143.0,10.5],[156.1,10.5],[169.2,10.5],[182.3,10.5],[195.4,10.5],[208.5,10.5],[221.6,10.5],[234.7,10.5],[247.8,10.5]];
 function buildKnobs(){
   const host=$("knobs"); host.innerHTML=""; knobEls.length=0;
   for(let i=0;i<8;i++){
@@ -1240,6 +1260,10 @@ function buildKnobs(){
       onChange:null
     });
     k.parentElement.dataset.letter=LETTERS_L[i];
+    k.parentElement.dataset.encId="L_ENC_"+["A","B","C","D","E","F","G","H"][i];
+    k.parentElement.dataset.mm=ENC_POS_L[i].join(",");
+    k.parentElement.style.left=((ENC_POS_L[i][0]-9)/380*100).toFixed(3)+"%";
+    k.parentElement.style.top=((ENC_POS_L[i][1]-9)/210*100).toFixed(3)+"%";
     knobEls.push(k);
   }
   const host2=$("knobsMacro"); if(host2){ host2.innerHTML=""; macroEls.length=0;
@@ -1247,6 +1271,10 @@ function buildKnobs(){
       const m=MACRO[i];
       const k=makeKnob(host2,i,{ get:()=>m.get(), set:(v)=>{ m.set(v); if(m.key==="dly"&&AC) delayGain.gain.value=clamp(m.get()/100,0,1); }, min:m.min, max:m.max });
       k.parentElement.dataset.letter=LETTERS_R[i];
+      k.parentElement.dataset.encId="R_ENC_"+["A","B","C","D","E","F","G","H"][i];
+      k.parentElement.dataset.mm=ENC_POS_R[i].join(",");
+      k.parentElement.style.left=((ENC_POS_R[i][0]-9)/380*100).toFixed(3)+"%";
+      k.parentElement.style.top=((ENC_POS_R[i][1]-9)/210*100).toFixed(3)+"%";
       macroEls.push(k);
     }
   }
@@ -1333,6 +1361,7 @@ function paintFaderLabels(){
 }
 function buildFaders(){
   document.querySelectorAll(".fader").forEach(f=>{
+    f.dataset.mm=(f.dataset.fader==="0"?"175.1":"204")+",150";
     let startY=null,startVal=0;
     f.tabIndex=0; f.setAttribute("role","slider"); f.setAttribute("aria-valuemin","0"); f.setAttribute("aria-valuemax","100");
     const currentVal=()=>{
@@ -1374,7 +1403,10 @@ function buildJacks(){
   JACKS.forEach((name,i)=>{
     const d=document.createElement("div"); d.className="jack"; d.dataset.i=i;
     d.tabIndex=0; d.setAttribute("role","button"); d.setAttribute("aria-pressed","false");
-    d.innerHTML=`<i></i><span>${name}</span>`;
+    const _jp=name.split(' '); d.innerHTML=`<i></i><span>${_jp.length===3?_jp[0]+' '+_jp[1]+'<br>'+_jp[2]:(_jp.length===2?_jp[0]+'<br>'+_jp[1]:name)}</span>`;
+    d.dataset.mm=JACK_POS[i].join(",");
+    d.style.left=(JACK_POS[i][0]/380*100).toFixed(3)+"%";
+    d.style.top=(JACK_POS[i][1]/210*100).toFixed(3)+"%";
     const lbl=t("a11y.jack",{n:i+1,name:name}); d.setAttribute("aria-label",lbl); d.title=lbl;
     const toggle=()=>{ state.cables.has(i)?state.cables.delete(i):state.cables.add(i); const on=state.cables.has(i); d.classList.toggle("active",on); d.setAttribute("aria-pressed",on?"true":"false"); };
     d.addEventListener("click",toggle);
@@ -1903,6 +1935,12 @@ if(typeof window!=="undefined"){
 }
 
 function bindUI(){
+  const _zoom=$("btnScreenZoom"), _zb=$("zoomBackdrop");
+  const closeZoom=()=>document.body.classList.remove("screen-zoom");
+  if(_zoom) _zoom.addEventListener("click",()=>{ const on=document.body.classList.toggle("screen-zoom"); _zoom.setAttribute("aria-pressed",on?"true":"false"); _zoom.textContent=on?t("a11y.zoomClose"):t("console.screenZoom"); });
+  if(_zb) _zb.addEventListener("click",closeZoom);
+  const _zc=$("zoomClose"); if(_zc) _zc.addEventListener("click",closeZoom);
+  document.addEventListener("keydown",(e)=>{ if(e.key==="Escape") closeZoom(); });
   $("btnPlay").addEventListener("click",()=>state.playing?stopSeq():startSeq());
   $("btnStop").addEventListener("click",()=>stopSeq());
   const share=$("btnShare"); if(share) share.addEventListener("click",copyShareLink);

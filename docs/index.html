@@ -148,7 +148,7 @@ h2{letter-spacing:-.01em}
     <h1>Букифон</h1>
     <p class="hero-lead">Настольный <strong>синтезатор, сэмплер и эффектор</strong>, который можно собрать самому. Сначала — увидеть и потрогать: <strong>3D-модель</strong>, <strong>живое демо</strong> и <strong>LED-язык</strong>. Железо — после утверждения.</p>
     <div class="hero-actions"><a class="cta" href="demo/?lang=ru">Смотреть демо</a><a class="cta alt" href="virtual/">3D-прототип</a><a class="cta alt" href="#help">Как помочь</a></div>
-    <p class="hero-meta"><span class="dot"></span>v0.72.0 · софт-прототип · железо не заказано</p>
+    <p class="hero-meta"><span class="dot"></span>v0.73.0 · софт-прототип · железо не заказано</p>
   </div>
   <figure class="hero-art"><a href="virtual/"><img src="assets/virtual/renders/hero.jpg" alt="3D-прототип Букифона: корпус B-light, клавиши Lapka-42, ручки и экран"></a><figcaption>B-light · 380×210 мм · 42 клавиши Lapka-42 · 16 энкодеров · 5″ экран</figcaption></figure>
 </div>
@@ -253,11 +253,11 @@ h2{letter-spacing:-.01em}
 </section>
 
 <section id="status">
-  <h2>Статус (v0.72.0) · 30.12.2026</h2>
+  <h2>Статус (v0.73.0) · 30.12.2026</h2>
     <ul>
     <li><strong>Коротко:</strong> есть 3D-модель, веб-демо и host-прошивка; <strong>физического инструмента нет</strong> — стенды не заказаны. Приёмка Codex 26.12: 3D и демо — <em>приняты с замечаниями</em>, связи/B-148 — открытый вопрос; v1.0-rc не выпущен.</li>
     <li>✅ <strong>3D (v0.72.0):</strong> <strong>flat-light 0° 56 мм</strong>; <strong>10 модульных плат с реальными 3D-моделями из CAD</strong> (Lapka-42 Choc/hot-swap/nice!nano, CORE-2/PWR-2 rev1, EC11E, PJ398SM) + ручки Ø18×15; <strong>LED-кольца убраны</strong>; <strong>8 жгутов/16 разъёмов</strong> (PWR↔CORE открыт); стык стенок/крышки — контуры R10, контакт <strong>99.91%</strong>; стойки вертикальны и вне нижних компонентов; <strong>0 коллизий</strong> в аудите; кэш/старые 8°-ассеты исправлены. <strong>Открыто:</strong> ход клавиш/колодцы, крепёж KEY (нет M3 в Lapka), PWR↔CORE, MEMS звуковод — B-191/B-207/B-208/B-210.</li>
-    <li>✅ <strong>демо (v0.71.0):</strong> Lapka-42 точно по spec/3D, 16 энкодеров, 2 фейдера, 4 партии×16, GEN, FM, реверб/компрессор/дилей/драйв + <strong>EXT FX</strong>; <strong>LED</strong> ШАГ/ГАММА/ВЫКЛ + подсветка ручек; 4 темы; UX-тест RU/EN — PASS.</li>
+    <li>✅ <strong>демо (v0.73.0):</strong> <strong>верхняя панель синтезатора, вид сверху, 1:1 с 3D</strong> — 42 клавиши Lapka-42, 16 энкодеров Ø18, экран 5″ в реальном масштабе (+ «Экран крупно»), 2 фейдера, 10 джеков, MIC; <strong>ручки крутятся, клавиши нажимаются, фейдеры едут</strong>; LED-кольца не рисуются; вторичный пульт/«Демо-настройки»; 4 партии×16, GEN, FM, реверб/компрессор/дилей/драйв + EXT FX; UX-тест RU/EN 8/8 PASS.</li>
     <li>✅ <strong>прошивка:</strong> 417/417 host-тестов, 8 вкладок (включая FX), 12 треков, GEN, project v2, self-test 21, SDK v0.2; P4 bin 369 552 Б (65 % free); C++ ReverbFx/CompressorFx/processExternal.</li>
     <li>✅ <strong>платы/корпуса:</strong> CORE-2/PANEL-2/PWR-2 — PRE-FREEZE (ERC 0/0, 0/6w, 0/0); PCB rev.1 — каркасы, DRC 0/0, не для заказа; B-light 228.9 г; PANEL-2 ∥ панели, зазор 12 мм.</li>
     <li>⏳ <strong>Железо:</strong> полный стенд ≈$800; <strong>минимальный «первый звук» ≈$128–200</strong> (P4 EV + PCM5102A + PCM1808 + экран + Corne); бюджет до EVT0 ≈$3,6–4,6k (оценка). Нужно решение владельца — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/107-first-sound-decision.md">docs/107</a>.</li>
@@ -292,8 +292,8 @@ h2{letter-spacing:-.01em}
 
 <section id="demo">
   <h2>Попробуйте интерфейс в браузере</h2>
-  <a href="demo/" class="hero-link"><img src="assets/web-demo.jpg" alt="Веб-демо Букифона: секвенсор, 16 энкодеров, 42 клавиши" class="hero-img" loading="lazy"></a>
-  <p><strong>Интерактивное демо — панель как у реального синтезатора:</strong> 10 джеков сверху, 16 энкодеров (4×2 слева А–З, 4×2 справа И–П) вокруг экрана 800×480, 42 клавиши Lapka-42 точно по spec/3D (не сетка 3×7), 2 фейдера между ними; 4 партии × 16 шагов, GEN-страница, FM-звук и Web MIDI. Это модель UI/UX, а не прошивка.</p>
+  <a href="demo/" class="hero-link"><img src="assets/web-demo.jpg" alt="Веб-демо Букифона: верхняя панель синтезатора — 42 клавиши, 16 энкодеров, экран, фейдеры, джеки" class="hero-img" loading="lazy"></a>
+  <p><strong>Интерактивное демо — верхняя панель как у реального синтезатора (вид сверху, 1:1 с 3D):</strong> 10 джеков сверху, 16 энкодеров Ø18 (4×2 слева А–З, 4×2 справа И–П) вокруг экрана 5″ 108×64.8, 42 клавиши Lapka-42 точно по spec/3D, 2 фейдера 60 мм между ними, MIC-порт. Ручки крутятся, клавиши нажимаются, фейдеры едут; для читаемости — «Экран крупно». 4 партии × 16 шагов, GEN-страница, FM-звук и Web MIDI. Это модель UI/UX, а не прошивка.</p>
   <p><a class="cta" href="demo/">Открыть демо →</a> <a class="cta" href="demo/?test=1">Пройти UX-тест (8 задач) →</a></p>
   <p style="color:#6f969b;font-size:12px">Философия и «зеркальная карта» ручка↔ячейка — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/68-interface-philosophy.md">docs/68</a>; читаемость на 5″ 800×480 — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/69-screen-legibility.md">docs/69</a>. Внешнее ревью: <strong>8,5/10</strong>; топология панели совпадает (<a href="https://github.com/martiyanov/bukifon/blob/main/docs/67-panel-demo-layout.md">docs/67</a>).</p>
   <p style="color:#6f969b;font-size:12px">В демо: страницы MAIN/FM/ENV/FX/GEN, макросы выбранных партий, фейдеры TRACK/SCENE/DJ + Shift, REC-ресемплинг, пресеты/COMPARE, 4 темы, share паттерна.</p>

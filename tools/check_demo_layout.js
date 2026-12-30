@@ -4,7 +4,8 @@
    и сравнивает с нормированными координатами панели 380×210 (допуск 8%). */
 "use strict";
 const path = require("path"), os = require("os"), fs = require("fs");
-const { chromium } = require(path.join(os.homedir(), ".openclaw/workspace/node_modules/playwright"));
+function _pw(){ for(const c of [process.env.PLAYWRIGHT_PATH,"/tmp/vp/node_modules/playwright-core",path.join(os.homedir(),".openclaw/workspace/node_modules/playwright"),"playwright","playwright-core"].filter(Boolean)){ try{ return require(c); }catch(e){} } throw new Error("playwright-core не найден"); }
+const { chromium } = _pw();
 const SPEC = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "spec", "panel-spec-v0.4.json"), "utf8"));
 const W = 380, H = 210;
 const TOL = 0.08;
@@ -33,13 +34,14 @@ rows.forEach(y => rights.forEach(x => exp.knobs.push({ x: x / W, y: y / H })));
   await p.goto("file://" + path.join(__dirname, "..", "docs", "demo", "index.html"), { waitUntil: "load" });
   await p.waitForTimeout(1200);
   const data = await p.evaluate(() => {
-    const box = document.querySelector(".device").getBoundingClientRect();
+    const box = document.querySelector("#deck").getBoundingClientRect();
     const center = (el) => { const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; };
     const norm = (pt) => ({ x: (pt.x - box.x) / box.width, y: (pt.y - box.y) / box.height });
     const knobs = [...document.querySelectorAll(".knob")].map(k => norm(center(k)));
     const jacks = [...document.querySelectorAll(".jack")].map(j => norm(center(j)));
     const faders = [...document.querySelectorAll(".fader")].map(f => norm(center(f)));
-    const keys = ["#keysLeft", "#keysRight"].map(s => norm(center(document.querySelector(s))));
+    const avg = (sel) => { const a=[...document.querySelectorAll(sel+" button")].map(b=>norm(center(b))); return { x:a.reduce((s,p)=>s+p.x,0)/a.length, y:a.reduce((s,p)=>s+p.y,0)/a.length }; };
+    const keys = [avg("#keysLeft"), avg("#keysRight")];
     const screen = norm(center(document.querySelector(".screen-wrap")));
     return { knobs, jacks, faders, keys, screen, box: { w: box.width, h: box.height, r: box.width / box.height } };
   });
@@ -63,7 +65,7 @@ rows.forEach(y => rights.forEach(x => exp.knobs.push({ x: x / W, y: y / H })));
   push("фейдеры между кластерами клавиш (низ)", fY > data.screen.y && Math.abs(fY - data.keys[0].y) <= 0.15, `faders y=${fY.toFixed(2)}, keys y=${data.keys[0].y.toFixed(2)}`);
   push("пропорция панели ≈ 380:210", Math.abs(data.box.r - 380 / 210) <= 0.06, `device ${data.box.r.toFixed(3)} vs panel ${(380 / 210).toFixed(3)}`);
 
-  // для справки: где демо отличается от мм-карты (экран увеличен для читаемости)
+  // v0.73.0: демо = верхняя панель 1:1; экран в реальном масштабе, для читаемости есть «Экран крупно»
   const info = [
     ["screen center", exp.screen, data.screen],
     ["keysLeft", exp.keysLeft, data.keys[0]],
@@ -77,7 +79,7 @@ rows.forEach(y => rights.forEach(x => exp.knobs.push({ x: x / W, y: y / H })));
   for (const r of results) { if (!r.ok) fail++; console.log(r.name.padEnd(42), (r.ok ? "OK" : "FAIL").padEnd(9), r.detail); }
   console.log("\nсправочно (нормированные координаты, демо vs мм-карта):");
   for (const [n, e, g] of info) console.log(" ", n.padEnd(16), "panel", `${e.x.toFixed(2)},${e.y.toFixed(2)}`, " demo", `${g.x.toFixed(2)},${g.y.toFixed(2)}`);
-  console.log("device aspect:", data.box.r.toFixed(3), "panel:", (380 / 210).toFixed(3));
+  console.log("deck aspect:", data.box.r.toFixed(3), "panel:", (380 / 210).toFixed(3));
   console.log(fail === 0 ? "LAYOUT OK" : `LAYOUT FAIL: ${fail} проверок`);
   process.exit(fail === 0 ? 0 : 1);
 })();

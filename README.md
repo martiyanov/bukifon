@@ -1,6 +1,6 @@
 # Букифон (Bukifon) — открытая платформа: сэмплер + синтезатор + модули
 
-**Версия: 0.72.0** · сайт: **https://bukifon.ru/** (RU) · **https://bukifon.com/** (EN, `/`→`/en/`), зеркало: https://martiyanov.github.io/bukifon/ (см. [`VERSION`](VERSION), [`CHANGELOG.md`](CHANGELOG.md))
+**Версия: 0.73.0** · сайт: **https://bukifon.ru/** (RU) · **https://bukifon.com/** (EN, `/`→`/en/`), зеркало: https://martiyanov.github.io/bukifon/ (см. [`VERSION`](VERSION), [`CHANGELOG.md`](CHANGELOG.md))
 
 **Букифон** — настольный музыкальный инструмент-платформа, который собирается из
 доступных компонентов, печатается на 3D-принтере, расширяется модулями и полностью
@@ -32,7 +32,7 @@ BLE HID, передача проектов). То есть Букифон — е
 аналоговый картридж на шине 26-pin или сменная панельная дека (18 пэдов / 42 клавиши).
 Подробнее — [spec/00-vision.md §12](spec/00-vision.md).
 
-## Текущее состояние (v0.72.0)
+## Текущее состояние (v0.73.0)
 
 | Блок | Состояние |
 |---|---|
@@ -59,7 +59,7 @@ BLE HID, передача проектов). То есть Букифон — е
 | **Внешний секвенсор** | **8 MIDI-треков + 4 внутренние партии**: channel/PC/vel/length, clock out/in, p-lock CC, GEN на внешних, live record; паритет с Octatrack по MIDI (`docs/70`) |
 | **Философия интерфейса** | «конституция»: 10 принципов, зеркальная карта ручка↔ячейка, грамматика жестов (`docs/68`) |
 | **Читаемость** | экран 5″ 800×480 = 188 PPI, пиксель 0.135 мм; шкала 12/18/24–28 px, проверка по угловым минутам и контрасту (`docs/69`) |
-| **Демо = панель** | раскладка как у реального синтезатора (16 энкодеров вокруг экрана, 10 джеков сверху, кластеры ±18°, фейдеры между кластерами); проверка `tools/check_demo_layout.js` → LAYOUT OK (`docs/67`) |
+| **Демо = верхняя панель (v0.73.0)** | **https://bukifon.ru/demo/**: вид сверху физической панели **380×210, 1:1 с 3D** — 10 джеков, 16 энкодеров Ø18, экран 5″ 108×64.8 в (190;58.7), 42 клавиши Lapka-42, 2 фейдера 60 мм, MIC; графит/ivory/металл; **ручки крутятся, клавиши нажимаются, фейдеры едут**; экран в реальном масштабе + «Экран крупно»; вторичный пульт и свёрнутые «Демо-настройки»; LED-кольца не рисуются. `test_demo_panel.js` PASS, `check_demo_layout.js` → LAYOUT OK, `test_demo_ux both` 8/8; `docs/67` |
 | **Внешнее ревью** | ChatGPT-ревью (`tools/chatgpt_review.sh`, Codex) — 10 рисков, 5 изменений; внедрены контекст-строка/HOME/UNDO/COMPARE/Shift-overlay (`docs/reviews/`, `docs/65 §4a`) |
 | **UX-паттерны** | исследование синтезаторных практик (Elektron, Kaleidoscope Минкина, Nord/Deluge/OP-1/Push/M8) и рубрика 9/10 — `docs/65`; GEN-страница, мультивыбор, пресеты, A/B, mod-индикация в демо |
 | **Home offload** | `tools/home_offload.sh` — rsync+SSH на домашний ПК (8 ядер, RTX 3060); host-тесты прошли там 226/226 |
@@ -156,7 +156,7 @@ BLE HID, передача проектов). То есть Букифон — е
 | [docs/64-fader-modes.md](docs/64-fader-modes.md) | режимы фейдеров: Octatrack-сцены, DJ, Fn |
 | [docs/65-ux-patterns.md](docs/65-ux-patterns.md) | UX-паттерны синтезаторов, связка с железом, рубрика 9/10 |
 | [docs/66-ux-implementation.md](docs/66-ux-implementation.md) | реализация UX-паттернов: GEN, пресеты, A/B, мультивыбор |
-| [docs/67-panel-demo-layout.md](docs/67-panel-demo-layout.md) | сверка раскладки демо с панелью v0.4 |
+| [docs/67-panel-demo-layout.md](docs/67-panel-demo-layout.md) | **демо = верхняя панель 380×210, 1:1 с 3D; проверки геометрии/интерактива (v0.73.0)** |
 | [docs/68-interface-philosophy.md](docs/68-interface-philosophy.md) | философия интерфейса и продукта (конституция) |
 | [docs/69-screen-legibility.md](docs/69-screen-legibility.md) | читаемость экрана 800×480: физика, шрифты, контраст |
 | [docs/70-external-sequencer.md](docs/70-external-sequencer.md) | Букифон как секвенсор для внешних синтезаторов |
