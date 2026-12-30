@@ -44,7 +44,7 @@ B_mic/C_mic; PANEL-2 крепится **параллельно верхней п
 | Плата | Ревизия / статус | Слои | Что на ней | Документ |
 |---|---|---|---|---|
 | **CORE-2** | rev.3, PRE-FREEZE | 6L, 1.6 мм | P4, C6, PSRAM/flash, DAC/ADC, mic-тракт, USB HS, SD, CV/GATE | `hardware/core2/` |
-| **PANEL-2** | rev.3, PRE-FREEZE; 2 платы 180×180 | 4L | 42 Choc, 16 EC11, 10 jacks, 2 фейдера, 4× MCP23017, MCP3208, WS2812, MEMS, FPC-40 | `hardware/panel2/` |
+| **PANEL-2** | rev.3, PRE-FREEZE; 2 платы 180×190 | 4L | 42 Choc, 16 EC11, 10 jacks, 2 фейдера, 4× MCP23017, MCP3208, WS2812, MEMS, FPC-40 | `hardware/panel2/` |
 | **PWR-2** | rev.1, PRE-FREEZE | 4L, 2 oz | BMS/заряд/гаджет, ±12 В, +5 В, +5V_LED | `hardware/power2/` |
 | **CORE-S3** | rev.0 (lite) | 4L | S3-профиль: SPI-экран, USB FS stereo | `hardware/cores3/` |
 

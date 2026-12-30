@@ -178,6 +178,7 @@ BLE HID, передача проектов). То есть Букифон — е
 | [docs/88-vds-deploy.md](docs/88-vds-deploy.md) | деплой сайта на VDS (bukifon.ru/.com): DNS, TLS, скрипт |
 | [docs/90-final-report.md](docs/90-final-report.md) | итоговый отчёт: состояние, блокеры, проверки |
 | [docs/92-gpt-brief.md](docs/92-gpt-brief.md) · [docs/93-architecture.md](docs/93-architecture.md) | бриф для ChatGPT · архитектура системы |
+| [docs/113-solderless-assembly.md](docs/113-solderless-assembly.md) | **сборка без пайки: жгуты, готовые модули, поке-йоке; вердикт S0/A; B-177…B-184, DEC-12…15** |
 | [docs/112-analog-keys.md](docs/112-analog-keys.md) | аналоговая клавиатура: velocity/aftertouch (Hall/TMR/оптика), 0.1–4.0 мм, задачи B-169…B-175 |
 | [docs/110-key-led-language.md](docs/110-key-led-language.md) | LED-язык: клавиши/ручки, режимы ШАГ/ГАММА, питание, per-key LED, вопросы |
 | [docs/108-board-interconnect.md](docs/108-board-interconnect.md) | платы/разъёмы/кабели: карта связей, открытый шов PANEL-2 right, Blender-сцена |
