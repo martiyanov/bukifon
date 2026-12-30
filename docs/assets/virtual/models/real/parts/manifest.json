@@ -1,0 +1,646 @@
+{
+  "schema": "bukifon.real-parts/1",
+  "task": "task-49",
+  "step": "v0.72 / панель v0.4",
+  "generator": "tools/fetch_real_parts.sh (cascadio/OpenCASCADE + trimesh; FreeCAD не используется)",
+  "units": "mm (1 unit = 1 mm; GLB-координаты уже в мм, без масштабирования при загрузке в viewer)",
+  "axes": "X вправо, Y вниз (координаты панели как в model.json/STL), Z вверх (к лицевой стороне панели)",
+  "height_stack_mm": {
+    "panel_stl_local_z": [
+      60.0,
+      63.0
+    ],
+    "panel_matrix_dz": -7.0,
+    "panel_world_z": [
+      53.0,
+      56.0
+    ],
+    "panel_top_world_z": 56.0,
+    "panel_thickness": 3.0,
+    "panel_pcb_center_z": 40.2,
+    "panel_pcb_top_z": 41.0,
+    "encoder_origins_world_z": 41.0,
+    "knob_base_world_z": 56.0,
+    "jack_origin_world_z": 44.0,
+    "note": "Панель в world = STL z 60..63 + panel_matrix dz=-7 → 53..56; PCB PANEL-2 z=40.2 (центр), верх ≈41.0."
+  },
+  "parts": {
+    "ec11e_body": {
+      "title": "Alps EC11E15244G1 — энкодер с кнопкой, вертикальный H20 (реальная CAD-модель)",
+      "status": "real",
+      "source": {
+        "repository": "https://github.com/ebastler/marbastlib",
+        "path": "3dmodels/ROT_EC11E.step",
+        "commit": "6b0a9a73f579e377816d60b58eac2b3252de7868",
+        "url": "https://raw.githubusercontent.com/ebastler/marbastlib/6b0a9a73f579e377816d60b58eac2b3252de7868/3dmodels/ROT_EC11E.step",
+        "sha256": "e08cc98625f0d48fd46121cd303cca94a85d344ad137d990f970cb76927af110"
+      },
+      "author": "marbastlib contributors (Ebastler / сообщество)",
+      "license": {
+        "spdx": "CERN-OHL-P-2.0",
+        "name": "CERN Open Hardware Licence v2 — Permissive",
+        "file": "licenses/marbastlib-CERN-OHL-P-2.0.txt"
+      },
+      "source_triangles": 9662,
+      "dimensions_mm": {
+        "body_xy": [
+          14.95,
+          13.09
+        ],
+        "z_range": [
+          -3.65,
+          24.55
+        ],
+        "body_z": [
+          0.0,
+          6.5
+        ],
+        "bushing_m7": {
+          "od": 7.0,
+          "z": [
+            6.5,
+            12.5
+          ]
+        },
+        "shaft": {
+          "od": 6.0,
+          "z": [
+            12.5,
+            24.55
+          ],
+          "type": "D",
+          "flat_at_plus_x_from_axis": 1.425
+        },
+        "pins_z": [
+          -3.65,
+          0.0
+        ]
+      },
+      "origin": "центр оси вала (x=y=0); z=0 — плоскость установки на PCB (низ корпуса; пины уходят до z=-3.65)",
+      "orientation": "+Z вверх вдоль вала; D-плоскость вала обращена в +X; пины вниз (-Z)",
+      "placement_world": {
+        "xyz": "[e.x, e.y, 41.0]",
+        "z_formula": "panel_pcb_top (41.0)",
+        "shaft_top_world_z": 65.55
+      },
+      "normalization": "ось вала в исходном STEP = (7.466, -2.508, 0) мм (центр втулки M7); сдвинута в (0,0); масштаб 1:1 (м→мм ×1000); без поворотов",
+      "notes": [
+        "Втулка M7 в этой модели идёт z=6.5..12.5 от PCB; при стойке 12 мм от PCB (41.0) до панели (53.0) она входит в панель лишь на 0.5 мм и не выходит на лицевую сторону — гайка M7 не видна. Для физической сборки нужен либо подъём энкодера (origin z≈43.5..44.7, тогда втулка до 56..57.2 и гайка на панели, пины достают до PCB ≈41.0), либо пересмотр стойки/варианта H. Визуально вал всё равно скрыт ручкой.",
+        "Ось вала вычислена автоматически по вершинам втулки (z 9.5..11.5), а не на глаз."
+      ]
+    },
+    "ec11e_knob": {
+      "title": "Ручка Ø18×15 мм для EC11 (реконструкция по спецификации, не реальная CAD-модель)",
+      "status": "reconstructed",
+      "source": null,
+      "author": "Букифон (реконструкция; размеры: hardware/panel/coords-panel.csv «knob D18x15», спека v0.4, даташит EC11)",
+      "license": {
+        "spdx": "CC-BY-SA-4.0",
+        "name": "Creative Commons Attribution-ShareAlike 4.0 (документация/артворк проекта)",
+        "file": "../../../../../../LICENSE-CC-BY-SA-4.0"
+      },
+      "dimensions_mm": {
+        "od": 18.0,
+        "height": 15.0,
+        "pointer_top_z": 15.25,
+        "top_flat_od": 15.8,
+        "grip": "30 насечек, глубина 0.22 мм",
+        "bore": "D-паз под вал Ø6: R3.08, плоскость +X на 1.50 от оси, глубина 11.6 мм",
+        "pointer": "риска +Y, 2.0×5.6×0.45"
+      },
+      "origin": "центр основания ручки (x=y=0, z=0 — низ ручки, садится на лицевую поверхность панели); +Z вверх",
+      "orientation": "D-паз обращён плоскостью в +X (совпадает с валом EC11 при rotation.z=0); риска-указатель — в +Y; вращение вокруг Z",
+      "placement_world": {
+        "xyz": "[e.x, e.y, 56.0]",
+        "z_formula": "panel_top (56.0)",
+        "top_world_z": 71.0,
+        "pointer_top_world_z": 71.25
+      },
+      "notes": [
+        "Точной открытой модели ручки Ø18×15 с явной лицензией не найдено (см. docs/118b): Thingiverse/MakerWorld/Creality требуют логина либо лицензия не подтверждена. Сделана аккуратная параметрическая реконструкция.",
+        "Вал EC11 выступает над панелью на 65.55-56.0=9.55 мм; D-паз глубиной 11.6 мм полностью его скрывает (запас 2.05 мм).",
+        "При вращении ручки в viewer (rotation.z) D-паз визуально не мешает; физически ручка садится на вал только при совпадении D-плоскостей."
+      ]
+    },
+    "pta6043_body": {
+      "title": "Bourns PTA6043-2015DPB103 — корпус фейдера 60 мм (реконструкция по даташиту Bourns PTA, не реальная CAD-модель)",
+      "status": "reconstructed",
+      "source": null,
+      "author": "Букифон (реконструкция; размеры: Bourns PTA Series datasheet, https://www.bourns.com/docs/Product-Datasheets/pta.pdf)",
+      "license": {
+        "spdx": "CC-BY-SA-4.0",
+        "name": "Creative Commons Attribution-ShareAlike 4.0 (документация/артворк проекта)",
+        "file": "../../../../../../LICENSE-CC-BY-SA-4.0"
+      },
+      "dimensions_mm": {
+        "body_xyz": [
+          9.0,
+          75.0,
+          6.5
+        ],
+        "travel": 60.0,
+        "slot": [
+          2.6,
+          59.6,
+          1.3
+        ],
+        "model_attrs": "A=75, travel=60, slot=59±0.5 (даташит)"
+      },
+      "origin": "центр хода (slot center) x=y=0; z=0 — плоскость установки на PCB (низ корпуса); +Z вверх; ход вдоль Y",
+      "orientation": "длина 75 мм и ход — вдоль Y (как slot_size_mm [2.5, 63.0] в spec); +Z вверх",
+      "placement_world": {
+        "xyz": "[f.x, f.y, 41.0]",
+        "z_formula": "panel_pcb_top (41.0)",
+        "top_world_z": 47.5
+      },
+      "source_note": "KiCad packages3D содержит footprint Potentiometer_Bourns_PTA6043_Single_Slide, но 3D-модели PTA6043 в библиотеке нет (проверены master и теги 8–11). Bourns/SnapEDA — только через логин.",
+      "notes": [
+        "Корпус модели 9.0×75.0×6.5 мм; в даташите PTAxx43 указаны A=75, B=71, C=62.8, D=65.2, E=73.5, travel 60, пропил 59±0.5 — геометрия соответствует габаритам, но это не заводской STEP."
+      ]
+    },
+    "fader_cap_lever": {
+      "title": "Колпачок фейдера 14×7.2×8.5 + рычаг 15 мм (реконструкция; габариты колпачка как в текущем viewer)",
+      "status": "reconstructed",
+      "source": null,
+      "author": "Букифон (реконструкция; колпачок — по текущему процедурному BoxGeometry(14, 7.2, 8.5) из viewer.js; рычаг — 15 мм по даташиту Bourns PTA, стиль DP)",
+      "license": {
+        "spdx": "CC-BY-SA-4.0",
+        "name": "Creative Commons Attribution-ShareAlike 4.0 (документация/артворк проекта)",
+        "file": "../../../../../../LICENSE-CC-BY-SA-4.0"
+      },
+      "dimensions_mm": {
+        "cap_xyz": [
+          14.0,
+          7.2,
+          8.5
+        ],
+        "lever_xyz": [
+          2.2,
+          4.2,
+          17.0
+        ],
+        "lever_z": [
+          -9.0,
+          8.0
+        ],
+        "pointer_line": [
+          9.0,
+          0.9,
+          0.35
+        ]
+      },
+      "origin": "центр низа колпачка (x=y=0, z=0 — низ колпачка на лицевой поверхности панели); +Z вверх; рычаг выступает вниз до z=-9.0",
+      "orientation": "риска-указатель поперёк X (9 мм), ход/рычаг вдоль Y; D-профиль не требуется",
+      "placement_world": {
+        "xyz": "[f.x, f.y ± offset, 56.0]",
+        "z_formula": "panel_top (56.0)",
+        "offset_note": "в текущем viewer колпачки смещены на ±8 мм по Y (i?+8:-8); рычаг вниз до z=47.0 входит в корпус (верх корпуса 47.5)"
+      },
+      "notes": [
+        "Раздельные body и cap+lever позволяют двигать колпачок по ходу; при смещении ±8 мм рычаг остаётся внутри корпуса (корпус 75 мм, пропил 59.6 мм).",
+        "Корпус и колпачок — две отдельные GLB; при желании можно объединить в сцену."
+      ]
+    },
+    "jack_pj398sm": {
+      "title": "3.5 мм панельный джек QingPu WQP-PJ398SM с шестигранной гайкой (реальная CAD-модель)",
+      "status": "real",
+      "source": {
+        "repository": "https://github.com/clacktronics/AudioJacks",
+        "path": "AudioJacks.3dshapes/PJ398SM_Hex_nut.step",
+        "commit": "14a88866e93b8ce4a31ad376b0c6eb85cd4d2cf3",
+        "url": "https://raw.githubusercontent.com/clacktronics/AudioJacks/14a88866e93b8ce4a31ad376b0c6eb85cd4d2cf3/AudioJacks.3dshapes/PJ398SM_Hex_nut.step",
+        "sha256": "1f857762293334931aeb253913b7adb60a23cc5ae3c4e8839a8fdd689bfcd51e"
+      },
+      "author": "Clacktronics / Barwise (AudioJacks), © 2021",
+      "license": {
+        "spdx": "MIT",
+        "name": "MIT License",
+        "file": "licenses/clacktronics-AudioJacks-MIT.txt"
+      },
+      "source_triangles": 4892,
+      "dimensions_mm": {
+        "xy": [
+          9.0,
+          12.73
+        ],
+        "z_range": [
+          -3.55,
+          15.5
+        ],
+        "body_z": [
+          0.0,
+          10.0
+        ],
+        "contacts_z": [
+          -3.55,
+          8.0
+        ],
+        "bushing_od": 6.0,
+        "bushing_z": [
+          9.5,
+          15.5
+        ],
+        "hex_nut_z": [
+          12.0,
+          14.0
+        ],
+        "hex_nut_across_flats": 7.8,
+        "hex_nut_across_corners": 9.0
+      },
+      "origin": "центр оси гнезда (x=y=0); z=0 — низ корпуса (сторона PCB); +Z вверх (к лицевой панели)",
+      "orientation": "+Z вдоль оси гнезда; шестигранная гайка z=12..14; отверстие под штекер сверху (z=15.5)",
+      "placement_world": {
+        "xyz": "[j.x, j.y, 44.0]",
+        "z_formula": "44.0 = panel_top(56.0) - 12.0 (низ гайки на панели); корпус 44..54, гайка world 56..58, гнездо до 59.5; контакты уходят до 40.45 (в PCB top 41.0)",
+        "alternative_z": 41.0
+      },
+      "notes": [
+        "ВАЖНО: BOM (hardware/panel2/BOM-panel2.csv) указывает «Rean NYS230 / NJ3FP6C (3.5 мм, панельный)», но обе детали — 6.35 мм (1/4\"), а не 3.5 мм. Спека панели: отверстие Ø6.0, гайка Ø8.0 — это соответствует 3.5-мм панельному джеку с M6-втулкой (QingPu PJ398SM / Thonkiconn). Рекомендуется исправить BOM/название, а не модель.",
+        "Гайка модели: 7.8 мм по граням (9.0 по углам) — совпадает со спекой outer_nut_diameter_mm=8.0; втулка Ø6.0 — с panel_hole_diameter_mm=6.0.",
+        "Модель содержит корпус, втулку/отверстие, контакты и гайку; origin и ориентация — как в KiCad-модели Clacktronics."
+      ]
+    },
+    "choc_switch_v1": {
+      "title": "Kailh Choc v1 (CPG1350) — низкопрофильный свитч (реальная CAD-модель)",
+      "status": "real",
+      "source": {
+        "repository": "https://github.com/kiswitch/kiswitch",
+        "path": "library/3dmodels/3d-library.3dshapes/SW_Kailh_Choc_V1.stp",
+        "commit": "aefcf65038d48d2666ff14530d482be3c350fa6e",
+        "url": "https://raw.githubusercontent.com/kiswitch/kiswitch/aefcf65038d48d2666ff14530d482be3c350fa6e/library/3dmodels/3d-library.3dshapes/SW_Kailh_Choc_V1.stp",
+        "sha256": "669d72c083f226e1f9ee9e9dc8424c18e9641984223ba5422a1235d773a6a9a8"
+      },
+      "author": "kiswitch / keyswitch-kicad-library contributors (perigoso и др.)",
+      "license": {
+        "spdx": "MIT OR CC-BY-SA-4.0",
+        "name": "Двойная лицензия MIT и CC-BY-SA 4.0 (README репозитория)",
+        "files": [
+          "licenses/kiswitch-LICENSE-MIT.txt",
+          "licenses/kiswitch-LICENSE-CC-BY-SA-4.0.txt"
+        ]
+      },
+      "source_triangles": 11913,
+      "dimensions_mm": {
+        "xy": [
+          15.0,
+          15.0
+        ],
+        "z_range": [
+          -2.95,
+          8.05
+        ],
+        "note": "корпус/шток над PCB до +8.05; пины до -2.95"
+      },
+      "origin": "центр свитча (x=y=0); z=0 — плоскость установки на PCB (верх платы); +Z вверх (шток)",
+      "orientation": "+Z вверх; квадрат 15×15 по XY; шток Choc v1",
+      "placement_world": {
+        "xyz": "[k.x, k.y, 41.0] (на PANEL-2 PCB)",
+        "z_formula": "panel_pcb_top (41.0)",
+        "stem_top_world_z": 49.05,
+        "viewer_note": "В текущем viewer колпачки keycap_v17.stl стоят на панели (world z≈56.06). Свитч на PCB (41.0) окажется под панелью (53..56) и не достанет до колпачка — визуально сверху его закрывает колпачок. Для «взрыв-вида»/нижнего ракурса — ставить на 41.0; для стыковки со штоком колпачка — см. рекомендации в docs/118b."
+      },
+      "notes": [
+        "Для 42 экземпляров модель децимирована с 11913 до 4199 треугольников (визуально без потерь на масштабе панели)."
+      ]
+    },
+    "choc_hotswap_socket": {
+      "title": "Kailh Choc hot-swap гнездо CPG135001S30 (реальная CAD-модель, опционально)",
+      "status": "real",
+      "source": {
+        "repository": "https://github.com/ebastler/marbastlib",
+        "path": "3dmodels/HS_CPG135001S30_Choc.step",
+        "commit": "6b0a9a73f579e377816d60b58eac2b3252de7868",
+        "url": "https://raw.githubusercontent.com/ebastler/marbastlib/6b0a9a73f579e377816d60b58eac2b3252de7868/3dmodels/HS_CPG135001S30_Choc.step",
+        "sha256": "8c0f065c9a1ffc0efdfff52c517ef3142ffbc9f08e5ed23f0d4d7fc12ccca845"
+      },
+      "author": "marbastlib contributors (Ebastler / сообщество)",
+      "license": {
+        "spdx": "CERN-OHL-P-2.0",
+        "name": "CERN Open Hardware Licence v2 — Permissive",
+        "file": "licenses/marbastlib-CERN-OHL-P-2.0.txt"
+      },
+      "source_triangles": 6296,
+      "dimensions_mm": {
+        "xy": [
+          14.05,
+          3.69
+        ],
+        "z_range": [
+          -2.3,
+          4.55
+        ],
+        "socket_x": [
+          -12.3,
+          -2.7
+        ],
+        "pins_x": [
+          -2.8,
+          1.75
+        ]
+      },
+      "origin": "origin исходной модели = центр свитча (x=y=0), z=0 — верх PCB; гнездо смещено в -X (x -12.3..-2.7), контакты x -2.8..1.75. Сборные трансформации STEP проигнорированы (в исходнике pin:1/pin:2 имеют битые смещения).",
+      "orientation": "+Z вверх; гнездо сбоку от свитча, контакты вниз/в плате",
+      "placement_world": {
+        "xyz": "[k.x, k.y, 41.0]",
+        "z_formula": "panel_pcb_top (41.0)"
+      },
+      "notes": [
+        "Необязательный ассет для нижнего ракурса/взрыв-вида; при виде сверху скрыт платой и колпачком."
+      ]
+    }
+  },
+  "existing_assets": {
+    "keycap": {
+      "file": "../../keycap_v17.stl",
+      "note": "уже в репозитории; bounds z -0.01..5.5, xy 17.6×16.4; в viewer ставится в (k.x,k.y,63.06 local) = world 56.06",
+      "used_for": "42 клавиши; отдельный GLB не требуется"
+    }
+  },
+  "integration": {
+    "encoders_16": {
+      "asset_body": "ec11e_body.glb",
+      "asset_knob": "ec11e_knob.glb",
+      "body_position": [
+        0,
+        0,
+        41.0
+      ],
+      "knob_position": [
+        0,
+        0,
+        56.0
+      ],
+      "position_note": "x,y — из model.json encoders (16 шт.); body z=41.0 (PCB top), knob z=56.0 (panel top)",
+      "rotation": "body: rotation.z = 0 (D-плоскость в +X); knob: rotation.z = указатель значения (как сейчас (i*47%360-180)° или по значению), D-паз в модели тоже +X",
+      "world_z_ranges": {
+        "body_pins": [
+          37.35,
+          41.0
+        ],
+        "body": [
+          41.0,
+          47.5
+        ],
+        "bushing": [
+          47.5,
+          53.5
+        ],
+        "shaft": [
+          53.5,
+          65.55
+        ],
+        "knob": [
+          56.0,
+          71.0
+        ]
+      },
+      "scale": 1.0,
+      "note": "Ручка Ø18×15 по спеке; текущий процедурный цилиндр в viewer был Ø14… и ~7.4 мм высотой — при замене ручки на реальную Ø18×15 верх станет 71.0 (было ~70.4). Светящиеся кольца ведёт lead отдельно."
+    },
+    "faders_2": {
+      "asset_body": "pta6043_body.glb",
+      "asset_cap": "fader_cap_lever.glb",
+      "body_position": [
+        0,
+        0,
+        41.0
+      ],
+      "cap_position": [
+        0,
+        0,
+        56.0
+      ],
+      "position_note": "x,y — из model.json faders (2 шт.); для F1/F2 сейчас в viewer колпачок смещён по Y на -8/+8 мм — это смещение применить к cap_position (y+offset), корпус оставить в f.y",
+      "rotation": "0; ход вдоль Y (как slot_size_mm [2.5, 63.0])",
+      "scale": 1.0,
+      "world_z_ranges": {
+        "body": [
+          41.0,
+          47.5
+        ],
+        "lever": [
+          47.0,
+          64.0
+        ],
+        "cap": [
+          56.0,
+          64.5
+        ],
+        "panel_slot": [
+          53.0,
+          56.0
+        ]
+      }
+    },
+    "jacks_10": {
+      "asset": "jack_pj398sm.glb",
+      "position": [
+        0,
+        0,
+        44.0
+      ],
+      "position_note": "x,y — из model.json jacks (10 шт.); z=44.0, чтобы низ гайки (z+12) лёг на панель (56.0); альтернатива z=41.0 (корпус на PCB, гайка утоплена за панелью — не рекомендуется)",
+      "rotation": "0 (ось +Z, гайка на панели)",
+      "scale": 1.0,
+      "world_z_ranges": {
+        "body": [
+          44.0,
+          54.0
+        ],
+        "bushing": [
+          53.5,
+          59.5
+        ],
+        "nut": [
+          56.0,
+          58.0
+        ]
+      }
+    },
+    "keys_42": {
+      "asset_switch": "choc_switch_v1.glb",
+      "asset_socket": "choc_hotswap_socket.glb",
+      "asset_keycap_existing": "../../keycap_v17.stl",
+      "switch_position": [
+        0,
+        0,
+        41.0
+      ],
+      "keycap_position": [
+        0,
+        0,
+        56.06
+      ],
+      "position_note": "x,y — из model.json keys (42 шт.); rotation.z = k.a (как сейчас для колпачка). Свитч и гнездо — опционально (при виде сверху скрыты панелью/колпачком). Текущая геометрия viewer: колпачок на панели (56.06), свитч на PCB (41.0) — между штоком (49.05) и колпачком зазор; см. docs/118b §«Стек высот».",
+      "rotation": "свитч: k.a (по клавише); колпачок: k.a",
+      "scale": 1.0
+    },
+    "materials_hint": {
+      "knob/encoder": "тёмный анодированный металл (baseColor #121417, metalness 0.8, roughness 0.32); риска — слоновая кость #EBE3D1",
+      "jack/lever": "сатинированная сталь (metalness 0.95, roughness 0.3)",
+      "fader cap/choc": "графит/чёрный пластик; хотсвоп-гнездо — золото контактов",
+      "note": "Материалы уже зашиты в GLB (PBRMaterial); при загрузке через GLTFLoader они подхватятся; можно переопределить в viewer."
+    },
+    "loader_note": "GLB рассчитаны на THREE.GLTFLoader (в текущем viewer STLLoader); координаты в мм, без масштаба; +Z вверх; origin/ориентации — в parts[*].origin/orientation."
+  },
+  "files": {
+    "ec11e_body.glb": {
+      "file": "ec11e_body.glb",
+      "bytes": 121676,
+      "sha256": "7e08030076cc37d15fca0a13b7692d7694ccfa34ab9274e7db639043b0dc7112",
+      "triangles": 5000,
+      "bounds_mm": [
+        [
+          -7.73,
+          -6.56,
+          -3.65
+        ],
+        [
+          7.22,
+          6.55,
+          24.55
+        ]
+      ],
+      "materials": [
+        "Knob_AnodizedDark"
+      ]
+    },
+    "ec11e_knob.glb": {
+      "file": "ec11e_knob.glb",
+      "bytes": 92596,
+      "sha256": "1b445642794fdb1f7e37af2848db360cc193f756c29747192bb249143c75e4bd",
+      "triangles": 3764,
+      "bounds_mm": [
+        [
+          -9.0,
+          -9.0,
+          0.0
+        ],
+        [
+          9.0,
+          9.0,
+          15.25
+        ]
+      ],
+      "materials": [
+        "Knob_AnodizedDark",
+        "Pointer_Ivory"
+      ]
+    },
+    "pta6043_body.glb": {
+      "file": "pta6043_body.glb",
+      "bytes": 1876,
+      "sha256": "01367688eccefc9e33b85f50f23c0e32884c412c32823a1f87db50b0b28148b7",
+      "triangles": 28,
+      "bounds_mm": [
+        [
+          -4.5,
+          -37.5,
+          0.0
+        ],
+        [
+          4.5,
+          37.5,
+          6.5
+        ]
+      ],
+      "materials": [
+        "Housing_Graphite"
+      ]
+    },
+    "fader_cap_lever.glb": {
+      "file": "fader_cap_lever.glb",
+      "bytes": 11608,
+      "sha256": "473c84f9bb19317f6da8e38a1f760972f95f5ea4dd40e34d5d2f9276794cad17",
+      "triangles": 372,
+      "bounds_mm": [
+        [
+          -7.0,
+          -3.6,
+          -9.0
+        ],
+        [
+          7.0,
+          3.6,
+          8.75
+        ]
+      ],
+      "materials": [
+        "Housing_Graphite",
+        "Pointer_Ivory",
+        "Steel_Satin"
+      ]
+    },
+    "jack_pj398sm.glb": {
+      "file": "jack_pj398sm.glb",
+      "bytes": 118680,
+      "sha256": "6d38cf83f0b60b3487ff108f3f0f1b95eb67c3314e3d90a2b2c6a58cc35c9cba",
+      "triangles": 4892,
+      "bounds_mm": [
+        [
+          -4.5,
+          -6.73,
+          -3.55
+        ],
+        [
+          4.5,
+          6.0,
+          15.5
+        ]
+      ],
+      "materials": [
+        "Steel_Satin"
+      ]
+    },
+    "choc_switch_v1.glb": {
+      "file": "choc_switch_v1.glb",
+      "bytes": 101656,
+      "sha256": "f691f8bdbf007446ff6b661d317241db3867f8cc32dad58decaf617c549a132c",
+      "triangles": 4199,
+      "bounds_mm": [
+        [
+          -7.5,
+          -7.5,
+          -2.94
+        ],
+        [
+          7.5,
+          7.5,
+          8.05
+        ]
+      ],
+      "materials": [
+        "Choc_Housing_Black"
+      ]
+    },
+    "choc_hotswap_socket.glb": {
+      "file": "choc_hotswap_socket.glb",
+      "bytes": 66816,
+      "sha256": "c2f007ac1abc8e39e99da2bbfc141bfab0f0d690a405fefd0ef1f47374b36bd2",
+      "triangles": 3000,
+      "bounds_mm": [
+        [
+          -12.3,
+          -2.44,
+          -2.3
+        ],
+        [
+          1.75,
+          1.25,
+          4.55
+        ]
+      ],
+      "materials": [
+        "Contact_Gold"
+      ]
+    }
+  },
+  "total_bytes": 514908,
+  "sources_license_notes": "Реальные модели: marbastlib (CERN-OHL-P-2.0), kiswitch (MIT OR CC-BY-SA-4.0), clacktronics/AudioJacks (MIT). Реконструкции: CC-BY-SA-4.0 (проект). При включении в релиз обновить NOTICE/README (вне зоны task-49).",
+  "preview": {
+    "file": "preview_controls.jpg",
+    "bytes": 61189,
+    "sha256": "4807c6f9f559ce6ce8e409948b1c88944f2345814b7b602f1b551b1f39f6a120",
+    "note": "Контрольный рендер сборки (Blender 5.1, headless, локально, 1500×1000 JPEG q85): 16 энкодеров+ручек, 2 фейдера, 10 джеков, 42 колпачка; панель STL с panel_matrix dz=-7. Не входит в рантайм viewer; используется как проверка origin/ориентации."
+  }
+}

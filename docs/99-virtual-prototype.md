@@ -112,7 +112,7 @@ z-fighting на всех GPU; воспроизводимый smoke есть, в�
   шов / прямые кабели к CORE / одна плата / rigid-flex.
 - **Софт на экране:** переключатель **Экран: MAIN / FX (UI800)** — на 3D-экране рендеры прошивочного
   UI800 (`screen-main.jpg`, `screen-fx.jpg`), а не старая тема. Это host-рендер; на железе — после P1.
-- **Blender:** `docs/assets/virtual/bukifon-b-light-assembly.blend` (3.4 МБ, 162 объекта: корпус, панель,
+- **Blender (8° legacy, удалён в v0.72; актуальные реальные GLB — `models/real/`):** `bukifon-b-light-assembly.blend` (3.4 МБ, 162 объекта: корпус, панель,
   клавиши, ручки, экран, 4 платы с floorplan-текстурами, 8 NURBS-кабелей, разъёмы, подписи). Собран
   скриптом `mechanical/generator/blend_v05_B_light.py` на `pole`; открывается в Blender 4.2+ — крути.
 - **Скриншоты:** `renders/{hero,top,rear,boards,exploded,cutaway,page,wiring}.jpg` (добавлен `wiring.jpg`).
@@ -133,7 +133,7 @@ z-fighting на всех GPU; воспроизводимый smoke есть, в�
   — тест ловит регрессию знака. **Уникальные `uid` разъёмов** (`panelL:J12`…), кабели ссылаются на uid,
   `test_virtual.js` проверяет endpoints и 13 uid. **Демо-тест** — по фактическим CSS центрам/углам/размерам.
 - **Blender:** metric units (`scale_length=0.001`), `BODY_DIMS_MM 380.0 210.0 58.5`, добавлен **GLB**
-  `docs/assets/virtual/bukifon-b-light-assembly.glb` (3.8 МБ); `.blend` 3.4 МБ.
+  `docs/assets/virtual/bukifon-b-light-assembly.glb` (3.8 МБ; удалён в v0.72).
 - **Открыто:** B-148 (в 3D — сервисный проект right→CORE; рекомендация Codex — 2 низкопрофильных шва right→left), pinout MEMS J16↔J19
   (несовместим — B-156), коллизии/радиусы кабелей и зазор 12 мм с реальными MPN (B-157), WebXR Quest 3 (B-152),
   заказы не делались.
@@ -162,3 +162,11 @@ z-fighting на всех GPU; воспроизводимый smoke есть, в�
 - **Наклон:** B-light 8° оставлен; flat-A не проще (301 г/19.9 ч/63 мм против 228.9 г/11 ч/61.5); flat-light —
   отдельная задача B-192.
 - Тест `test_virtual.js` PASS (8 ракурсов; default 10 модулей/20 разъёмов; legacy 17/8; сервис 10/4).
+
+
+## v0.72.0 — реальные 3D-модели плат и ручек, без LED-колец, стык и высоты
+
+- **10 плат — реальные GLB** (Lapka-42 Choc/hot-swap/диоды/nice!nano/батарея, CORE-2/PWR-2 rev1, EC11E, PJ398SM, PTA6043-реконструкция); **ручки Ø18×15**, фейдеры, джеки; LED-кольца под ручками **убраны**.
+- **Высоты:** KEY z=48.9 (Choc достаёт колпачок, 1.7 мм), ENC z=44.2 (втулка/гайка на панели), CORE z=20.0 (под ним PWR до 16.68), FADER 54×79; MEMS 40.2; 8 жгутов (PWR↔CORE открыт).
+- **Стык стенок/крышки:** контуры R10 совпадают, контакт 99.91%, зазор 0; окно USB-C выровнено. «Щель/наклонные стойки» — старый 8° кэш/legacy; cache-busting + nginx no-cache + legacy удалены.
+- **Открыто:** ход клавиш/колодцы, крепёж KEY (нет M3 в Lapka), PWR↔CORE interconnect, MEMS звуковод, футпринты PJ398SM — B-191/B-207/B-208/B-210. Детали — docs/115, 117, 118a/b.

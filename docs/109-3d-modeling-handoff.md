@@ -22,7 +22,7 @@ MAIN/FX). Только после «ок» владельца — заказы. 
 | Текстуры плат | `docs/assets/virtual/pcb_*.jpg` (floorplan) | ✅ карта блоков/разъёмов, **случайные «трассы» убраны**; реальная трассировка — после B-09 |
 | Связи | `docs/108-board-interconnect.md`, `model.json.connectors/cables` | 🟡 **предложение**: координаты разъёмов из каркасов `hardware/*/rev1/*.kicad_pcb` + origin board-fit; уточнить на PCB |
 | Открытый разрыв | PANEL-2 right: в rev1/схеме только джеки J06–J10, **нет разъёмов/связи** с left/CORE | ⚠ **B-148** — решение до трассировки (2 шлейфа через шов / прямые кабели / одна плата / rigid-flex); в 3D v0.69.0 — сервисный проект right→CORE (2 жгута, не утверждён) |
-| Blender | `docs/assets/virtual/bukifon-b-light-assembly.blend` (3.4 МБ, 162 объекта, 8 NURBS-кабелей), **`.glb`** (3.8 МБ) + `mechanical/generator/blend_v05_B_light.py` | ✅ metric units (scale_length=0.001), `BODY_DIMS_MM 380×210×58.5`; GLB экспортирован; открывается в Blender 4.2+ |
+| Blender | 8° `.blend/.glb` (3.4/3.8 МБ; **удалены в v0.72**; актуальные реальные GLB — `docs/assets/virtual/models/real/`) + `mechanical/generator/blend_v05_B_light.py` (legacy 8°) | ✅ metric units (scale_length=0.001), `BODY_DIMS_MM 380×210×58.5`; GLB экспортирован; открывается в Blender 4.2+ |
 | Рендеры | `docs/assets/virtual/renders/{hero,top,rear,boards,exploded,cutaway,page,wiring}.jpg` | ✅ перегенерированы из исправленного viewer |
 | Софт на экране | `docs/assets/virtual/screen-main.jpg`, `screen-fx.jpg`; переключатель MAIN/FX | ✅ host-рендер UI800; на железе — после P1 |
 | Проверка | `node tools/test_virtual.js` | ✅ PASS (RU/EN, 7 ракурсов, 0 пересечений, cables 8, connectors 13, screen, toggles, auto-rotate) |
@@ -72,7 +72,7 @@ MAIN/FX). Только после «ок» владельца — заказы. 
   `docs/assets/virtual/pcb_*.jpg`, `docs/assets/virtual/screen-{main,fx}.jpg`,
   `docs/virtual/index.html`, `docs/en/virtual/index.html`.
 - `mechanical/generator/render_v05_light.py`, `mechanical/generator/blend_v05_B_light.py`,
-  `docs/assets/virtual/bukifon-b-light-assembly.blend`, `docs/assets/virtual/renders/*.jpg`.
+  `docs/assets/virtual/renders/*.jpg` (v0.72), реальные GLB — `docs/assets/virtual/models/real/`.
 - `tools/test_virtual.js`, `tools/test_demo_lapka.js`.
 
 ## 6. Команды проверки

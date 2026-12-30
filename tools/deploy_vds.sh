@@ -38,9 +38,10 @@ elif ! ssh "$VDS_HOST" "sudo install -d -m 755 /var/www/bukifon && sudo rsync -a
 fi
 
 if [ "${1:-}" = "--nginx" ] || [ "${1:-}" = "--tls" ]; then
-  echo "== nginx vhost"
+  echo "== nginx vhost + site include"
   scp -q deploy/nginx/bukifon.conf "$VDS_HOST:/tmp/bukifon-nginx.conf"
-  ssh "$VDS_HOST" "sudo cp /tmp/bukifon-nginx.conf /etc/nginx/sites-available/bukifon && sudo ln -sf /etc/nginx/sites-available/bukifon /etc/nginx/sites-enabled/bukifon && sudo nginx -t && sudo systemctl reload nginx"
+  scp -q deploy/nginx/bukifon-site.inc "$VDS_HOST:/tmp/bukifon-site.inc"
+  ssh "$VDS_HOST" "sudo cp /tmp/bukifon-nginx.conf /etc/nginx/sites-available/bukifon && sudo install -m 644 /tmp/bukifon-site.inc /etc/nginx/snippets/bukifon-site.inc && sudo ln -sf /etc/nginx/sites-available/bukifon /etc/nginx/sites-enabled/bukifon && sudo nginx -t && sudo systemctl reload nginx"
 fi
 
 if [ "${1:-}" = "--tls" ]; then

@@ -53,32 +53,47 @@ function serve() {
     try { await p.waitForFunction(() => window.__virtual && window.__virtual.state && window.__virtual.state.ready, { timeout: 30000 }); ready = true; } catch (e) {}
     if (!ready) { fails.push(`${lang}: __virtual.state.ready не стал true`); continue; }
     const geo = await p.evaluate(async () => {
-      const m = await (await fetch('/assets/virtual/model.json')).json();
+      const m = await (await fetch('/assets/virtual/model.json?v=0.72.0')).json();
       const gap = (m.panel_underside_z || 60) - (m.panel_board.z_local + m.panel_board.thickness_mm / 2);
       return { keys: m.keys.length, enc: m.encoders.length, jacks: m.jacks.length, faders: m.faders.length,
         gap: +gap.toFixed(2), z: m.panel_board.z_local, lcd: m.lcd, cables: (m.cables || []).length, connectors: (m.connectors || []).length,
         keyOverlaps: window.__virtual.state.keyOverlaps, negOverlaps: window.__virtual.state.keyOverlapsForSign(-1),
         uids: new Set((m.connectors || []).map(c => c.uid)).size, cableEndpointsOk: (m.cables || []).every(c => (m.connectors || []).some(x => x.uid === c.from) && (m.connectors || []).some(x => x.uid === c.to)), rightService: (m.cables || []).filter(c => c.id === 'right-dig' || c.id === 'right-ana').filter(c => c.status === 'proposed').length,
-        mods: (m.modules || []).length, modConnectors: (m.modConnectors || []).length, modCables: (m.modCables || []).length, modUids: new Set((m.modConnectors || []).map(c => c.uid)).size,
+        mods: (m.modules || []).length, modConnectors: (m.modConnectors || []).length, modCables: (m.modCables || []).length, real: !!(m.real3d && m.real3d.boards && Object.keys(m.real3d.boards).length === 10), modUids: new Set((m.modConnectors || []).map(c => c.uid)).size,
         modEndpointsOk: (m.modCables || []).every(c => (m.modConnectors || []).some(x => x.uid === c.from) && (m.modConnectors || []).some(x => x.uid === c.to)),
-        keyboardOutlines: !!(m.keyboardOutlines && m.keyboardOutlines.left && m.keyboardOutlines.right), powerSwitch: !!(m.powerSwitch && m.powerSwitch.label === 'POWER'), layout: window.__virtual.state.layout, led: window.__virtual.state.led, angle: m.panel.angle_deg, caseH: m.case && m.case.height_mm };
+        keyboardOutlines: !!(m.keyboardOutlines && m.keyboardOutlines.left && m.keyboardOutlines.right), powerSwitch: !!(m.powerSwitch && m.powerSwitch.label === 'POWER'), layout: window.__virtual.state.layout, hasLed: ('led' in window.__virtual.state) || !!document.getElementById('btnLed'), angle: m.panel.angle_deg, caseH: m.case && m.case.height_mm };
     });
-    const expect = { keys: 42, enc: 16, jacks: 10, faders: 2, cables: 8, connectors: 17, mods: 10, modConnectors: 20, modCables: 10 };
+    const expect = { keys: 42, enc: 16, jacks: 10, faders: 2, cables: 8, connectors: 17, mods: 10, modConnectors: 16, modCables: 8 };
     for (const k of Object.keys(expect)) if (geo[k] !== expect[k]) fails.push(`${lang}: ${k}=${geo[k]} != ${expect[k]}`);
     if (geo.keyOverlaps !== 0) fails.push(`${lang}: key-overlap audit = ${geo.keyOverlaps} (должно быть 0)`);
     if (!(geo.negOverlaps > 0)) fails.push(`${lang}: negative fixture: sign=-1 overlaps=${geo.negOverlaps} (ожидается > 0)`);
     if (geo.uids !== 17) fails.push(`${lang}: connector uids=${geo.uids} != 17`);
-    if (geo.modUids !== 20) fails.push(`${lang}: modular connector uids=${geo.modUids} != 20`);
+    if (geo.modUids !== 16) fails.push(`${lang}: modular connector uids=${geo.modUids} != 16`);
     if (!geo.modEndpointsOk) fails.push(`${lang}: modular cable endpoints не все ссылаются на modConnectors.uid`);
     if (!geo.keyboardOutlines) fails.push(`${lang}: нет реальных контуров Lapka-42 (keyboardOutlines)`);
     if (!geo.powerSwitch) fails.push(`${lang}: нет powerSwitch`);
     if (geo.layout !== 'modules') fails.push(`${lang}: layout=${geo.layout} != modules`);
-    if (!geo.led) fails.push(`${lang}: LED layer off by default`);
+    if (geo.hasLed) fails.push(`${lang}: LED-слой/кнопка всё ещё присутствуют (должны быть убраны в v0.72)`);
+    if (!geo.real) fails.push(`${lang}: real3d.boards != 10`);
     if (geo.rightService !== 2) fails.push(`${lang}: right→CORE proposed harnesses=${geo.rightService} != 2`);
     if (!geo.cableEndpointsOk) fails.push(`${lang}: cable endpoints не все ссылаются на connectors.uid`);
     if (Math.abs(geo.gap - 12) > 0.05) fails.push(`${lang}: зазор PANEL-2 ${geo.gap} мм != 12`);
     if (geo.angle !== 0) fails.push(`${lang}: panel angle=${geo.angle} != 0 (flat)`);
     console.log(`${lang}: geometry`, JSON.stringify(geo));
+    // real 3D models + cache-busting + no stale legacy assets (v0.72.0)
+    const web = await p.evaluate(() => {
+      const names = performance.getEntriesByType('resource').map((e) => e.name);
+      const glb = names.filter((n) => /models\/real\/boards\/.*\.glb/.test(n)).length;
+      const parts = names.filter((n) => /models\/real\/parts\/.*\.glb/.test(n)).length;
+      const versioned = names.filter((n) => /\/assets\/virtual\/(model\.json|viewer\.js|models\/)/.test(n)).every((n) => /[?&]v=0\.72\.0/.test(n));
+      const html = document.documentElement.outerHTML;
+      return { glb, parts, versioned, legacy: /render-iso-gpu|b-light-assembly|btnLed/.test(html) };
+    });
+    if (web.glb !== 10) fails.push(`${lang}: загружено real boards GLB=${web.glb} != 10`);
+    if (web.parts !== 5) fails.push(`${lang}: загружено real parts GLB=${web.parts} != 5`);
+    if (!web.versioned) fails.push(`${lang}: не все ассеты версионированы ?v=0.72.0 (cache-busting)`);
+    if (web.legacy) fails.push(`${lang}: на странице остались legacy .blend/.glb/render или кнопка LED`);
+    console.log(`${lang}: real3d`, JSON.stringify(web));
     for (const v of ['hero', 'top', 'rear', 'boards', 'exploded', 'cutaway', 'cables', 'service', 'bottom']) {
       await p.evaluate((v) => { window.__virtual.applyView(v); window.__virtual.hideOverlay(true); }, v);
       await p.waitForTimeout(450);
@@ -122,5 +137,5 @@ function serve() {
   if (allErrors.length) fails.push('errors: ' + allErrors.slice(0, 6).join(' | '));
   console.log(`\nскриншоты: ${OUT} (${fs.readdirSync(OUT).length} шт.)`);
   if (fails.length) { console.log('FAIL:\n - ' + fails.join('\n - ')); process.exit(1); }
-  console.log('VIRTUAL TEST: PASS (RU/EN, 9 views; modular: 10 boards / 20 connectors / 10 cables / real Lapka-42 outlines / LED / POWER; flat 0°; service; bottom labels; screen; toggles; auto-rotate)');
+  console.log('VIRTUAL TEST: PASS (RU/EN, 9 views; 10 boards with real CAD GLB, 8 harnesses / 16 connectors, no LED layer, real knobs/encoders/jacks; flat 0°; cache-busting; service; bottom labels; screen; auto-rotate)');
 })().catch((e) => { console.error(e); process.exit(1); });

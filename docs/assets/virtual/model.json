@@ -458,7 +458,19 @@
   "offset_below_panel_underside_mm": 12.0,
   "thickness_mm": 1.6,
   "z_local": 40.2,
-  "source": "mechanical/board-fit/board-spec.json#mount_plane"
+  "source": "mechanical/board-fit/board-spec.json#mount_plane",
+  "offsets_mm": {
+   "keyL": 3.3,
+   "keyR": 3.3,
+   "encL": 8.0,
+   "encR": 8.0,
+   "mems": 12.0,
+   "fader": 12.0,
+   "jacks": 12.0,
+   "lcdAdp": 12.0,
+   "core": 0.0
+  },
+  "note": "12 мм — для FADER/JACKS/LCD-ADP; KEY/MEMS/ENC подняты под реальные детали (см. docs/117, 118)"
  },
  "board_fit_source": "mechanical/board-fit/board-spec.json (XY/габариты/толщина); z core/pwr — визуальные",
  "models": {
@@ -948,7 +960,7 @@
  ],
  "screen_fx": "screen-fx.jpg",
  "screen_alt": "screen-main.jpg",
- "warn": "v0.71.0: flat-light 0° (56 mm). Модульные платы (10) — проект; legacy 4 платы — сравнение.",
+ "warn": "v0.72.0: flat-light 0° (56 мм); 10 модульных плат — ПРОЕКТ; реальные 3D-модели плат/ручек; 8 жгутов (PWR↔CORE — открытый вопрос B-191); не для заказа.",
  "service": {
   "note": "Serviceability/upgrade: каждая плата — заменяемый модуль; отключить ключёванные жгуты, снять крепёж, вынуть плату. Пайка не требуется (жгуты готовые). B-148: right→CORE (2 жгута) — проект, не утверждено.",
   "boards": [
@@ -1734,7 +1746,7 @@
    "y": 100,
    "w": 146.6,
    "h": 105.9,
-   "z": 40.2,
+   "z": 48.9,
    "kind": "keys",
    "outline": "left",
    "what": "21 клавиша · реальная PCB Lapka-42"
@@ -1747,7 +1759,7 @@
    "y": 100,
    "w": 151.7,
    "h": 105.9,
-   "z": 40.2,
+   "z": 48.9,
    "kind": "keys",
    "outline": "right",
    "what": "21 клавиша · реальная PCB Lapka-42"
@@ -1760,7 +1772,7 @@
    "y": 29,
    "w": 110,
    "h": 52,
-   "z": 40.2,
+   "z": 44.2,
    "kind": "enc",
    "what": "энкодеры A–H + LED-кольца"
   },
@@ -1772,7 +1784,7 @@
    "y": 29,
    "w": 110,
    "h": 52,
-   "z": 40.2,
+   "z": 44.2,
    "kind": "enc",
    "what": "энкодеры I–P + LED-кольца"
   },
@@ -1781,9 +1793,9 @@
    "name": "FADER",
    "title": "FADER · 2 фейдера",
    "x": 162,
-   "y": 132,
+   "y": 111,
    "w": 54,
-   "h": 66,
+   "h": 79,
    "z": 40.2,
    "kind": "fader",
    "what": "2 фейдера"
@@ -1832,7 +1844,7 @@
    "y": 51,
    "w": 200,
    "h": 108,
-   "z": 12.8,
+   "z": 20.0,
    "kind": "core",
    "what": "ESP32-P4/C6 · ЦАП/АЦП · USB-C · SD"
   },
@@ -1858,8 +1870,8 @@
    "board": "keyL",
    "uid": "keyL:J1",
    "x": 84,
-   "y": 102,
-   "z": 37.1,
+   "y": 105.2,
+   "z": 45.7,
    "label": "KEY-L J1 → CORE:KL",
    "kind": "idc16"
   },
@@ -1868,8 +1880,8 @@
    "board": "keyR",
    "uid": "keyR:J1",
    "x": 300,
-   "y": 102,
-   "z": 37.1,
+   "y": 105.2,
+   "z": 45.7,
    "label": "KEY-R J1 → CORE:KR",
    "kind": "idc16"
   },
@@ -1879,7 +1891,7 @@
    "uid": "encL:J1",
    "x": 112,
    "y": 80,
-   "z": 37.1,
+   "z": 41.1,
    "label": "ENC-L J1 → CORE:EL",
    "kind": "idc16"
   },
@@ -1889,7 +1901,7 @@
    "uid": "encR:J1",
    "x": 270,
    "y": 80,
-   "z": 37.1,
+   "z": 41.1,
    "label": "ENC-R J1 → CORE:ER",
    "kind": "idc16"
   },
@@ -1939,7 +1951,7 @@
    "uid": "core:KL",
    "x": 102,
    "y": 61,
-   "z": 15.9,
+   "z": 23.1,
    "label": "CORE:KL ← KEY-L",
    "kind": "idc16"
   },
@@ -1949,7 +1961,7 @@
    "uid": "core:KR",
    "x": 245,
    "y": 61,
-   "z": 15.9,
+   "z": 23.1,
    "label": "CORE:KR ← KEY-R",
    "kind": "idc16"
   },
@@ -1959,7 +1971,7 @@
    "uid": "core:EL",
    "x": 120,
    "y": 61,
-   "z": 15.9,
+   "z": 23.1,
    "label": "CORE:EL ← ENC-L",
    "kind": "idc16"
   },
@@ -1969,7 +1981,7 @@
    "uid": "core:ER",
    "x": 225,
    "y": 61,
-   "z": 15.9,
+   "z": 23.1,
    "label": "CORE:ER ← ENC-R",
    "kind": "idc16"
   },
@@ -1979,7 +1991,7 @@
    "uid": "core:FAD",
    "x": 190,
    "y": 150,
-   "z": 15.2,
+   "z": 22.4,
    "label": "CORE:FAD ← FADER",
    "kind": "idc6"
   },
@@ -1989,7 +2001,7 @@
    "uid": "core:JACK",
    "x": 160,
    "y": 61,
-   "z": 16.4,
+   "z": 23.6,
    "label": "CORE:JACK ← JACKS",
    "kind": "idc26"
   },
@@ -1999,7 +2011,7 @@
    "uid": "core:MEMS",
    "x": 204.8,
    "y": 69.8,
-   "z": 15.2,
+   "z": 22.4,
    "label": "CORE:MEMS ← MEMS",
    "kind": "idc6"
   },
@@ -2009,49 +2021,9 @@
    "uid": "core:LCD",
    "x": 140,
    "y": 61,
-   "z": 15.8,
+   "z": 23.0,
    "label": "CORE:LCD ← LCD-ADP",
    "kind": "ffc40"
-  },
-  {
-   "id": "PWR",
-   "board": "core",
-   "uid": "core:PWR",
-   "x": 180,
-   "y": 61,
-   "z": 16.2,
-   "label": "CORE:PWR ← PWR-2",
-   "kind": "idc20"
-  },
-  {
-   "id": "CTRL",
-   "board": "core",
-   "uid": "core:CTRL",
-   "x": 275,
-   "y": 61,
-   "z": 15.6,
-   "label": "CORE:CTRL ← PWR-2",
-   "kind": "idc12"
-  },
-  {
-   "id": "J3",
-   "board": "pwr",
-   "uid": "pwr:J3",
-   "x": 162.8,
-   "y": 75,
-   "z": 9.8,
-   "label": "PWR-2 J3 → CORE:PWR",
-   "kind": "idc20"
-  },
-  {
-   "id": "J4",
-   "board": "pwr",
-   "uid": "pwr:J4",
-   "x": 184.2,
-   "y": 75,
-   "z": 9.2,
-   "label": "PWR-2 J4 → CORE:CTRL",
-   "kind": "idc12"
   }
  ],
  "modCables": [
@@ -2065,28 +2037,33 @@
    "points": [
     [
      84,
-     102,
-     37.1
+     105.2,
+     45.7
     ],
     [
      84,
-     94,
-     32
+     98,
+     42
     ],
     [
-     96,
-     80,
-     25
+     90,
+     86,
+     37
+    ],
+    [
+     98,
+     74,
+     31
     ],
     [
      102,
-     67,
-     19
+     66,
+     26
     ],
     [
      102,
      61,
-     15.9
+     23.1
     ]
    ]
   },
@@ -2100,28 +2077,33 @@
    "points": [
     [
      300,
-     102,
-     37.1
+     105.2,
+     45.7
     ],
     [
      300,
-     90,
-     32
+     96,
+     42
     ],
     [
-     278,
-     78,
-     25
+     292,
+     84,
+     37
     ],
     [
-     252,
-     68,
-     19
+     272,
+     74,
+     31
+    ],
+    [
+     254,
+     66,
+     26
     ],
     [
      245,
      61,
-     15.9
+     23.1
     ]
    ]
   },
@@ -2136,22 +2118,27 @@
     [
      112,
      80,
-     37.1
+     41.1
     ],
     [
      112,
-     71,
-     32
+     72,
+     38
     ],
     [
      116,
-     65,
-     21
+     66,
+     32
+    ],
+    [
+     120,
+     62,
+     26
     ],
     [
      120,
      61,
-     15.9
+     23.1
     ]
    ]
   },
@@ -2166,22 +2153,27 @@
     [
      270,
      80,
-     37.1
+     41.1
     ],
     [
-     266,
-     71,
+     268,
+     72,
+     38
+    ],
+    [
+     245,
+     66,
      32
     ],
     [
-     238,
-     65,
-     21
+     228,
+     62,
+     26
     ],
     [
      225,
      61,
-     15.9
+     23.1
     ]
    ]
   },
@@ -2201,17 +2193,17 @@
     [
      190,
      126,
-     32
+     34
     ],
     [
      190,
      141,
-     23
+     28
     ],
     [
      190,
      150,
-     15.2
+     22.4
     ]
    ]
   },
@@ -2236,17 +2228,17 @@
     [
      172,
      45,
-     27
+     28
     ],
     [
      160,
      56,
-     20
+     25
     ],
     [
      160,
      61,
-     16.4
+     23.6
     ]
    ]
   },
@@ -2286,22 +2278,22 @@
     [
      162,
      48,
-     24
+     25
     ],
     [
      180,
      60,
-     19
+     24
     ],
     [
      200,
      67,
-     16.4
+     23
     ],
     [
      204.8,
      69.8,
-     15.2
+     22.4
     ]
    ]
   },
@@ -2326,97 +2318,17 @@
     [
      166,
      72,
-     26
+     28
     ],
     [
      148,
      64,
-     19
+     25
     ],
     [
      140,
      61,
-     15.8
-    ]
-   ]
-  },
-  {
-   "id": "pwr20",
-   "kind": "idc20",
-   "from": "core:PWR",
-   "to": "pwr:J3",
-   "short": "PWR",
-   "color": "#ff9a4d",
-   "points": [
-    [
-     180,
-     61,
-     16.2
-    ],
-    [
-     180,
-     48,
-     17.0
-    ],
-    [
-     180,
-     45,
-     10.0
-    ],
-    [
-     180,
-     58,
-     9.8
-    ],
-    [
-     180,
-     70,
-     9.8
-    ],
-    [
-     162.8,
-     75,
-     9.8
-    ]
-   ]
-  },
-  {
-   "id": "pwr12",
-   "kind": "idc12",
-   "from": "core:CTRL",
-   "to": "pwr:J4",
-   "short": "CTRL",
-   "color": "#ff6a5a",
-   "points": [
-    [
-     275,
-     61,
-     15.6
-    ],
-    [
-     296,
-     63,
-     15.6
-    ],
-    [
-     296,
-     72,
-     10.5
-    ],
-    [
-     260,
-     80,
-     9.2
-    ],
-    [
-     210,
-     82,
-     9.2
-    ],
-    [
-     184.2,
-     75,
-     9.2
+     23.0
     ]
    ]
   }
@@ -2431,7 +2343,46 @@
  "case": {
   "variant": "F — flat-light",
   "height_mm": 56.0,
-  "note": "0°, flat-light; стойки под модульные платы; POWER cutout; v0.71.0"
+  "note": "0°, flat-light; стойки: KEY 48.1, ENC 43.4, CORE 19.2, остальные 39.4; POWER cutout; v0.72.0"
  },
- "panel_underside_z": 53.0
+ "panel_underside_z": 53.0,
+ "real3d": {
+  "boards": {
+   "keyL": "models/real/boards/keyL.glb",
+   "keyR": "models/real/boards/keyR.glb",
+   "encL": "models/real/boards/encL.glb",
+   "encR": "models/real/boards/encR.glb",
+   "fader": "models/real/boards/fader.glb",
+   "jacks": "models/real/boards/jacks.glb",
+   "mems": "models/real/boards/mems.glb",
+   "lcdAdp": "models/real/boards/lcdAdp.glb",
+   "core": "models/real/boards/core.glb",
+   "pwr": "models/real/boards/pwr.glb"
+  },
+  "parts": {
+   "encBody": "models/real/parts/ec11e_body.glb",
+   "encKnob": "models/real/parts/ec11e_knob.glb",
+   "ptaBody": "models/real/parts/pta6043_body.glb",
+   "faderCap": "models/real/parts/fader_cap_lever.glb",
+   "jack": "models/real/parts/jack_pj398sm.glb"
+  },
+  "baseBoardZ": {
+   "keyL": 48.9,
+   "keyR": 48.9,
+   "encL": 44.2,
+   "encR": 44.2,
+   "fader": 40.2,
+   "jacks": 40.2,
+   "mems": 40.2,
+   "lcdAdp": 40.2,
+   "core": 20.0,
+   "pwr": 6.8
+  },
+  "knobZ": 57.95,
+  "encBodyZ": 45.0,
+  "jackZ": 44.0,
+  "ptaZ": 41.0,
+  "faderCapZ": 56.0,
+  "source": "docs/118a-real-board-models.md, docs/118b-real-knob-models.md"
+ }
 }

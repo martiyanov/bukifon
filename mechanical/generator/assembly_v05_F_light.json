@@ -54,7 +54,7 @@
    ],
    "watertight": true,
    "watertight_reload": true,
-   "volume_mm3": 156230.2
+   "volume_mm3": 157651.9
   },
   "body_R": {
    "file": "body_R.stl",
@@ -75,7 +75,7 @@
    ],
    "watertight": true,
    "watertight_reload": true,
-   "volume_mm3": 156355.0
+   "volume_mm3": 158413.9
   },
   "panel_L": {
    "file": "panel_L.stl",
@@ -117,7 +117,7 @@
    ],
    "watertight": true,
    "watertight_reload": true,
-   "volume_mm3": 92625.0
+   "volume_mm3": 92616.9
   },
   "foot": {
    "file": "foot.stl",

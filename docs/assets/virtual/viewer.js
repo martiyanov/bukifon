@@ -3,10 +3,13 @@
 import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { STLLoader } from './vendor/STLLoader.js';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
 import { CSS2DRenderer, CSS2DObject } from './vendor/CSS2DRenderer.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 
 const A = new URL('./', import.meta.url).href; // assets/virtual/
+const BUILD = new URL(import.meta.url).searchParams.get('v') || '0.72.0';
+const bust = (u) => u + (u.includes('?') ? '&' : '?') + 'v=' + encodeURIComponent(BUILD); // cache-busting: старые 8° STL/текстуры не должны подмешиваться
 const RU = document.documentElement.lang.toLowerCase().startsWith('ru');
 const L = (ru, en) => (RU ? ru : en);
 const el = (id) => document.getElementById(id);
@@ -15,7 +18,7 @@ const statusEl = el('status');
 
 const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let needsRender = true; const requestRender = () => { needsRender = true; };
-const state = { view: 'hero', caseMode: 0, explode: 0, labels: false, labelMode: 'off', boards: true, ui: true, cables: false, screen: 'main', auto: false, ready: false, hidePanelPCB: false, layout: 'modules', led: true };
+const state = { view: 'hero', caseMode: 0, explode: 0, labels: false, labelMode: 'off', boards: true, ui: true, cables: false, screen: 'main', auto: false, ready: false, hidePanelPCB: false, layout: 'modules' };
 
 let renderer, labelRenderer, scene, camera, controls, root, groups = {}, pcbMats = [], screenMesh, screenTexMain, screenTexFx, keyMat, caseMat, panelMat, labelObjs = [], connLabelObjs = [];
 let exploded = { ui: 0, panelPCB: 0, core: 0, pwr: 0 };
@@ -42,13 +45,13 @@ function buildServiceBox(data) {
     html += `<div class="svc"><span><b>${b.name}</b>${b.what ? `<br><span class="dim" style="font-size:11px">${L(b.what, b.what)}</span>` : ''}</span><span style="white-space:nowrap">${n} ${L('жгут', 'harness')}${n === 1 ? '' : (L('а', 's'))}${prop ? L(' · проект', ' · proposal') : ''}</span></div>`;
   }
   html += mod
-    ? `<p class="small" style="margin:8px 0 0">${L('KEY-L/KEY-R — реальный контур PCB Lapka-42 (Edge.Cuts), повёрнут на ±18° под наши клавиши. LED 42 per-key + 16 колец — проект B-161 (SK6812MINI-E, лицевая сторона; в оригинале Lapka-42 LED нет → нужна новая ревизия платы). 10 жгутов / 20 разъёмов. CORE-2 — ESP32-P4, не Raspberry Pi (Pico был в CORE-1).', 'KEY-L/KEY-R use the real Lapka-42 PCB outline (Edge.Cuts), rotated ±18° to fit our keys. 42 per-key LEDs + 16 rings are a B-161 proposal (SK6812MINI-E, top side; the original Lapka-42 has no LEDs, so a new PCB revision is required). 10 harnesses / 20 connectors. CORE-2 is ESP32-P4, not Raspberry Pi (Pico was CORE-1).')}</p>`
+    ? `<p class="small" style="margin:8px 0 0">${L('KEY-L/KEY-R — реальный контур PCB Lapka-42 (Edge.Cuts), повёрнут на ±18° под наши клавиши. LED-кольца под ручками убраны (решение владельца); per-key LED — проект B-161/B-193 (в оригинале Lapka-42 LED нет → нужна новая ревизия платы). 8 жгутов / 16 разъёмов; PWR↔CORE — не трассируется (нужен разъём/компоновка, B-191). CORE-2 — ESP32-P4, не Raspberry Pi (Pico был в CORE-1).', 'KEY-L/KEY-R use the real Lapka-42 PCB outline (Edge.Cuts), rotated ±18° to fit our keys. LED rings under knobs are removed (owner decision); per-key LEDs are a B-161/B-193 proposal (the original Lapka-42 has no LEDs, so a new PCB revision is required). 8 harnesses / 16 connectors; PWR↔CORE is not routed (needs connector/layout decision, B-191). CORE-2 is ESP32-P4, not Raspberry Pi (Pico was CORE-1).')}</p>`
     : `<p class="small" style="margin:8px 0 0">${L('B-148: правая PANEL-2 → CORE — <b>2 ключёванных жгута</b> (right→CORE) — сервисный проект, <b>не утверждён</b>; альтернатива — 2 шва right→left. FFC-40 — только LCD; у остальных разъёмов разные pin count/ключи; не путать J14/J16 без префикса платы.', 'B-148: right PANEL-2 → CORE — <b>2 keyed harnesses</b> (right→CORE), a service proposal, <b>not approved</b>; alternative — 2 right→left seams. FFC-40 is LCD only; other connectors use different pin counts/keys; never read J14/J16 without a board prefix.')}</p>`;
   box.innerHTML = html;
 }
 
 async function init() {
-  const mres = await fetch(A + 'model.json');
+  const mres = await fetch(bust(A + 'model.json'));
   if (!mres.ok) throw new Error('model.json: HTTP ' + mres.status);
   const data = await mres.json();
   window.__model = data; DATA = data;
@@ -108,9 +111,27 @@ async function init() {
   const loadSTL = (url) => new Promise((res, rej) => loader.load(url, (g) => { g.computeVertexNormals(); res(g); }, undefined, rej));
 
   const [gBodyL, gBodyR, gPanelL, gPanelR, gKey] = await Promise.all([
-    loadSTL(A + data.models.body_L), loadSTL(A + data.models.body_R),
-    loadSTL(A + data.models.panel_L), loadSTL(A + data.models.panel_R), loadSTL(A + data.models.keycap),
+    loadSTL(bust(A + data.models.body_L)), loadSTL(bust(A + data.models.body_R)),
+    loadSTL(bust(A + data.models.panel_L)), loadSTL(bust(A + data.models.panel_R)), loadSTL(bust(A + data.models.keycap)),
   ]);
+
+  // ----- real 3D models (v0.72.0): 10 boards + EC11/knobs + PTA6043/caps + PJ398SM (GLB, mm, world coords)
+  const real = data.real3d || null;
+  const glb = {};
+  if (real) {
+    const gltfLoader = new GLTFLoader();
+    const loadGLB = (url) => new Promise((res, rej) => gltfLoader.load(url, (g) => res(g.scene), undefined, rej));
+    const [boards, parts] = await Promise.all([
+      Promise.all(Object.entries(real.boards).map(async ([k, u]) => [k, await loadGLB(bust(A + u))])),
+      Promise.all(Object.entries(real.parts).map(async ([k, u]) => [k, await loadGLB(bust(A + u))])),
+    ]);
+    for (const [k, sc] of boards) glb[k] = sc;
+    for (const [k, sc] of parts) glb[k] = sc;
+  }
+  const useRealBoards = !!(real && glb.keyL && glb.core && glb.pwr && glb.encL);
+  const useRealControls = !!(real && glb.encBody && glb.encKnob && glb.ptaBody && glb.faderCap && glb.jack);
+  const mods = {}; for (const x of (data.modules || [])) mods[x.id] = x;
+  const shadowOn = (o) => o.traverse((c) => { if (c.isMesh) { c.castShadow = true; c.receiveShadow = true; } });
 
   // ----- materials
   caseMat = new THREE.MeshPhysicalMaterial({ color: 0x24272b, roughness: 0.62, metalness: 0.22, clearcoat: 0.25, clearcoatRoughness: 0.5 });
@@ -171,31 +192,52 @@ async function init() {
   state.keyOverlaps = countOverlaps(1);
   state.keyOverlapsForSign = (sign) => countOverlaps(sign);   // negative fixture: sign=-1 must be > 0
 
-  // encoders (16)
+  // encoders (16): real EC11E + knob Ø18×15 (v0.72.0) or procedural fallback
   for (let i = 0; i < data.encoders.length; i++) {
-    const e = data.encoders[i]; const g = new THREE.Group(); g.position.set(e.x, e.y, 63.0);
-    const ring = new THREE.Mesh(new THREE.CylinderGeometry(7.8, 8.1, 1.0, 32), metalMat); ring.rotation.x = Math.PI / 2; ring.position.z = 0.5; ring.castShadow = true; g.add(ring);
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(6.9, 7.2, 12.5, 40), knobMat); body.rotation.x = Math.PI / 2; body.position.z = 6.6; body.castShadow = true; body.receiveShadow = true; g.add(body);
-    const top = new THREE.Mesh(new THREE.CylinderGeometry(6.1, 6.8, 1.2, 40), knobMat); top.rotation.x = Math.PI / 2; top.position.z = 13.4; top.castShadow = true; g.add(top);
-    const ptr = new THREE.Mesh(new THREE.BoxGeometry(0.9, 5.6, 0.35), labelMat); ptr.position.set(0, 2.1, 14.15); g.add(ptr);
-    g.rotation.z = ((i * 47) % 360 - 180) * Math.PI / 180; uiLocal.add(g);
+    const e = data.encoders[i];
+    if (useRealControls) {
+      const g = new THREE.Group();
+      const ez = Number.isFinite(real.encBodyZ) ? real.encBodyZ : 41.0;
+      const kz = Number.isFinite(real.knobZ) ? real.knobZ : 56.0;
+      g.position.set(e.x, e.y, ez + 7.0);        // +7: uiLocal = panel local (world + 7)
+      g.add(glb.encBody.clone(true));
+      const k = glb.encKnob.clone(true); k.position.z = kz - ez; g.add(k);
+      g.rotation.z = ((i * 47) % 360 - 180) * Math.PI / 180;
+      shadowOn(g); uiLocal.add(g);
+    } else {
+      const g = new THREE.Group(); g.position.set(e.x, e.y, 63.0);
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(7.8, 8.1, 1.0, 32), metalMat); ring.rotation.x = Math.PI / 2; ring.position.z = 0.5; ring.castShadow = true; g.add(ring);
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(6.9, 7.2, 12.5, 40), knobMat); body.rotation.x = Math.PI / 2; body.position.z = 6.6; body.castShadow = true; body.receiveShadow = true; g.add(body);
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(6.1, 6.8, 1.2, 40), knobMat); top.rotation.x = Math.PI / 2; top.position.z = 13.4; top.castShadow = true; g.add(top);
+      const ptr = new THREE.Mesh(new THREE.BoxGeometry(0.9, 5.6, 0.35), labelMat); ptr.position.set(0, 2.1, 14.15); g.add(ptr);
+      g.rotation.z = ((i * 47) % 360 - 180) * Math.PI / 180; uiLocal.add(g);
+    }
   }
   // screen
-  screenTexMain = await new THREE.TextureLoader().loadAsync(A + 'screen-main.jpg'); screenTexFx = await new THREE.TextureLoader().loadAsync(A + 'screen-fx.jpg');
+  screenTexMain = await new THREE.TextureLoader().loadAsync(bust(A + 'screen-main.jpg')); screenTexFx = await new THREE.TextureLoader().loadAsync(bust(A + 'screen-fx.jpg'));
   for (const tx of [screenTexMain, screenTexFx]) { tx.colorSpace = THREE.SRGBColorSpace; tx.center.set(0.5, 0.5); tx.rotation = Math.PI; }
   const bezel = new THREE.Mesh(new THREE.BoxGeometry(112.4, 68.8, 0.8), darkMat); bezel.position.set(data.lcd.x, data.lcd.y, 63.15); bezel.castShadow = true; uiLocal.add(bezel);
   screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(data.lcd.w, data.lcd.h), new THREE.MeshBasicMaterial({ map: screenTexMain, toneMapped: false }));
   screenMesh.position.set(data.lcd.x, data.lcd.y, 63.62); uiLocal.add(screenMesh);
-  // faders (2)
+  // faders (2): real PTA6043 body + cap/lever (v0.72.0) or procedural fallback
   data.faders.forEach((f, i) => {
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(14, 7.2, 8.5), new THREE.MeshPhysicalMaterial({ color: 0x2a2d31, roughness: 0.4, metalness: 0.3, clearcoat: 0.3 }));
-    cap.position.set(f.x, f.y + (i ? 8 : -8), 63 + 4.4); cap.castShadow = true; uiLocal.add(cap);
-    const line = new THREE.Mesh(new THREE.BoxGeometry(9, 0.8, 0.3), labelMat); line.position.set(f.x, f.y + (i ? 8 : -8), 63 + 8.75); uiLocal.add(line);
+    if (useRealControls) {
+      const b = glb.ptaBody.clone(true); b.position.set(f.x, f.y, (real.ptaZ || 41.0) + 7.0); shadowOn(b); uiLocal.add(b);
+      const c = glb.faderCap.clone(true); c.position.set(f.x, f.y + (i ? 8 : -8), (real.faderCapZ || 56.0) + 7.0); shadowOn(c); uiLocal.add(c);
+    } else {
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(14, 7.2, 8.5), new THREE.MeshPhysicalMaterial({ color: 0x2a2d31, roughness: 0.4, metalness: 0.3, clearcoat: 0.3 }));
+      cap.position.set(f.x, f.y + (i ? 8 : -8), 63 + 4.4); cap.castShadow = true; uiLocal.add(cap);
+      const line = new THREE.Mesh(new THREE.BoxGeometry(9, 0.8, 0.3), labelMat); line.position.set(f.x, f.y + (i ? 8 : -8), 63 + 8.75); uiLocal.add(line);
+    }
   });
-  // top jacks (10)
+  // top jacks (10): real PJ398SM (v0.72.0) or procedural fallback
   for (const j of data.jacks) {
-    const nut = new THREE.Mesh(new THREE.CylinderGeometry(5.4, 5.4, 2.0, 32), metalMat); nut.rotation.x = Math.PI / 2; nut.position.set(j.x, j.y, 63.8); nut.castShadow = true; uiLocal.add(nut);
-    const hole = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 2.4, 24), darkMat); hole.rotation.x = Math.PI / 2; hole.position.set(j.x, j.y, 64.2); uiLocal.add(hole);
+    if (useRealControls) {
+      const m = glb.jack.clone(true); m.position.set(j.x, j.y, (real.jackZ || 44.0) + 7.0); shadowOn(m); uiLocal.add(m);
+    } else {
+      const nut = new THREE.Mesh(new THREE.CylinderGeometry(5.4, 5.4, 2.0, 32), metalMat); nut.rotation.x = Math.PI / 2; nut.position.set(j.x, j.y, 63.8); nut.castShadow = true; uiLocal.add(nut);
+      const hole = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 2.4, 24), darkMat); hole.rotation.x = Math.PI / 2; hole.position.set(j.x, j.y, 64.2); uiLocal.add(hole);
+    }
   }
   // mic LED + port hint
   const led = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.6, 16), new THREE.MeshBasicMaterial({ color: 0x55ff88 })); led.rotation.x = Math.PI / 2; led.position.set(116, 10.5, 63.35); uiLocal.add(led);
@@ -204,7 +246,7 @@ async function init() {
   const texLoader = new THREE.TextureLoader();
   const boardMats = {};
   for (const [key, tex] of [['core', 'pcb_core.jpg'], ['pwr', 'pcb_pwr.jpg'], ['panelL', 'pcb_panel_left.jpg'], ['panelR', 'pcb_panel_right.jpg']]) {
-    const t = await texLoader.loadAsync(A + tex); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.center.set(0.5, 0.5); t.rotation = Math.PI; // читаемо со стороны фейдеров (лицом к инструменту)
+    const t = await texLoader.loadAsync(bust(A + tex)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.center.set(0.5, 0.5); t.rotation = Math.PI; // читаемо со стороны фейдеров (лицом к инструменту)
     boardMats[key] = { tex: t, plain: null };
   }
   function makeBoard(b, w, h) {
@@ -216,18 +258,27 @@ async function init() {
     g.userData.mat = mat; g.userData.top = top;
     return g;
   }
-  // panel PCBs parallel to panel (local z center ~50.2 = panel underside 60 - 12 - 1.6/2 ... local panel z=60..63)
+  // ----- PCB boards: real GLBs (v0.72.0) or legacy procedural boxes
   groups.panelPCB = new THREE.Group(); root.add(groups.panelPCB);
-  const panelPcbLocal = new THREE.Group(); panelPcbLocal.matrixAutoUpdate = false; panelPcbLocal.matrix.copy(M); groups.panelPCB.add(panelPcbLocal);
-  for (const side of ['panelL', 'panelR']) {
-    const b = data.boards[side]; const g = makeBoard(side, b.w, b.h);
-    g.position.set(b.x + b.w / 2, b.y + b.h / 2, b.z); panelPcbLocal.add(g);
-  }
-  // core + pwr horizontal
   groups.core = new THREE.Group(); root.add(groups.core);
-  { const b = data.boards.core; const g = makeBoard('core', b.w, b.h); g.position.set(b.x + b.w / 2, b.y + b.h / 2, b.z); groups.core.add(g); }
   groups.pwr = new THREE.Group(); root.add(groups.pwr);
-  { const b = data.boards.pwr; const g = makeBoard('pwr', b.w, b.h); g.position.set(b.x + b.w / 2, b.y + b.h / 2, b.z); groups.pwr.add(g); }
+  let panelPcbLocal = null;
+  if (useRealBoards) {
+    for (const k of ['core', 'pwr']) {
+      const m = glb[k].clone(true);
+      m.position.z = mods[k].z - (real.baseBoardZ[k] || 0);
+      shadowOn(m); groups[k].add(m);
+    }
+  } else {
+    // legacy fallback: textured boxes (4-board layout)
+    panelPcbLocal = new THREE.Group(); panelPcbLocal.matrixAutoUpdate = false; panelPcbLocal.matrix.copy(M); groups.panelPCB.add(panelPcbLocal);
+    for (const side of ['panelL', 'panelR']) {
+      const b = data.boards[side]; const g = makeBoard(side, b.w, b.h);
+      g.position.set(b.x + b.w / 2, b.y + b.h / 2, b.z); panelPcbLocal.add(g);
+    }
+    { const b = data.boards.core; const g = makeBoard('core', b.w, b.h); g.position.set(b.x + b.w / 2, b.y + b.h / 2, b.z); groups.core.add(g); }
+    { const b = data.boards.pwr; const g = makeBoard('pwr', b.w, b.h); g.position.set(b.x + b.w / 2, b.y + b.h / 2, b.z); groups.pwr.add(g); }
+  }
 
   // small rear connectors (visual, on high side y≈0): 11 cutouts
   const rearX = [30, 44, 91, 120.5, 140, 160, 172, 184, 196, 208, 220];
@@ -242,10 +293,12 @@ async function init() {
     const d = document.createElement('div'); d.className = 'lbl ' + cls; d.textContent = text;
     const o = new CSS2DObject(d); o.position.set(x, y, z); parent.add(o); labelObjs.push(o); return o;
   }
-  label(L('CORE-2 · ESP32-P4 + C6 · 6 слоёв', 'CORE-2 · ESP32-P4 + C6 · 6 layers'), 50, 4, 3, 'gold', groups.core);
-  label(L('PWR-2 · ±12 В / +5 В / BMS', 'PWR-2 · ±12 V / +5 V / BMS'), 45, 35, 4, 'gold', groups.pwr);
-  label(L('PANEL-2 left · 4 слоя', 'PANEL-2 left · 4 layers'), 100, 105, 57, 'blue', panelPcbLocal);
-  label(L('PANEL-2 right · 4 слоя', 'PANEL-2 right · 4 layers'), 280, 105, 57, 'blue', panelPcbLocal);
+  if (!useRealBoards) {
+    label(L('CORE-2 · ESP32-P4 + C6 · 6 слоёв', 'CORE-2 · ESP32-P4 + C6 · 6 layers'), 50, 4, 3, 'gold', groups.core);
+    label(L('PWR-2 · ±12 В / +5 В / BMS', 'PWR-2 · ±12 V / +5 V / BMS'), 45, 35, 4, 'gold', groups.pwr);
+    label(L('PANEL-2 left · 4 слоя', 'PANEL-2 left · 4 layers'), 100, 105, 57, 'blue', panelPcbLocal);
+    label(L('PANEL-2 right · 4 слоя', 'PANEL-2 right · 4 layers'), 280, 105, 57, 'blue', panelPcbLocal);
+  }
   label('USB-C HS', 104, 182, 63.5, 'muted', uiLocal);
   label(L('5″ 800×480', '5″ 800×480'), 190, 92, 70, 'accent', uiLocal);
   label('42× Lapka-42', 85, 155, 76, 'accent', uiLocal);
@@ -345,7 +398,23 @@ async function init() {
     groups.modules.add(g);
     if (mod.outline) g.position.set(0, 0, 0); // outline points are already world
   }
-  for (const mod of (data.modules || [])) makeModuleBoard(mod);
+  if (useRealBoards) {
+    for (const mod of (data.modules || [])) {
+      if (mod.id === 'core' || mod.id === 'pwr') continue;
+      const src = glb[mod.id];
+      if (src) {
+        const m = src.clone(true);
+        m.position.z = mod.z - (real.baseBoardZ[mod.id] || 40.2);
+        shadowOn(m); groups.modules.add(m);
+      }
+      label(mod.name + (mod.outline ? L(' · Lapka-42 PCB', ' · Lapka-42 PCB') : ''), mod.x + mod.w / 2, mod.y + mod.h / 2, mod.z + (mod.outline ? 14 : 8), 'blue', groups.modLabels);
+    }
+    // CORE/PWR labels follow their groups (explode)
+    if (mods.core) label(L('CORE-2 · ESP32-P4 + C6 · 6 слоёв', 'CORE-2 · ESP32-P4 + C6 · 6 layers'), mods.core.x + mods.core.w / 2, mods.core.y + mods.core.h / 2, mods.core.z + 12, 'gold', groups.core);
+    if (mods.pwr) label(L('PWR-2 · ±12 В / +5 В / BMS', 'PWR-2 · ±12 V / +5 V / BMS'), mods.pwr.x + mods.pwr.w / 2, mods.pwr.y + mods.pwr.h / 2, mods.pwr.z + 10, 'gold', groups.pwr);
+  } else {
+    for (const mod of (data.modules || [])) makeModuleBoard(mod);
+  }
 
   // power switch (rear wall, right of the audio row; cutout not in STL yet — B-190)
   groups.powerSwitch = new THREE.Group(); root.add(groups.powerSwitch);
@@ -360,24 +429,13 @@ async function init() {
     const powerLabel = label(L('POWER — выключатель', 'POWER — on/off switch'), ps.x, ps.y - 9, ps.z + 12, 'accent', groups.powerSwitch); powerLabel.userData = { always: true };
   }
 
-  // LED proposal layer: 42 per-key + 16 encoder rings (B-161) — project only
+  // v0.72.0: LED-слой (кольца под ручками и per-key точки) убран из 3D — решение владельца
+  // «кольца не надо, без них пока» + принцип обоснованности/минимализма (CONCEPT §7).
+  // LED-подсветка остаётся в бэклоге (B-161/B-193) и в демо (B-163); вернём с ревизией плат.
   groups.bottomLabels = new THREE.Group(); root.add(groups.bottomLabels);
   const bottomLabel = (text, x, y, z) => { const d = document.createElement('div'); d.className = 'lbl blue'; d.textContent = text; const o = new CSS2DObject(d); o.position.set(x, y, z); groups.bottomLabels.add(o); return o; };
   for (const mod of (data.modules || [])) bottomLabel(mod.name + L(' · снизу', ' · bottom'), mod.x + mod.w / 2, mod.y + mod.h / 2, mod.z - 14);
   groups.bottomLabels.visible = false;
-  groups.led = new THREE.Group(); root.add(groups.led);
-  const ledCols = [0x6fe08a, 0xffb454, 0x6fb7ff, 0xc79bff];
-  (data.keys || []).forEach((k, i) => {
-    const d = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.5, 12), new THREE.MeshBasicMaterial({ color: ledCols[i % 4] }));
-    d.position.set(k.x, k.y, 49.3); groups.led.add(d);
-  });
-  (data.encoders || []).forEach((e, i) => {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(6.6, 0.6, 8, 28), new THREE.MeshBasicMaterial({ color: ledCols[i % 4] }));
-    ring.position.set(e.x, e.y, 49.1); groups.led.add(ring);
-  });
-  groups.led.visible = state.led;
-  for (const o of labelObjs) { /* labels are already in labelObjs */ }
-  // labels for LEDs/power are in labelObjs, fine.
 
   // modular harnesses: 20 connectors / 10 cables
   function makeModConnector(c) {
@@ -399,7 +457,8 @@ async function init() {
     return g;
   }
   const modConnById = {}; for (const c of (data.modConnectors || [])) modConnById[c.uid] = c;
-  for (const c of (data.modConnectors || [])) groups.modCables.add(makeModConnector(c));
+  // v0.72.0: при реальных GLB разъёмы уже в моделях плат — процедурные боксы не дублируем
+  if (!useRealBoards) for (const c of (data.modConnectors || [])) groups.modCables.add(makeModConnector(c));
   const modOff = { kl: [0, 0, 8], kr: [0, 0, 8], el: [16, 4, 8], er: [-16, 4, 8], fad: [22, 0, 8], jacks: [-30, 0, 8], mems: [-20, 8, 8], lcd: [-16, 0, 8], pwr20: [-24, -12, 8], pwr12: [30, 8, 8] };
   for (const cb of (data.modCables || [])) {
     const pts = cb.points.map((p) => new THREE.Vector3(p[0], p[1], p[2]));
@@ -463,8 +522,7 @@ function setAuto(on) {
 }
 function syncConnLabels() { const vis = !!(state.labels && state.cables && state.labelMode !== 'off'); if (groups.connLabels) groups.connLabels.visible = vis && state.layout === 'legacy'; if (groups.modConnLabels) groups.modConnLabels.visible = vis && state.layout === 'modules'; }
 function setCables(on) { state.cables = !!on; if (groups.cables) groups.cables.visible = state.cables && state.layout === 'legacy'; if (groups.modCables) groups.modCables.visible = state.cables && state.layout === 'modules'; syncConnLabels(); syncAria(); requestRender(); }
-function setLed(on) { state.led = !!on; if (groups.led) groups.led.visible = state.led && state.layout === 'modules'; const b = el('btnLed'); if (b) b.textContent = state.led ? L('LED: вкл', 'LED: on') : L('LED: выкл', 'LED: off'); syncAria(); requestRender(); }
-function setLayout(layout) { state.layout = layout === 'legacy' ? 'legacy' : 'modules'; applyView(state.view, true); buildServiceBox(DATA); updateLayoutButton(); setLed(state.led); syncAria(); requestRender(); }
+function setLayout(layout) { state.layout = layout === 'legacy' ? 'legacy' : 'modules'; applyView(state.view, true); buildServiceBox(DATA); updateLayoutButton(); syncAria(); requestRender(); }
 function updateLayoutButton() { const b = el('btnLayout'); if (b) b.textContent = state.layout === 'modules' ? L('Платы: модули', 'Boards: modules') : L('Платы: 4 (v1.0)', 'Boards: 4 (v1.0)'); }
 function setScreen(name) {
   state.screen = name === 'fx' ? 'fx' : 'main';
@@ -474,7 +532,7 @@ function setScreen(name) {
 }
 function syncAria() {
   document.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === state.view ? 'true' : 'false'));
-  const map = { btnCase: true, btnLabels: state.labels, btnBoards: state.boards, btnUI: state.ui, btnCables: state.cables, btnLed: state.led };
+  const map = { btnCase: true, btnLabels: state.labels, btnBoards: state.boards, btnUI: state.ui, btnCables: state.cables };
   for (const [id, v] of Object.entries(map)) { const b = el(id); if (b) b.setAttribute('aria-pressed', v === undefined ? 'false' : (id === 'btnCase' ? 'false' : (v ? 'true' : 'false'))); }
 }
 
@@ -528,13 +586,12 @@ el('btnPanels')?.addEventListener('click', () => { document.body.classList.toggl
 el('btnBoards')?.addEventListener('click', () => setBoards(!state.boards));
 el('btnUI')?.addEventListener('click', () => setUI(!state.ui));
 el('btnCables')?.addEventListener('click', () => setCables(!state.cables));
-el('btnLed')?.addEventListener('click', () => setLed(!state.led));
 el('btnLayout')?.addEventListener('click', () => setLayout(state.layout === 'modules' ? 'legacy' : 'modules'));
 el('screenSel')?.addEventListener('change', (e) => setScreen(e.target.value));
 el('auto')?.addEventListener('change', (e) => setAuto(e.target.checked));
 el('explode')?.addEventListener('input', (e) => { setExplode(+e.target.value / 100); state.view = 'custom'; document.querySelectorAll('[data-view]').forEach((b) => b.classList.remove('active')); });
 document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => applyView(b.dataset.view)));
 
-window.__virtual = { state, applyView, setCase: (m) => setCaseMode(m), setExplode, setBoards, setUI, setLabels, setCables, setLayout, setLed, setScreen, setAuto, setCamera: (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); }, hideOverlay: (h) => { document.querySelectorAll('.overlay').forEach((e) => (e.style.display = h ? 'none' : '')); } };
+window.__virtual = { state, applyView, setCase: (m) => setCaseMode(m), setExplode, setBoards, setUI, setLabels, setCables, setLayout, setScreen, setAuto, setCamera: (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); }, hideOverlay: (h) => { document.querySelectorAll('.overlay').forEach((e) => (e.style.display = h ? 'none' : '')); } };
 
 init().catch(fail);

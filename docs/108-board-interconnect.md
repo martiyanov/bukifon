@@ -4,7 +4,7 @@
 Основа: `hardware/*/rev1/*.kicad_pcb` (координаты посадочных мест разъёмов), `mechanical/board-fit/board-spec.json`
 (положение плат), `hardware/core2/interfaces.md`, `hardware/panel2/interfaces.md`.
 В viewer: ракурс **«Связи»**, слой **«Кабели»**, подписи `Jxx → Jyy`. Blender-сцена:
-`docs/assets/virtual/bukifon-b-light-assembly.blend` (корпус, клавиши, платы, кабели, разъёмы; открой в Blender и крути).
+актуальные реальные 3D-модели плат/ручек — `docs/assets/virtual/models/real/` (v0.72.0); старый 8° `.blend` удалён.
 
 ## 1. Где какие платы (world mm; X вправо, Y от задней кромки, Z вверх)
 
@@ -84,7 +84,7 @@ TPS61088/LMR33630/BQ24074/MAX17048; экран, клавиши, энкодеры
   радиусы изгиба, доступ к замкам IDC; реальные FFC-40 pinout/длина; крепёж кабелей (стяжки/клипсы).
 - Проверить, влезают ли 26-pin/20-pin IDC и их шлейфы под PANEL-2 при 12 мм зазоре (3D-проверка
   пересечений с платами/стойками) — после уточнения высот разъёмов.
-- **Blender-файл:** `docs/assets/virtual/bukifon-b-light-assembly.blend` (3.4 МБ, 162 объекта, 8 кабелей,
+- **Blender-файл (8° legacy, удалён в v0.72):** `bukifon-b-light-assembly.blend` (3.4 МБ, 162 объекта, 8 кабелей,
   11 подписей; собран на pole `mechanical/generator/blend_v05_B_light.py`). Открой в Blender 4.2+,
   крути; правки — в скрипт/сцену.
 - Софт на экране: переключатель **MAIN / FX (UI800)** в `/virtual/`; это host-рендер UI800; на железе — после P1.

@@ -90,6 +90,17 @@ POST_D = 3.2      # стойки CORE/PWR (Ø6.4 вместо Ø7)
 PANEL2_POST_D = 3.2
 
 
+def _post_geom_flat(p):
+    """(верх стойки world Z, радиус) для flat F; обосновано реальными моделями."""
+    if p in P.KEY_POSTS:
+        return P.POST_TOP_KEY, PANEL2_POST_D
+    if p in P.ENC_POSTS:
+        return P.POST_TOP_ENC, PANEL2_POST_D
+    if p in P.MEMS_POSTS:
+        return P.POST_TOP_MEMS, P.MEMS_POST_D
+    return P.POST_TOP_DEFAULT, PANEL2_POST_D
+
+
 def build_body(v):
     """Нижняя скорлупа (body_L/body_R) под выбранный вариант."""
     name = v["name"]
@@ -120,19 +131,25 @@ def build_body(v):
     post_top_flat = 60.0 - P.PANEL2_OFFSET - P.PANEL2_BOARD_T
     for (x, yf) in v.get("panel_posts", P.PANEL1_POSTS):
         xw, yw = _panel_to_world(v, (x, yf))
-        yt = yw + (post_top_flat - 60.0) * v["sin"]
-        zt = _rim_z(v, yw) + (post_top_flat - 60.0) * v["cos"]
+        if name == "F":
+            zt, rad = _post_geom_flat((x, yf))
+            yt = yw
+        else:
+            yt = yw + (post_top_flat - 60.0) * v["sin"]
+            zt = _rim_z(v, yw) + (post_top_flat - 60.0) * v["cos"]
+            rad = PANEL2_POST_D
         top = np.array([xw, yt, zt])
         L = zt + 25.0
         centre = top - n2 * (L / 2.0)
-        cyl = trimesh.creation.cylinder(radius=PANEL2_POST_D, height=L, sections=28)
+        cyl = trimesh.creation.cylinder(radius=rad, height=L, sections=28)
         cyl.apply_transform(trimesh.transformations.rotation_matrix(
             -np.arctan(v["k"]), [1, 0, 0]))
         cyl.apply_translation(centre)
         feats.append(cyl)
-    # стойки CORE-2 (4 × M3) — горизонтально, Z 12
+    # стойки CORE-2 (4 × M3) — горизонтально; в flat F плата поднята до z=20.0 (низ 19.2)
+    core_top = P.POST_TOP_CORE if name == "F" else P.CORE_Z0
     for (x, y) in P.CORE_POSTS:
-        feats.append(C.cyl_z(POST_D, LF - 0.6, P.CORE_Z0, x, y, 28))
+        feats.append(C.cyl_z(POST_D, LF - 0.6, core_top, x, y, 28))
     # стойки PWR-2 (4 × M2.5) — Z 6, горизонтально
     for (x, y) in P.PWR2_POSTS:
         feats.append(C.cyl_z(2.8, LF - 0.6, 6.0, x, y, 24))
@@ -199,13 +216,19 @@ def build_body(v):
     # PANEL-2: втулки M3 сверху стоек
     for (x, yf) in v.get("panel_posts", P.PANEL1_POSTS):
         xw, yw = _panel_to_world(v, (x, yf))
-        yt = yw + (post_top_flat - 60.0) * v["sin"]
-        zt = _rim_z(v, yw) + (post_top_flat - 60.0) * v["cos"]
+        if name == "F":
+            zt, rad = _post_geom_flat((x, yf))
+            yt = yw
+            if rad < 3.0:          # MEMS: опорная стойка Ø4.4, без винта/втулки
+                continue
+        else:
+            yt = yw + (post_top_flat - 60.0) * v["sin"]
+            zt = _rim_z(v, yw) + (post_top_flat - 60.0) * v["cos"]
         cuts.append(_post_hole_along_normal(v, P.M3_INSERT_D / 2,
                                             (xw, yt, zt), 6.2))
     # CORE-2 / PWR-2: резьбовые отверстия
     for (x, y) in P.CORE_POSTS:
-        cuts.append(C.cyl_z(P.M3_CLEAR_D / 2, P.CORE_Z0 - 6.0, P.CORE_Z0 + 0.1, x, y, 24))
+        cuts.append(C.cyl_z(P.M3_CLEAR_D / 2, core_top - 6.0, core_top + 0.1, x, y, 24))
     for (x, y) in P.PWR2_POSTS:
         cuts.append(C.cyl_z(1.35, 4.0, 6.1, x, y, 20))
     # гнёзда ножек

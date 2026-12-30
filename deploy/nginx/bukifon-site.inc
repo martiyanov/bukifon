@@ -8,6 +8,19 @@ location /app/ { return 302 /demo/; }
 
 location / { try_files $uri $uri/ =404; }
 
+# v0.72.0: HTML/JS/JSON/STL/GLB не кэшируем надолго — иначе браузер смешивает старую 8°-модель
+# с новой flat (наклонные стойки/щель «из прошлой версии»). Версия ассетов — в ?v=...
+location ~* \.(html?|js|mjs|json|stl|glb|gltf)$ {
+    expires -1;
+    access_log off;
+}
+# каталоги (/virtual/, /en/virtual/) отдают index.html — тоже без кэша
+location ~* /$ {
+    try_files $uri $uri/ =404;
+    expires -1;
+    access_log off;
+}
+
 location ~* \.(jpg|jpeg|png|webp|gif|ico|svg|woff2?)$ {
     expires 7d;
     add_header Cache-Control "public";

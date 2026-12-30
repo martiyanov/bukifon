@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bukifon — 3D prototype: case, boards, routing, knobs</title>
-<meta name="description" content="Interactive Bukifon 3D prototype: B-light case, 42 Lapka-42 keys, 16 encoders, 5″ screen, CORE-2 / PANEL-2 / PWR-2 boards with concept routing. Appearance review before building.">
+<meta name="description" content="Interactive Bukifon 3D prototype: flat-light 0° case, 42 Lapka-42 keys, 16 encoders, 5″ screen, 10 modular boards with real CAD models (boards, knobs, encoders, jacks). Appearance review before building.">
 <link rel="canonical" href="https://bukifon.com/en/virtual/">
 <link rel="alternate" hreflang="ru" href="https://bukifon.ru/virtual/">
 <link rel="alternate" hreflang="en" href="https://bukifon.com/en/virtual/">
 <meta property="og:title" content="Bukifon — 3D prototype (visual concept)">
 <meta property="og:description" content="See the case, boards, concept routing and knobs in 3D before ordering hardware.">
 <meta property="og:url" content="https://bukifon.com/en/virtual/">
-<meta property="og:image" content="https://bukifon.ru/assets/virtual/render-iso-gpu.jpg">
+<meta property="og:image" content="https://bukifon.ru/assets/virtual/renders/hero.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎛️</text></svg>">
 <link rel="stylesheet" href="../../assets/site.css">
 <style>
@@ -72,14 +72,14 @@ body.panels-hidden #controls,body.panels-hidden #info{display:none!important}
 <div id="status"></div>
 <div class="topbar">
   <div class="brand">BUKIFON <small>3D prototype · visual concept</small></div>
-  <div class="topnav"><span class="badge">v0.71.0 · not for order</span><a href="../">← site</a><a href="../#crowdfunding">crowdfunding</a><a href="https://bukifon.ru/virtual/" hreflang="ru">Русский</a><button id="btnPanels" class="t" title="Hide/show panels">Panels</button></div>
+  <div class="topnav"><span class="badge">v0.72.0 · not for order</span><a href="../">← site</a><a href="../#crowdfunding">crowdfunding</a><a href="https://bukifon.ru/virtual/" hreflang="ru">Русский</a><button id="btnPanels" class="t" title="Hide/show panels">Panels</button></div>
 </div>
 <div class="panel" id="controls">
   <div class="row"><strong style="width:100%;font-size:12px;color:#979ea6">VIEW</strong>
     <button class="t" data-view="hero" aria-pressed="false" aria-label="Raкурс: герой">Hero</button><button class="t" data-view="top" aria-pressed="false">Top</button><button class="t" data-view="rear" aria-pressed="false">Rear</button><button class="t" data-view="boards" aria-pressed="false">Boards</button><button class="t" data-view="exploded" aria-pressed="false">Exploded</button><button class="t" data-view="cutaway" aria-pressed="false">Core</button><button class="t" data-view="cables" aria-pressed="false">Wiring</button><button class="t" data-view="service" aria-pressed="false">Service</button><button class="t" data-view="bottom" aria-pressed="false">Bottom</button>
   </div>
   <div class="row">
-    <button class="t" id="btnCase" aria-pressed="false">Case: solid</button><button class="t" id="btnBoards" aria-pressed="false">Boards</button><button class="t" id="btnLabels" aria-pressed="true">Labels</button><button class="t" id="btnUI" aria-pressed="true">Keys</button><button class="t" id="btnCables" aria-pressed="false">Cables</button><button class="t" id="btnLed" aria-pressed="true">LED: on</button>
+    <button class="t" id="btnCase" aria-pressed="false">Case: solid</button><button class="t" id="btnBoards" aria-pressed="false">Boards</button><button class="t" id="btnLabels" aria-pressed="false">Labels</button><button class="t" id="btnUI" aria-pressed="true">Keys</button><button class="t" id="btnCables" aria-pressed="false">Cables</button>
   </div>
   <div class="row" style="align-items:center"><span class="small" style="width:100%">Explode layers</span><input id="explode" type="range" min="0" max="100" value="0" aria-label="Explode layers"></div>
   <div class="row" style="margin-bottom:0"><label class="small">Screen: <select id="screenSel" aria-label="Firmware screen: MAIN or FX"><option value="main">MAIN (UI800)</option><option value="fx">FX (UI800)</option></select></label><label class="small" style="margin-left:10px"><input type="checkbox" id="auto"> auto-rotate</label></div>
@@ -90,18 +90,19 @@ body.panels-hidden #controls,body.panels-hidden #info{display:none!important}
   <h3>What you see</h3>
   <p style="margin:4px 0 6px">flat-light, 380×210×56, <b>0° (flat)</b>: <strong>42 Lapka-42 keys</strong>, <strong>16 encoders</strong>, 5″ 800×480, 10 jacks, 2 faders, microphone.</p>
   <div class="legend"><span><i style="background:#e8b047"></i>CORE-2 · ESP32-P4 · 200×108</span><span><i style="background:#5a9bd8"></i>KEY-L/R · Lapka-42 PCB · ENC-L/R · FADER · JACKS · MEMS · LCD-ADP</span><span><i style="background:#b98a4a"></i>PWR-2 · 90×70</span></div>
-  <p><strong>Boards: a block/connector map — not routing.</strong> Random “traces” are gone; real routing (B-09) is still ahead. The case, keys and layout are real (flat-light STL (0°) + spec v0.4); <strong>key overlaps: 0</strong> (checked in tools/test_virtual.js).</p>
-  <p><strong>Layout (v0.71.0 proposal):</strong> 10 boards — <b>KEY-L / KEY-R</b> (real Lapka-42 PCB outline, Edge.Cuts), <b>ENC-L / ENC-R</b> (encoders + rings), <b>FADER</b>, <b>JACKS</b>, <b>MEMS</b>, <b>LCD-ADP</b>, <b>CORE-2</b> (ESP32-P4 — not Raspberry Pi; Pico was CORE-1), <b>PWR-2</b>. <b>10 harnesses / 20 connectors</b>. The 4-board legacy is not shown in the flat case (old standoffs do not fit); data remains in docs/108. This is a <b>proposal</b>, not approved; B-148/B-156/B-157 not recalculated.</p>
-  <p><strong>Verified (trimesh + manifold3d, `tools/test_3d_assembly.py`):</strong> 0 board/case/panel/inter-board collisions; 10 harnesses — 0 collisions; standoffs: KEY-L/R 4, ENC-L/R 3, FADER 4, JACKS 2, MEMS 1, LCD-ADP 4, CORE 4, PWR 4; 12 mm gap; POWER cutout; body 53 mm + panel = 56. Board text is rotated 180° to read from the fader side; the <b>Bottom</b> view shows underside labels for assembly.</p>
-  <p><strong>“Wiring”</strong> — 3D connector models (keyed IDC, FFC/ZIF with latch, MEMS/JST) and harnesses inside the case; <b>“Service”</b> — swap cards: unplug harnesses → remove fasteners → lift the board. <b>LED</b> — layer of 42 per-key LEDs + 16 rings (B-161 proposal): SK6812MINI-E on the top side near the switch, under a clear keycap; the original Lapka-42 has no LEDs → a new PCB revision is needed.</p>
-  <p><strong>Power on:</strong> the <b>POWER</b> switch on the rear wall, right side near USB-C (red rocker + green LED in 3D). The cutout is not yet in the B-light STL — <b>B-190</b>; charging works even with the switch off (BQ24074 → battery) when USB-C/DC is connected.</p>
+  <p><strong>Boards are real 3D models from CAD (STEP→GLB), not pictures or boxes.</strong> Copper/traces/silkscreen are not shown (routing — B-09/B-191). Case: flat-light 0° (56 mm), panel v0.4; <strong>key overlaps: 0</strong> (tools/test_virtual.js).</p>
+  <p><strong>Layout (v0.72.0 proposal):</strong> 10 boards — <b>KEY-L / KEY-R</b> (real Lapka-42 PCB: Edge.Cuts, Choc switches, hot-swap, diodes, nice!nano, battery), <b>ENC-L / ENC-R</b> (16 × EC11E + Ø18×15 knobs), <b>FADER</b> (2 × PTA6043 60 mm + caps), <b>JACKS</b> (10 × PJ398SM), <b>MEMS</b>, <b>LCD-ADP</b>, <b>CORE-2</b> (ESP32-P4, 200×108), <b>PWR-2</b> (90×70). Real 3D models come from CAD (KiCad/marbastlib/kiswitch/clacktronics); reconstructed: nice!nano, Ø18×15 knob, PTA6043 (no licensed open models — see docs/118). <b>8 harnesses / 16 connectors</b>; PWR↔CORE is not routed. This is a <b>proposal</b>, not approved; schematic/routing/fasteners — B-191, DEC-16.</p>
+  <p><strong>Heights (justified by real parts):</strong> KEY-L/R — z=48.9 (raised from 40.2): the Choc stem enters the keycap by 1.7 mm, nice!nano top 52.9 &lt; 53.0; ENC-L/R — z=44.2: the M7 bushing reaches the panel under the nut, knobs 57.95…72.95; MEMS — 40.2 (jack J01 prevents raising; sound duct — B-207); CORE-2 — z=20.0 (PWR-2 with IDCs up to 16.68 below it; 0.64 mm clearance; real PWR height forced the raise); FADER — 54×79 board (PTA6043 is 75 mm). <b>Open:</b> key travel hits the panel (wells/frame needed), Lapka-42 has no M3 mounting holes, PWR↔CORE needs a connector/relayout — B-191/B-207/DEC-16.</p>
+  <p><strong>Verified geometrically (`tools/test_3d_assembly.py`):</strong> body/lid seam — contours match (380×210, R10), 99.9% rim contact, zero gap; every standoff is vertical; standoffs clear real bottom components; 8 harnesses — 0 collisions with body/panel/boards; POWER cutout; body 53 + panel 3 = 56. <b>Not verified:</b> strength/print/tolerances, routing, KEY fastening (B-191).</p>
+  <p><strong>“Wiring”</strong> — 8 harnesses and connectors; <b>“Service”</b> — board swap cards. <b>LED rings under knobs are removed</b> (owner decision, “none for now”); per-key LEDs are B-161/B-193, not shown in 3D. The <b>Bottom</b> view shows underside labels for assembly.</p>
+  <p><strong>Power on:</strong> the <b>POWER</b> switch on the rear wall, right side near USB-C (red rocker + green LED in 3D); the 18×13 cutout is in the flat STL (B-190).</p>
   <p><strong>Software on screen:</strong> the “Screen” switch shows a render of the firmware UI800 — <strong>MAIN</strong> or <strong>FX</strong> (8th tab, digits on the selected encoder). This is a host render; on hardware — after P1.</p>
   <h3>What to approve</h3>
-  <ul><li>Case look and proportions</li><li>Placement of knobs, keys, screen, faders, jacks</li><li>Legibility and character of the front panel</li><li>Board layout: CORE-2, two PANEL-2, PWR-2</li><li><strong>Wiring:</strong> cable routes; right PANEL-2 — service variant right→CORE (2 harnesses, B-148 proposal, not approved) or 2 right→left seams</li><li><strong>Service/upgrade:</strong> every board is removable via keyed harnesses (B-185); what else is needed for easy replacement?</li><li><strong>Software:</strong> MAIN / FX (UI800) on the screen</li></ul>
+  <ul><li>Case look and proportions</li><li>Placement of knobs, keys, screen, faders, jacks</li><li>Legibility and character of the front panel</li><li>10-board layout: KEY-L/R, ENC-L/R, FADER, JACKS, MEMS, LCD-ADP, CORE-2, PWR-2</li><li><strong>Wiring:</strong> 8 harnesses; PWR↔CORE is an open issue (B-191)</li><li><strong>Service/upgrade:</strong> every board is removable via keyed harnesses (B-185); what else is needed for easy replacement?</li><li><strong>Software:</strong> MAIN / FX (UI800) on the screen</li></ul>
   <p class="small">Feedback — via <a href="https://github.com/martiyanov/bukifon/issues">GitHub Issues</a> or <a href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">backlog</a> (B-85…).</p>
-  <p class="small"><a href="../../assets/virtual/render-iso-gpu.jpg">Still render (GPU, Blender)</a> · <a href="../../assets/virtual/bukifon-b-light-assembly.blend">Blender (.blend — legacy 4 boards, 8°)</a> · <a href="../../assets/virtual/bukifon-b-light-assembly.glb">GLB (legacy)</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/99-virtual-prototype.md">How it is made</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/108-board-interconnect.md">Wiring map</a></p>
+  <p class="small"><a href="../../assets/virtual/renders/hero.jpg">Still render (flat 0°)</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/118a-real-board-models.md">Real board models</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/118b-real-knob-models.md">Knobs/encoders</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/117-3d-validation.md">3D audit</a> · <a href="https://github.com/martiyanov/bukifon/blob/main/docs/108-board-interconnect.md">Wiring map</a></p>
 </div>
 <script type="importmap">{"imports":{"three":"../../assets/virtual/vendor/three.module.js"}}</script>
-<script type="module" src="../../assets/virtual/viewer.js"></script>
+<script type="module" src="../../assets/virtual/viewer.js?v=0.72.0"></script>
 </body>
 </html>
