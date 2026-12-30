@@ -28,11 +28,26 @@ function fail(err) {
     L(' · Откройте страницу в Chrome/Edge/Safari с WebGL.', ' · Open this page in Chrome/Edge/Safari with WebGL.'));
 }
 
+function buildServiceBox(data) {
+  const box = el('serviceBox'); if (!box) return;
+  const boards = (data.service && data.service.boards) || [];
+  let html = `<h3>${L('Сервис: замена плат', 'Service: board swap')}</h3>` +
+    `<p style="margin:4px 0 6px;font-size:12px">${L('Каждая плата — заменяемый модуль: отключить ключёванные жгуты, снять крепёж, вынуть. Пайка пользователю не нужна (жгуты готовые).', 'Every board is a replaceable module: unplug keyed harnesses, remove fasteners, lift it out. No user soldering (harnesses are pre-made).')}</p>`;
+  for (const b of boards) {
+    const list = (data.cables || []).filter((c) => String(c.from).startsWith(b.id + ':') || String(c.to).startsWith(b.id + ':'));
+    const n = list.length, prop = list.some((c) => c.status === 'proposed');
+    html += `<div class="svc"><span><b>${b.name}</b><br><span class="dim" style="font-size:11px">${L(b.what, b.what)}</span></span><span style="white-space:nowrap">${n} ${L('жгут', 'harness')}${n === 1 ? '' : (L('а', 's'))}${prop ? L(' · проект', ' · proposal') : ''}</span></div>`;
+  }
+  html += `<p class="small" style="margin:8px 0 0">${L('B-148: правая PANEL-2 → CORE — <b>2 ключёванных жгута</b> (right→CORE) — сервисный проект, <b>не утверждён</b>; альтернатива — 2 шва right→left. FFC-40 — только LCD; у остальных разъёмов разные pin count/ключи; не путать J14/J16 без префикса платы.', 'B-148: right PANEL-2 → CORE — <b>2 keyed harnesses</b> (right→CORE), a service proposal, <b>not approved</b>; alternative — 2 right→left seams. FFC-40 is LCD only; other connectors use different pin counts/keys; never read J14/J16 without a board prefix.')}</p>`;
+  box.innerHTML = html;
+}
+
 async function init() {
   const mres = await fetch(A + 'model.json');
   if (!mres.ok) throw new Error('model.json: HTTP ' + mres.status);
   const data = await mres.json();
   window.__model = data;
+  buildServiceBox(data);
 
   const SHOT = new URLSearchParams(location.search).has('shot');
   let rendererTry; try { rendererTry = new THREE.WebGLRenderer({ canvas: stage, antialias: true, preserveDrawingBuffer: SHOT, alpha: false, powerPreference: 'high-performance' }); } catch (e) { throw new Error(L('WebGL недоступен: ', 'WebGL unavailable: ') + e.message); }
@@ -266,13 +281,13 @@ async function init() {
     const mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.45, metalness: 0.15, emissive: col.clone().multiplyScalar(cb.status === 'proposed' ? 0.35 : 0.16), transparent: cb.status === 'proposed', opacity: cb.status === 'proposed' ? 0.85 : 1.0 });
     const mesh = new THREE.Mesh(geo, mat); mesh.renderOrder = 3; groups.cables.add(mesh);
     const mid = curve.getPoint(0.5);
-    const off = ({ lcd: [0, 15, 8], dig: [8, -17, 8], ana: [-26, 11, 10], mems: [10, 17, 8], pwr20: [-16, -15, 8], pwr12: [20, 13, 8], 'right-dig': [-40, 18, 8], 'right-ana': [-40, 12, 8] })[cb.id] || [0, 12, 8];
+    const off = ({ lcd: [-8, 22, 8], dig: [12, -22, 8], ana: [-30, 14, 10], mems: [-28, 26, 10], pwr20: [-30, -24, 8], pwr12: [44, 6, 8], 'right-dig': [38, 16, 12], 'right-ana': [42, 34, 12] })[cb.id] || [0, 12, 8];
     let txt = (CABLE_NAME[cb.kind] || cb.id);
     const fb = connById[cb.from], tb = connById[cb.to];
     const fid = fb ? fb.id : cb.from, tid = tb ? tb.id : cb.to;
-    if (cb.status === 'proposed') txt = L('⚠ межплатный шов PANEL-2 right — в rev1/схеме НЕТ (проект)', '⚠ PANEL-2 right inter-board link — missing in rev1/schematic (proposal)');
-    else if (fb && tb && fb.board !== tb.board && fb.id === tb.id) txt = fid + ' (' + fb.board + ') → ' + tid + ' (' + tb.board + ') · ' + txt;
+    if (fb && tb) txt = fid + ' (' + fb.board + ') → ' + tid + ' (' + tb.board + ') · ' + txt;
     else txt = fid + ' → ' + tid + ' · ' + txt;
+    if (cb.status === 'proposed') txt += L(' · ПРОЕКТ (B-148)', ' · PROPOSAL (B-148)');
     const lbl = makeConnLabel(txt, mid.x + off[0], mid.y + off[1], mid.z + off[2], 'cable' + (cb.status === 'proposed' ? ' proposed' : ''), groups.connLabels);
     connLabelObjs.push(lbl);
   }
@@ -340,16 +355,18 @@ const VIEWS = {
   exploded: { pos: [-390, -480, 560], target: [190, 105, 104], caseMode: 0, explode: 1, ui: true, boards: true, labels: true, cables: false },
   cutaway: { pos: [-150, -235, 235], target: [205, 105, 24], caseMode: 2, explode: 0, ui: false, boards: true, labels: true, cables: true },
   cables: { pos: [-180, -285, 270], target: [190, 105, 34], caseMode: 1, explode: 0, ui: false, boards: true, labels: true, cables: true },
+  service: { pos: [-170, -300, 300], target: [190, 105, 38], caseMode: 1, explode: 0, ui: false, boards: true, labels: true, cables: true },
 };
 function applyView(name, instant = false) {
   const v = VIEWS[name] || VIEWS.hero; state.view = name;
   setAuto(false);
-  state.hidePanelPCB = (name === 'cutaway' || name === 'boards' || name === 'cables');
+  state.hidePanelPCB = (name === 'cutaway' || name === 'boards' || name === 'cables' || name === 'service');
   camera.up.set(0, name === 'top' ? -1 : 0, name === 'top' ? 0 : 1);
   if (groups.pwr) { groups.pwr.position.x = (name === 'cutaway') ? 120 : 0; groups.pwr.position.y = (name === 'cutaway') ? 55 : 0; }
   setCaseMode(v.caseMode); setExplode(v.explode); setBoards(v.boards); setUI(v.ui); setLabels(v.labels); setCables(v.cables);
   camera.position.set(...v.pos); controls.target.set(...v.target); controls.update();
   document.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === name));
+  const sb = el('serviceBox'); if (sb) sb.style.display = name === 'service' ? 'block' : 'none';
   syncAria(); requestRender();
   window.__virtual && (window.__virtual.view = name);
 }

@@ -58,17 +58,18 @@ function serve() {
       return { keys: m.keys.length, enc: m.encoders.length, jacks: m.jacks.length, faders: m.faders.length,
         gap: +gap.toFixed(2), z: m.panel_board.z_local, lcd: m.lcd, cables: (m.cables || []).length, connectors: (m.connectors || []).length,
         keyOverlaps: window.__virtual.state.keyOverlaps, negOverlaps: window.__virtual.state.keyOverlapsForSign(-1),
-        uids: new Set((m.connectors || []).map(c => c.uid)).size, cableEndpointsOk: (m.cables || []).filter(c => c.status !== 'proposed').every(c => (m.connectors || []).some(x => x.uid === c.from) && (m.connectors || []).some(x => x.uid === c.to)) };
+        uids: new Set((m.connectors || []).map(c => c.uid)).size, cableEndpointsOk: (m.cables || []).every(c => (m.connectors || []).some(x => x.uid === c.from) && (m.connectors || []).some(x => x.uid === c.to)), rightService: (m.cables || []).filter(c => c.id === 'right-dig' || c.id === 'right-ana').filter(c => c.status === 'proposed').length };
     });
-    const expect = { keys: 42, enc: 16, jacks: 10, faders: 2, cables: 8, connectors: 13 };
+    const expect = { keys: 42, enc: 16, jacks: 10, faders: 2, cables: 8, connectors: 17 };
     for (const k of Object.keys(expect)) if (geo[k] !== expect[k]) fails.push(`${lang}: ${k}=${geo[k]} != ${expect[k]}`);
     if (geo.keyOverlaps !== 0) fails.push(`${lang}: key-overlap audit = ${geo.keyOverlaps} (должно быть 0)`);
     if (!(geo.negOverlaps > 0)) fails.push(`${lang}: negative fixture: sign=-1 overlaps=${geo.negOverlaps} (ожидается > 0)`);
-    if (geo.uids !== 13) fails.push(`${lang}: connector uids=${geo.uids} != 13`);
+    if (geo.uids !== 17) fails.push(`${lang}: connector uids=${geo.uids} != 17`);
+    if (geo.rightService !== 2) fails.push(`${lang}: right→CORE proposed harnesses=${geo.rightService} != 2`);
     if (!geo.cableEndpointsOk) fails.push(`${lang}: cable endpoints не все ссылаются на connectors.uid`);
     if (Math.abs(geo.gap - 12) > 0.05) fails.push(`${lang}: зазор PANEL-2 ${geo.gap} мм != 12`);
     console.log(`${lang}: geometry`, JSON.stringify(geo));
-    for (const v of ['hero', 'top', 'rear', 'boards', 'exploded', 'cutaway', 'cables']) {
+    for (const v of ['hero', 'top', 'rear', 'boards', 'exploded', 'cutaway', 'cables', 'service']) {
       await p.evaluate((v) => { window.__virtual.applyView(v); window.__virtual.hideOverlay(true); }, v);
       await p.waitForTimeout(450);
       const file = path.join(OUT, `${lang}-${v}.png`);
@@ -78,6 +79,11 @@ function serve() {
       if (vis.view !== v) fails.push(`${lang}/${v}: state.view=${vis.view}`);
       if (vis.pressed !== 1) fails.push(`${lang}/${v}: aria-pressed=${vis.pressed}`);
     }
+    // service view: cards for all 4 boards + B-148 proposal note
+    const svc = await p.evaluate(() => { const b = document.getElementById('serviceBox'); return { visible: !!b && getComputedStyle(b).display !== 'none', cards: document.querySelectorAll('#serviceBox .svc').length, text: b ? b.innerText : '' }; });
+    if (!svc.visible) fails.push(`${lang}: serviceBox скрыт в ракурсе service`);
+    if (svc.cards !== 4) fails.push(`${lang}: service cards=${svc.cards} != 4`);
+    if (!/CORE-2/.test(svc.text) || !/B-148/.test(svc.text)) fails.push(`${lang}: serviceBox без CORE-2/B-148`);
     // layer toggles
     const toggles = await p.evaluate(() => {
       window.__virtual.setLabels(false); const l = window.__virtual.state.labels;
@@ -101,5 +107,5 @@ function serve() {
   if (allErrors.length) fails.push('errors: ' + allErrors.slice(0, 6).join(' | '));
   console.log(`\nскриншоты: ${OUT} (${fs.readdirSync(OUT).length} шт.)`);
   if (fails.length) { console.log('FAIL:\n - ' + fails.join('\n - ')); process.exit(1); }
-  console.log('VIRTUAL TEST: PASS (RU/EN, 7 ракурсов, геометрия, 0 пересечений (mesh audit + negative fixture), unique uids, cables, screen, toggles, auto-rotate)');
+  console.log('VIRTUAL TEST: PASS (RU/EN, 8 ракурсов, геометрия, 0 пересечений (mesh audit + negative fixture), unique uids, 17 connectors, 8 cables (2 right→CORE), service view, screen, toggles, auto-rotate)');
 })().catch((e) => { console.error(e); process.exit(1); });

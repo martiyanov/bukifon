@@ -97,7 +97,8 @@ label3d("J12 > J15  FFC-40", 98, 38, 47, 7)
 label3d("J16 > J19  MEMS", 160, 94, 48, 7)
 label3d("J17 > J3  PWR-20", 174, 59, 28, 6)
 label3d("J18 > J4  PWR-12", 232, 72, 26, 6)
-label3d("NO inter-board link in rev1 (proposal)", 190, 98, 68, 7, (1, 0.45, 0.8))
+label3d("R_DIG > CORE (B-148 proposal)", 236, 94, 68, 6, (1, 0.45, 0.8))
+label3d("R_ANA > CORE (B-148 proposal)", 244, 128, 68, 6, (1, 0.45, 0.8))
 
 # --- camera / light for opening view ---
 R.floor()

@@ -65,6 +65,11 @@ CONNECTORS = [
     # PWR-2 (origin 145,65)
     {"id": "J3", "board": "pwr", "uid": "pwr:J3", "x": 162.8, "y": 75.0, "z": 10.5, "label": "J3 · IDC-20 → J17", "kind": "idc20"},
     {"id": "J4", "board": "pwr", "uid": "pwr:J4", "x": 184.2, "y": 75.0, "z": 10.5, "label": "J4 · IDC-12 → J18", "kind": "idc12"},
+    # --- B-148 service variant (PROPOSAL, not in schematic/rev1): right PANEL -> CORE, 2 keyed links ---
+    {"id": "J20", "board": "panelR", "uid": "panelR:J20", "x": 200.0, "y": 100.0, "z": 45.9, "label": "J20 · R_DIG → CORE", "kind": "idc16", "status": "proposed"},
+    {"id": "J21", "board": "panelR", "uid": "panelR:J21", "x": 200.0, "y": 146.0, "z": 45.9, "label": "J21 · R_ANA → CORE", "kind": "idc26", "status": "proposed"},
+    {"id": "J22", "board": "core", "uid": "core:J22", "x": 226.0, "y": 61.0, "z": 23.2, "label": "J22 · R_DIG ← PANEL-R", "kind": "idc16", "status": "proposed"},
+    {"id": "J23", "board": "core", "uid": "core:J23", "x": 248.0, "y": 61.0, "z": 23.2, "label": "J23 · R_ANA ← PANEL-R", "kind": "idc26", "status": "proposed"},
 ]
 # Cable centre-lines (world mm, z up). "proposed" = not in schematic/rev1 (right PANEL-2).
 CABLES = [
@@ -80,10 +85,11 @@ CABLES = [
      "points": [[185.2, 61, 23.2], [183, 66, 18.0], [172, 71, 13.6], [162.8, 75, 11.0]]},
     {"id": "pwr12", "kind": "idc12", "from": "core:J18", "to": "pwr:J4", "color": "#ff6a5a",
      "points": [[276.6, 61, 23.2], [281, 71, 18.5], [238, 81, 14.5], [198, 80, 12.3], [184.2, 75, 11.0]]},
-    {"id": "right-dig", "kind": "proposed", "from": "seamL", "to": "seamR", "color": "#ff5ad1", "status": "proposed",
-     "points": [[184.0, 100, 45.7], [187, 97, 50.0], [193, 97, 50.0], [196.0, 100, 45.7]]},
-    {"id": "right-ana", "kind": "proposed", "from": "seamL", "to": "seamR", "color": "#ff5ad1", "status": "proposed",
-     "points": [[184.0, 146, 45.7], [187, 143, 50.0], [193, 143, 50.0], [196.0, 146, 45.7]]},
+    # B-148 service variant (PROPOSAL): right PANEL -> CORE directly, 2 keyed harnesses.
+    {"id": "right-dig", "kind": "idc16", "from": "panelR:J20", "to": "core:J22", "color": "#ff5ad1", "status": "proposed",
+     "points": [[200.0, 100, 45.7], [205, 92, 42.0], [222, 78, 33.0], [226, 65, 25.0], [226.0, 61, 23.4]]},
+    {"id": "right-ana", "kind": "idc26", "from": "panelR:J21", "to": "core:J23", "color": "#ff5ad1", "status": "proposed",
+     "points": [[200.0, 146, 45.7], [207, 136, 41.0], [246, 100, 31.0], [248, 70, 25.0], [248.0, 61, 23.4]]},
 ]
 
 data = {
@@ -108,7 +114,7 @@ data = {
   "cables": CABLES,
   "screen_fx": "screen-fx.jpg",
   "screen_alt": "screen-main.jpg",
-  "warn": "На платах — карта блоков/разъёмов (НЕ трассировка). Кабели — предложение по разъёмам rev1; правая PANEL-2 пока без межплатного шва. Реальная трассировка — после B-09."
+  "warn": "На платах — карта блоков/разъёмов (НЕ трассировка). Кабели — предложение по разъёмам rev1; правая PANEL-2: сервисный вариант right→CORE (2 жгута) — ПРОЕКТ, B-148 не утверждён. Реальная трассировка — после B-09."
 }
 json.dump(data, open(os.path.join(OUT, "model.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 

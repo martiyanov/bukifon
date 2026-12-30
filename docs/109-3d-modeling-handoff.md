@@ -16,12 +16,12 @@ MAIN/FX). Только после «ок» владельца — заказы. 
 | Что | Где | Статус |
 |---|---|---|
 | Интерактивный viewer (RU/EN) | `docs/virtual/`, `docs/en/virtual/`, `docs/assets/virtual/viewer.js` | ✅ 7 ракурсов: герой/сверху/сзади/платы/разнести/ядро/**связи**; слои: корпус, платы, подписи, кабели, клавиши; экран MAIN/FX |
-| Модель/данные | `docs/assets/virtual/model.json`, `tools/build_virtual_assets.py` | ✅ 42 keys, 16 encoders, 10 jacks, 2 faders, 4 boards, **13 connectors, 8 cables** |
+| Модель/данные | `docs/assets/virtual/model.json`, `tools/build_virtual_assets.py` | ✅ 42 keys, 16 encoders, 10 jacks, 2 faders, 4 boards, **17 connectors (4 proposed), 8 cables (2 proposed right→CORE), service view** |
 | Клавиши | spec `spec/panel-spec-v0.4.json`; viewer ставит `rotation.z = +angle_deg` | ✅ **0 пересечений** (было 32 пары при знаке `-angle_deg`); зазор ≥0.49 мм; аудит `state.keyOverlaps` + `tools/test_virtual.js` |
 | Платы | `mechanical/board-fit/board-spec.json`; `mechanical/stl_v05_B_light/*.stl` | ✅ реальные габариты/положения (CORE 200×108 z22; PWR 90×70 z9.5; PANEL-2 L/R 180×190 z47.2 ∥ панели 8°; зазор 12 мм) |
 | Текстуры плат | `docs/assets/virtual/pcb_*.jpg` (floorplan) | ✅ карта блоков/разъёмов, **случайные «трассы» убраны**; реальная трассировка — после B-09 |
 | Связи | `docs/108-board-interconnect.md`, `model.json.connectors/cables` | 🟡 **предложение**: координаты разъёмов из каркасов `hardware/*/rev1/*.kicad_pcb` + origin board-fit; уточнить на PCB |
-| Открытый разрыв | PANEL-2 right: в rev1/схеме только джеки J06–J10, **нет разъёмов/связи** с left/CORE | ⚠ **B-148** — решение до трассировки (2 шлейфа через шов / прямые кабели / одна плата / rigid-flex); в 3D — розовые проектные швы |
+| Открытый разрыв | PANEL-2 right: в rev1/схеме только джеки J06–J10, **нет разъёмов/связи** с left/CORE | ⚠ **B-148** — решение до трассировки (2 шлейфа через шов / прямые кабели / одна плата / rigid-flex); в 3D v0.69.0 — сервисный проект right→CORE (2 жгута, не утверждён) |
 | Blender | `docs/assets/virtual/bukifon-b-light-assembly.blend` (3.4 МБ, 162 объекта, 8 NURBS-кабелей), **`.glb`** (3.8 МБ) + `mechanical/generator/blend_v05_B_light.py` | ✅ metric units (scale_length=0.001), `BODY_DIMS_MM 380×210×58.5`; GLB экспортирован; открывается в Blender 4.2+ |
 | Рендеры | `docs/assets/virtual/renders/{hero,top,rear,boards,exploded,cutaway,page,wiring}.jpg` | ✅ перегенерированы из исправленного viewer |
 | Софт на экране | `docs/assets/virtual/screen-main.jpg`, `screen-fx.jpg`; переключатель MAIN/FX | ✅ host-рендер UI800; на железе — после P1 |

@@ -21,8 +21,9 @@ function serve() { return new Promise(res => { const s = http.createServer((q, r
   if (Object.values(base.sizes).some(n => n < 2 || n > 3)) fails.push('group sizes: ' + JSON.stringify(base.sizes));
   // SEQ: play, current step -> hot keys = group of state.step
   await p.click('#btnPlay'); await p.waitForTimeout(500);
-  const seq = await p.evaluate(() => { const st = window.__led.state; const g = window.__led.stepGroups; const els = [...document.querySelectorAll('#keysLeft button,#keysRight button')]; const hot = els.filter(e => e.dataset.led === 'hot'); const dim = els.filter(e => e.dataset.led === 'dim'); const cur = st.step; return { step: cur, playing: st.playing, hot: hot.length, dim: dim.length, hotOk: hot.every(e => g.get(+e.dataset.midi) === cur), all: els.length }; });
-  if (!seq.playing || seq.hot < 2 || seq.hot > 3 || !seq.hotOk || seq.hot + seq.dim !== 42) fails.push('SEQ LED: ' + JSON.stringify(seq));
+  // Deterministic: pause the scheduler, set step 4 and 5 manually, update LEDs, check the hot group each time.
+  const seq = await p.evaluate(() => { const st = window.__led.state; const wasPlaying = st.playing; const g = window.__led.stepGroups; const read = (step) => { st.step = step; window.__led.update(); const els = [...document.querySelectorAll('#keysLeft button,#keysRight button')]; const hot = els.filter(e => e.dataset.led === 'hot'); const dim = els.filter(e => e.dataset.led === 'dim'); return { step, hot: hot.length, dim: dim.length, hotOk: hot.length >= 2 && hot.length <= 3 && hot.every(e => g.get(+e.dataset.midi) === step), all: els.length }; }; return { wasPlaying, a: read(4), b: read(5) }; });
+  if (!seq.wasPlaying || !seq.a.hotOk || !seq.b.hotOk || seq.a.hot + seq.a.dim !== 42 || seq.b.hot + seq.b.dim !== 42) fails.push('SEQ LED: ' + JSON.stringify(seq));
   // SCALE mode: some notes + some off/dim; root white
   await p.evaluate(() => { const s = document.querySelector('#ledMode'); s.value = 'scale'; s.dispatchEvent(new Event('change')); });
   await p.waitForTimeout(200);

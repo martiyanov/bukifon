@@ -148,7 +148,7 @@ h2{letter-spacing:-.01em}
     <h1>Букифон</h1>
     <p class="hero-lead">Настольный <strong>синтезатор, сэмплер и эффектор</strong>, который можно собрать самому. Сначала — увидеть и потрогать: <strong>3D-модель</strong>, <strong>живое демо</strong> и <strong>LED-язык</strong>. Железо — после утверждения.</p>
     <div class="hero-actions"><a class="cta" href="demo/?lang=ru">Смотреть демо</a><a class="cta alt" href="virtual/">3D-прототип</a><a class="cta alt" href="#help">Как помочь</a></div>
-    <p class="hero-meta"><span class="dot"></span>v0.68.3 · софт-прототип · железо не заказано</p>
+    <p class="hero-meta"><span class="dot"></span>v0.69.0 · софт-прототип · железо не заказано</p>
   </div>
   <figure class="hero-art"><a href="virtual/"><img src="assets/virtual/render-iso-gpu.jpg" alt="3D-прототип Букифона: корпус B-light, клавиши Lapka-42, ручки и экран"></a><figcaption>B-light · 380×210 мм · 42 клавиши Lapka-42 · 16 энкодеров · 5″ экран</figcaption></figure>
 </div>
@@ -253,11 +253,11 @@ h2{letter-spacing:-.01em}
 </section>
 
 <section id="status">
-  <h2>Статус (v0.68.3) · 26.12.2026</h2>
+  <h2>Статус (v0.69.0) · 26.12.2026</h2>
     <ul>
     <li><strong>Коротко:</strong> есть 3D-модель, веб-демо и host-прошивка; <strong>физического инструмента нет</strong> — стенды не заказаны. Приёмка Codex 26.12: 3D и демо — <em>приняты с замечаниями</em>, связи/B-148 — открытый вопрос; v1.0-rc не выпущен.</li>
-    <li>✅ <strong>3D (v0.65.0):</strong> B-light, Lapka-42 — 0 пересечений, 4 платы, карта блоков/разъёмов, <strong>8 кабелей/13 разъёмов</strong> (проект), экран MAIN/FX; Blender + GLB; открыто: <strong>B-148</strong> — у PANEL-2 right нет межплатного шва.</li>
-    <li>✅ <strong>демо (v0.68.3):</strong> Lapka-42 точно по spec/3D, 16 энкодеров, 2 фейдера, 4 партии×16, GEN, FM, реверб/компрессор/дилей/драйв + <strong>EXT FX</strong>; <strong>LED</strong> ШАГ/ГАММА/ВЫКЛ + подсветка ручек; 4 темы; UX-тест RU/EN — PASS.</li>
+    <li>✅ <strong>3D (v0.69.0):</strong> B-light, Lapka-42 — 0 пересечений, 4 платы, карта блоков/разъёмов, <strong>8 кабелей/17 разъёмов</strong> (проект), экран MAIN/FX; Blender + GLB; ракурс <strong>«Сервис»</strong> (замена плат); <strong>B-148 — сервисный проект right→CORE</strong> (2 жгута; не утверждён).</li>
+    <li>✅ <strong>демо (v0.69.0):</strong> Lapka-42 точно по spec/3D, 16 энкодеров, 2 фейдера, 4 партии×16, GEN, FM, реверб/компрессор/дилей/драйв + <strong>EXT FX</strong>; <strong>LED</strong> ШАГ/ГАММА/ВЫКЛ + подсветка ручек; 4 темы; UX-тест RU/EN — PASS.</li>
     <li>✅ <strong>прошивка:</strong> 417/417 host-тестов, 8 вкладок (включая FX), 12 треков, GEN, project v2, self-test 21, SDK v0.2; P4 bin 369 552 Б (65 % free); C++ ReverbFx/CompressorFx/processExternal.</li>
     <li>✅ <strong>платы/корпуса:</strong> CORE-2/PANEL-2/PWR-2 — PRE-FREEZE (ERC 0/0, 0/6w, 0/0); PCB rev.1 — каркасы, DRC 0/0, не для заказа; B-light 228.9 г; PANEL-2 ∥ панели, зазор 12 мм.</li>
     <li>⏳ <strong>Железо:</strong> полный стенд ≈$800; <strong>минимальный «первый звук» ≈$128–200</strong> (P4 EV + PCM5102A + PCM1808 + экран + Corne); бюджет до EVT0 ≈$3,6–4,6k (оценка). Нужно решение владельца — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/107-first-sound-decision.md">docs/107</a>.</li>
@@ -284,7 +284,7 @@ h2{letter-spacing:-.01em}
   Hologram Microcosm — по данным разборов ADSP-BF707 Blackfin; открытые бенчмарки ESP32-P4 @360 МГц дают
   ~17 % ядра на reverb, ~9.5 % на chorus, ~4 % на delay и ~2.5 % на bitcrusher — запас под минимальный
   FX-набор есть, но нужен замер на нашем реальном проекте (B-56/B-57).</p>
-  <p><strong>C++ host (v0.62.0):</strong> ReverbFx (Freeverb), CompressorFx (stereo-linked) и <code>Engine::processExternal</code> для AUDIO IN → FX → выход. <strong>Прошивочный UI800 (host, v0.68.3):</strong> 8-я вкладка FX — 4 формы/цвета, 8 параметров А–З + макросы, цифры только у выбранного энкодера; <strong>417/417 тестов</strong>. Осталось: EXT FX на железе/латентность (B-106).</p>
+  <p><strong>C++ host (v0.62.0):</strong> ReverbFx (Freeverb), CompressorFx (stereo-linked) и <code>Engine::processExternal</code> для AUDIO IN → FX → выход. <strong>Прошивочный UI800 (host, v0.69.0):</strong> 8-я вкладка FX — 4 формы/цвета, 8 параметров А–З + макросы, цифры только у выбранного энкодера; <strong>417/417 тестов</strong>. Осталось: EXT FX на железе/латентность (B-106).</p>
   <p><strong>В веб-демо уже работает:</strong> реверб, компрессор, дилей, драйв на FX-странице; кнопка <strong>«ВНЕШ. FX»</strong> пропускает микрофон/линейный вход через эффекты (в наушниках!). <strong>FX-страница по концепции:</strong> реверб — «пространство», дилей — эхо-полосы, драйв — форма волны, компрессор — «сжатие»; цифры — по Shift.</p>
   <p><img src="assets/ui-fx.jpg" alt="FX-страница демо: реверб, дилей, драйв, компрессор — цвет и форма; цифры по Shift" loading="lazy"></p>
   <p><a class="cta" href="demo/?lang=ru">Попробовать FX в демо</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/docs/96-effects.md">Исследование FX →</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">Задачи B-56… →</a></p>
