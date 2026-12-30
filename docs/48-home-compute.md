@@ -17,7 +17,7 @@
 
 | Задача | Как | Почему home |
 |---|---|---|
-| Рендеры Blender (витрина, exploded, сравнение корпусов) | `blender -b scene.blend -o //render_ -f 1` | GPU Cycles, долгие кадры |
+| Рендеры Blender (витрина, exploded, сравнение корпусов) | `bash tools/blender_home.sh -b scene.blend -o //render_ -f 1` | GPU Cycles, долгие кадры; **локально на Mac Blender не запускать** |
 | Тяжёлые STL/булевы операции, fitcheck больших сеток | trimesh/manifold на `pole` | CPU/RAM |
 | Сборки PlatformIO (esp32-s3, rp2040) | `PLATFORMIO_CORE_DIR=~/.pio pio run` | кэш, параллельность |
 | Прогоны bench/тестов | `make -C firmware/bench host` | параллельно с ноутбуком |
@@ -37,6 +37,7 @@
 - На home выносятся только **вычисления**; исходники остаются в git (не редактировать
   на home напрямую, синхронизировать `rsync`/`git pull`).
 - Результаты (PNG/STL/логи) копируются обратно в репозиторий и коммитятся как обычно.
+- **Blender — только на домашнем ПК.** Локально на Mac не запускать (ни `blender`, ни `/Applications/Blender.app`). Для новых запусков — `bash tools/blender_home.sh <аргументы blender>`: обёртка синхронизирует репо и выполняет `~/blender/blender` на `pole` (опционально `BUKIFON_BLENDER=...`, `--no-sync`). Старые скрипты с `/Applications/Blender.app` в шапках — исторические: запускать их через обёртку, а не локально.
 - Пароли/токены на home не передавать; Telegram/секреты — только на ноутбуке.
 
 ## 7. Живой срез 26.12.2026 (проверено по SSH/Tailscale)
@@ -57,8 +58,8 @@
 
 **Как пользоваться для виртуального прототипа:**
 - `bash tools/home_offload.sh sync` — отправить рабочее дерево на `pole` (без .git/dist/build).
-- `bash tools/home_offload.sh run 'cd ~/bukifon/work && ~/blender/blender -b -P mechanical/generator/render_v05_light.py -- --only iso --gpu --samples 48'`
-  — GPU-рендер (скрипт поддерживает `--gpu`: Cycles OPTIX/CUDA).
+- `bash tools/blender_home.sh -b -P mechanical/generator/render_v05_light.py -- --only iso --gpu --samples 48`
+  — GPU-рендер на `pole` через обёртку (скрипт поддерживает `--gpu`: Cycles OPTIX/CUDA). Обёртка сама делает `home_offload.sh sync`; `--no-sync` — если уже синхронизировано.
 - `bash tools/home_offload.sh fetch mechanical/preview_v05_B_light/iso_top.png` — забрать результат.
 - Браузерные тесты сайта/демо — локально (Chrome+Playwright) или в Windows VM (Edge/Chrome) после запуска.
 - Linux-тесты/сборки — на `pole` (host) либо в Linux VM; Windows — только для проверки сайта/драйверов,

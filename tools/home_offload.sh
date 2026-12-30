@@ -6,6 +6,7 @@
 #   bash tools/home_offload.sh run "pio run -d firmware -e s3base"
 #   bash tools/home_offload.sh fetch firmware/tests/out firmware/bench/results
 #   bash tools/home_offload.sh shell                 # интерактивно
+#   bash tools/blender_home.sh -b scene.blend ...    # Blender — только на home (обёртка)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 HOST=${BUKIFON_HOME:-sym@100.75.89.89}
