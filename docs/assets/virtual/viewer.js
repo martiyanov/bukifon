@@ -100,7 +100,7 @@ async function init() {
   // ground
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(2600, 2600), new THREE.MeshStandardMaterial({ color: 0x1a1c20, roughness: 0.92, metalness: 0.05 }));
   ground.position.z = -1.2; ground.receiveShadow = true; scene.add(ground);
-  const grid = new THREE.GridHelper(2000, 40, 0x2b3038, 0x22262c); grid.rotation.x = Math.PI / 2; grid.position.z = -1.1; grid.material.transparent = true; grid.material.opacity = 0.35; scene.add(grid);
+  const grid = new THREE.GridHelper(2000, 40, 0x2b3038, 0x22262c); grid.rotation.x = Math.PI / 2; grid.position.z = -1.1; grid.material.transparent = true; grid.material.opacity = 0.35; scene.add(grid); groups.ground = ground; groups.grid = grid;
 
   root = new THREE.Group(); scene.add(root);
 
@@ -204,7 +204,7 @@ async function init() {
   const texLoader = new THREE.TextureLoader();
   const boardMats = {};
   for (const [key, tex] of [['core', 'pcb_core.jpg'], ['pwr', 'pcb_pwr.jpg'], ['panelL', 'pcb_panel_left.jpg'], ['panelR', 'pcb_panel_right.jpg']]) {
-    const t = await texLoader.loadAsync(A + tex); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const t = await texLoader.loadAsync(A + tex); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.center.set(0.5, 0.5); t.rotation = Math.PI; // читаемо со стороны фейдеров (лицом к инструменту)
     boardMats[key] = { tex: t, plain: null };
   }
   function makeBoard(b, w, h) {
@@ -319,7 +319,7 @@ async function init() {
     x.fillStyle = '#d7f6e8'; x.font = 'bold ' + Math.min(64, c.width / 8) + 'px -apple-system, Arial'; x.textAlign = 'center'; x.textBaseline = 'middle';
     x.fillText(mod.name, c.width / 2, c.height / 2 - 8);
     x.fillStyle = '#8bc7b4'; x.font = '22px -apple-system, Arial'; x.fillText(mod.kind.toUpperCase(), c.width / 2, c.height / 2 + 44);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.center.set(0.5, 0.5); t.rotation = Math.PI; return t;
   }
   function makeModuleBoard(mod) {
     if (mod.id === 'core' || mod.id === 'pwr') return;
@@ -361,6 +361,10 @@ async function init() {
   }
 
   // LED proposal layer: 42 per-key + 16 encoder rings (B-161) — project only
+  groups.bottomLabels = new THREE.Group(); root.add(groups.bottomLabels);
+  const bottomLabel = (text, x, y, z) => { const d = document.createElement('div'); d.className = 'lbl blue'; d.textContent = text; const o = new CSS2DObject(d); o.position.set(x, y, z); groups.bottomLabels.add(o); return o; };
+  for (const mod of (data.modules || [])) bottomLabel(mod.name + L(' · снизу', ' · bottom'), mod.x + mod.w / 2, mod.y + mod.h / 2, mod.z - 14);
+  groups.bottomLabels.visible = false;
   groups.led = new THREE.Group(); root.add(groups.led);
   const ledCols = [0x6fe08a, 0xffb454, 0x6fb7ff, 0xc79bff];
   (data.keys || []).forEach((k, i) => {
@@ -483,12 +487,17 @@ const VIEWS = {
   cutaway: { pos: [-150, -235, 235], target: [205, 105, 24], caseMode: 2, explode: 0, ui: false, boards: true, labels: false, cables: true },
   cables: { pos: [-180, -285, 270], target: [190, 105, 34], caseMode: 1, explode: 0, ui: false, boards: true, labels: false, cables: true },
   service: { pos: [-170, -300, 300], target: [190, 105, 38], caseMode: 1, explode: 0, ui: false, boards: true, labels: false, cables: true },
+  bottom: { pos: [190, 105, -300], target: [190, 105, 35], caseMode: 1, explode: 0, ui: false, boards: true, labels: false, cables: true },
 };
 function applyView(name, instant = false) {
   const v = VIEWS[name] || VIEWS.hero; state.view = name;
   setAuto(false);
   state.hidePanelPCB = (name === 'cutaway' || name === 'boards' || name === 'cables' || name === 'service');
-  camera.up.set(0, name === 'top' ? -1 : 0, name === 'top' ? 0 : 1);
+  camera.up.set(0, name === 'bottom' ? 1 : (name === 'top' ? -1 : 0), name === 'top' ? 0 : (name === 'bottom' ? 0 : 1));
+  controls.maxPolarAngle = name === 'bottom' ? Math.PI * 0.98 : Math.PI * 0.495;
+  if (groups.ground) groups.ground.visible = name !== 'bottom';
+  if (groups.grid) groups.grid.visible = name !== 'bottom';
+  if (groups.bottomLabels) groups.bottomLabels.visible = name === 'bottom';
   if (groups.pwr) { groups.pwr.position.x = (name === 'cutaway') ? 120 : 0; groups.pwr.position.y = (name === 'cutaway') ? 55 : 0; }
   setCaseMode(v.caseMode); setExplode(v.explode); setBoards(v.boards); setUI(v.ui); setLabels(v.labels); setCables(v.cables);
   camera.position.set(...v.pos); controls.target.set(...v.target); controls.update();

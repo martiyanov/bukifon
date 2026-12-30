@@ -55,6 +55,15 @@ VARIANTS = {
         stand=False,
         cable_channel=False,
     ),
+    "F": dict(
+        title="F — flat-light (0°, ниже B-light; стойки под модульные платы)",
+        angle_deg=0.0,
+        front_total=56.0,
+        battery="space",
+        stand=False,
+        cable_channel=False,
+        power_cutout=True,
+    ),
     "C": dict(
         title="C — wedge 12° + battery bay + stand (сравнительный)",
         angle_deg=12.0,
@@ -90,6 +99,21 @@ def variant(name):
 # вне экрана (X<130 или X>250), вне клавиш (Y<100) — с зазором до корпусов.
 PANEL1_POSTS = [(30.0, 46.0), (65.0, 46.0), (150.0, 46.0),
                 (230.0, 46.0), (283.0, 46.0), (341.0, 46.0)]
+
+# v0.70.0 flat-light: стойки под модульные платы (x,y в координатах панели; верх = низ платы).
+# KEY-L/R — реальные контуры Lapka-42; стойки — в свободных полях контура, вне клавиш.
+MODULE_POSTS = [
+    (32.0, 128.0), (72.0, 133.0), (107.0, 173.0), (137.0, 163.0),     # KEY-L (inside contour, away from keys, outside CORE)
+    (307.0, 118.0), (327.0, 118.0), (252.0, 168.0), (272.0, 173.0),   # KEY-R
+    (30.0, 46.0), (65.0, 46.0), (105.0, 46.0),                         # ENC-L
+    (283.0, 46.0), (315.0, 46.0), (341.0, 46.0),                       # ENC-R
+    (168.0, 163.0), (212.0, 163.0), (168.0, 194.0), (212.0, 194.0),    # FADER (below CORE)
+    (136.0, 20.0), (246.0, 20.0),                                      # JACKS
+    (114.0, 17.0),                                                     # MEMS
+    (156.0, 38.0), (224.0, 38.0), (156.0, 46.0), (224.0, 46.0),        # LCD-ADP (above CORE; y46 clear of CORE y51)
+]
+VARIANTS["F"]["panel_posts"] = MODULE_POSTS
+
 CORE_POSTS = P17.CORE_POSTS          # CORE-2, 4 × M3 (190×92 по центрам)
 CORE_X0, CORE_X1 = P17.CORE_X0, P17.CORE_X1
 CORE_Y0, CORE_Y1 = P17.CORE_Y0, P17.CORE_Y1

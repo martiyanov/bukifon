@@ -148,9 +148,9 @@ h2{letter-spacing:-.01em}
     <h1>Bukifon</h1>
     <p class="hero-lead">A desktop <strong>synthesizer, sampler and effects unit</strong> you can build yourself. Start by seeing and trying it: <strong>3D model</strong>, <strong>live demo</strong> and the <strong>LED language</strong>. Hardware comes after approval.</p>
     <div class="hero-actions"><a class="cta" href="../demo/?lang=en">Try the demo</a><a class="cta alt" href="virtual/">3D prototype</a><a class="cta alt" href="#help">How to help</a></div>
-    <p class="hero-meta"><span class="dot"></span>v0.70.0 · software prototype · hardware not ordered</p>
+    <p class="hero-meta"><span class="dot"></span>v0.71.0 · software prototype · hardware not ordered</p>
   </div>
-  <figure class="hero-art"><a href="virtual/"><img src="../assets/virtual/render-iso-gpu.jpg" alt="Bukifon 3D prototype: B-light case, Lapka-42 keys, knobs and screen"></a><figcaption>B-light · 380×210 mm · 42 Lapka-42 keys · 16 encoders · 5″ screen</figcaption></figure>
+  <figure class="hero-art"><a href="virtual/"><img src="../assets/virtual/renders/hero.jpg" alt="Bukifon 3D prototype: B-light case, Lapka-42 keys, knobs and screen"></a><figcaption>B-light · 380×210 mm · 42 Lapka-42 keys · 16 encoders · 5″ screen</figcaption></figure>
 </div>
 <div class="wrap status-strip">
   <a class="stat" href="virtual/"><b>3D prototype</b><span>zero key overlaps · board map · 8 cables · Blender/GLB</span></a>
@@ -254,11 +254,11 @@ h2{letter-spacing:-.01em}
 </section>
 
 <section id="status">
-  <h2>Status (v0.70.0) · 2026-12-26</h2>
+  <h2>Status (v0.71.0) · 2026-12-26</h2>
     <ul>
     <li><strong>In short:</strong> a 3D model, web demo and host firmware exist; <strong>there is no physical instrument yet</strong> — benches are not ordered. Codex acceptance 26.12: 3D and demo <em>accepted with fixes</em>; wiring/B-148 is open; v1.0-rc is not released.</li>
-    <li>✅ <strong>3D (v0.70.0):</strong> B-light, Lapka-42 — 0 overlaps, 4 boards, block/connector map, <strong>8 cables / 17 connectors</strong> (proposal), MAIN/FX screen; Blender + GLB; <strong>Service</strong> view (board swap); <strong>B-148 — service proposal right→CORE</strong> (2 harnesses; not approved).</li>
-    <li>✅ <strong>demo (v0.70.0):</strong> Lapka-42 exactly per spec/3D, 16 encoders, 2 faders, 4 parts×16, GEN, FM, reverb/compressor/delay/drive + <strong>EXT FX</strong>; <strong>LED</strong> STEP/SCALE/OFF + knob glow; 4 themes; UX test RU/EN — PASS.</li>
+    <li>✅ <strong>3D (v0.71.0):</strong> B-light, Lapka-42 — 0 overlaps, 4 boards, block/connector map, <strong>8 cables / 17 connectors</strong> (proposal), MAIN/FX screen; Blender + GLB; <strong>Service</strong> view (board swap); <strong>B-148 — service proposal right→CORE</strong> (2 harnesses; not approved).</li>
+    <li>✅ <strong>demo (v0.71.0):</strong> Lapka-42 exactly per spec/3D, 16 encoders, 2 faders, 4 parts×16, GEN, FM, reverb/compressor/delay/drive + <strong>EXT FX</strong>; <strong>LED</strong> STEP/SCALE/OFF + knob glow; 4 themes; UX test RU/EN — PASS.</li>
     <li>✅ <strong>firmware:</strong> 417/417 host tests, 8 tabs (incl. FX), 12 tracks, GEN, project v2, self-test 21, SDK v0.2; P4 bin 369,552 B (65 % free); C++ ReverbFx/CompressorFx/processExternal.</li>
     <li>✅ <strong>boards/cases:</strong> CORE-2/PANEL-2/PWR-2 — PRE-FREEZE (ERC 0/0, 0/6w, 0/0); PCB rev.1 — scaffolds, DRC 0/0, not for order; B-light 228.9 g; PANEL-2 ∥ panel, 12 mm gap.</li>
     <li>⏳ <strong>Hardware:</strong> full bench ≈$800; <strong>minimal “first sound” ≈$128–200</strong> (P4 EV + PCM5102A + PCM1808 + display + Corne); budget to EVT0 ≈$3.6–4.6k (estimate). Owner decision needed — <a href="https://github.com/martiyanov/bukifon/blob/main/docs/107-first-sound-decision.md">docs/107</a>.</li>
@@ -284,7 +284,7 @@ h2{letter-spacing:-.01em}
   Hologram Microcosm is reported to use an ADSP-BF707 Blackfin. Open ESP32-P4 @360 MHz benchmarks show
   ~17 % of a core for reverb, ~9.5 % for chorus, ~4 % for delay and ~2.5 % for bitcrusher — headroom for a
   minimal FX set exists, but it must be measured on our actual project (B-56/B-57).</p>
-  <p><strong>C++ host (v0.62.0):</strong> ReverbFx (Freeverb), CompressorFx (stereo-linked) and <code>Engine::processExternal</code> for AUDIO IN → FX → output. <strong>Firmware UI800 (host, v0.70.0):</strong> the 8th FX tab — 4 shapes/colours, 8 params А–З + macros, digits only on the selected encoder; <strong>417/417 tests</strong>. Remaining: EXT FX on hardware/latency (B-106).</p>
+  <p><strong>C++ host (v0.62.0):</strong> ReverbFx (Freeverb), CompressorFx (stereo-linked) and <code>Engine::processExternal</code> for AUDIO IN → FX → output. <strong>Firmware UI800 (host, v0.71.0):</strong> the 8th FX tab — 4 shapes/colours, 8 params А–З + macros, digits only on the selected encoder; <strong>417/417 tests</strong>. Remaining: EXT FX on hardware/latency (B-106).</p>
   <p><strong>Already working in the web demo:</strong> reverb, compressor, delay and drive on the FX page; the <strong>“EXT FX”</strong> button routes microphone/line input through the effects (use headphones!). <strong>Concept FX page:</strong> reverb as “space”, delay as echo bars, drive as a wave shape, compressor as “squeeze”; digits on Shift.</p>
   <p><img src="../assets/ui-fx.jpg" alt="Demo FX page: reverb, delay, drive, compressor — colour and shape; digits on Shift" loading="lazy"></p>
   <p><a class="cta" href="../demo/?lang=en">Try FX in the demo</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/docs/96-effects.md">FX research →</a> <a class="cta alt" href="https://github.com/martiyanov/bukifon/blob/main/BACKLOG.md">Tasks B-56… →</a></p>

@@ -54,14 +54,14 @@ function serve() {
     if (!ready) { fails.push(`${lang}: __virtual.state.ready не стал true`); continue; }
     const geo = await p.evaluate(async () => {
       const m = await (await fetch('/assets/virtual/model.json')).json();
-      const gap = 60 - (m.panel_board.z_local + m.panel_board.thickness_mm / 2);
+      const gap = (m.panel_underside_z || 60) - (m.panel_board.z_local + m.panel_board.thickness_mm / 2);
       return { keys: m.keys.length, enc: m.encoders.length, jacks: m.jacks.length, faders: m.faders.length,
         gap: +gap.toFixed(2), z: m.panel_board.z_local, lcd: m.lcd, cables: (m.cables || []).length, connectors: (m.connectors || []).length,
         keyOverlaps: window.__virtual.state.keyOverlaps, negOverlaps: window.__virtual.state.keyOverlapsForSign(-1),
         uids: new Set((m.connectors || []).map(c => c.uid)).size, cableEndpointsOk: (m.cables || []).every(c => (m.connectors || []).some(x => x.uid === c.from) && (m.connectors || []).some(x => x.uid === c.to)), rightService: (m.cables || []).filter(c => c.id === 'right-dig' || c.id === 'right-ana').filter(c => c.status === 'proposed').length,
         mods: (m.modules || []).length, modConnectors: (m.modConnectors || []).length, modCables: (m.modCables || []).length, modUids: new Set((m.modConnectors || []).map(c => c.uid)).size,
         modEndpointsOk: (m.modCables || []).every(c => (m.modConnectors || []).some(x => x.uid === c.from) && (m.modConnectors || []).some(x => x.uid === c.to)),
-        keyboardOutlines: !!(m.keyboardOutlines && m.keyboardOutlines.left && m.keyboardOutlines.right), powerSwitch: !!(m.powerSwitch && m.powerSwitch.label === 'POWER'), layout: window.__virtual.state.layout, led: window.__virtual.state.led };
+        keyboardOutlines: !!(m.keyboardOutlines && m.keyboardOutlines.left && m.keyboardOutlines.right), powerSwitch: !!(m.powerSwitch && m.powerSwitch.label === 'POWER'), layout: window.__virtual.state.layout, led: window.__virtual.state.led, angle: m.panel.angle_deg, caseH: m.case && m.case.height_mm };
     });
     const expect = { keys: 42, enc: 16, jacks: 10, faders: 2, cables: 8, connectors: 17, mods: 10, modConnectors: 20, modCables: 10 };
     for (const k of Object.keys(expect)) if (geo[k] !== expect[k]) fails.push(`${lang}: ${k}=${geo[k]} != ${expect[k]}`);
@@ -77,8 +77,9 @@ function serve() {
     if (geo.rightService !== 2) fails.push(`${lang}: right→CORE proposed harnesses=${geo.rightService} != 2`);
     if (!geo.cableEndpointsOk) fails.push(`${lang}: cable endpoints не все ссылаются на connectors.uid`);
     if (Math.abs(geo.gap - 12) > 0.05) fails.push(`${lang}: зазор PANEL-2 ${geo.gap} мм != 12`);
+    if (geo.angle !== 0) fails.push(`${lang}: panel angle=${geo.angle} != 0 (flat)`);
     console.log(`${lang}: geometry`, JSON.stringify(geo));
-    for (const v of ['hero', 'top', 'rear', 'boards', 'exploded', 'cutaway', 'cables', 'service']) {
+    for (const v of ['hero', 'top', 'rear', 'boards', 'exploded', 'cutaway', 'cables', 'service', 'bottom']) {
       await p.evaluate((v) => { window.__virtual.applyView(v); window.__virtual.hideOverlay(true); }, v);
       await p.waitForTimeout(450);
       const file = path.join(OUT, `${lang}-${v}.png`);
@@ -88,16 +89,16 @@ function serve() {
       if (vis.view !== v) fails.push(`${lang}/${v}: state.view=${vis.view}`);
       if (vis.pressed !== 1) fails.push(`${lang}/${v}: aria-pressed=${vis.pressed}`);
     }
-    // service view: cards for all 4 boards + B-148 proposal note
+    // service view: cards for all boards
+    await p.evaluate(() => window.__virtual.applyView('service')); await p.waitForTimeout(200);
     const svc = await p.evaluate(() => { const b = document.getElementById('serviceBox'); return { visible: !!b && getComputedStyle(b).display !== 'none', cards: document.querySelectorAll('#serviceBox .svc').length, text: b ? b.innerText : '' }; });
     if (!svc.visible) fails.push(`${lang}: serviceBox скрыт в ракурсе service`);
     if (svc.cards !== 10) fails.push(`${lang}: modular service cards=${svc.cards} != 10`);
     if (!/KEY-L/.test(svc.text) || !/CORE-2/.test(svc.text) || !/B-161/.test(svc.text)) fails.push(`${lang}: serviceBox модулей без KEY-L/CORE-2/B-161`);
-    // legacy 4-board layout still available for comparison: 4 cards, B-148 note
-    const legacy = await p.evaluate(() => { window.__virtual.setLayout('legacy'); const b = document.getElementById('serviceBox'); return { layout: window.__virtual.state.layout, cards: document.querySelectorAll('#serviceBox .svc').length, text: b ? b.innerText : '' }; });
-    if (legacy.layout !== 'legacy' || legacy.cards !== 4 || !/B-148/.test(legacy.text)) fails.push(`${lang}: legacy layout: ${JSON.stringify({layout:legacy.layout,cards:legacy.cards,hasB148:/B-148/.test(legacy.text)})}`);
-    await p.evaluate(() => { window.__virtual.setLayout('modules'); });
-    await p.waitForTimeout(150);
+    // bottom view: underside labels visible, ground hidden
+    await p.evaluate(() => window.__virtual.applyView('bottom')); await p.waitForTimeout(200);
+    const bottom = await p.evaluate(() => ({ view: window.__virtual.state.view, bl: [...document.querySelectorAll('.lbl.blue')].filter(e => /снизу|bottom/.test(e.textContent)).length }));
+    if (bottom.view !== 'bottom' || bottom.bl < 8) fails.push(`${lang}: bottom view/labels: ${JSON.stringify(bottom)}`);
     // layer toggles
     const toggles = await p.evaluate(() => {
       window.__virtual.setLabels(false); const l = window.__virtual.state.labels;
@@ -121,5 +122,5 @@ function serve() {
   if (allErrors.length) fails.push('errors: ' + allErrors.slice(0, 6).join(' | '));
   console.log(`\nскриншоты: ${OUT} (${fs.readdirSync(OUT).length} шт.)`);
   if (fails.length) { console.log('FAIL:\n - ' + fails.join('\n - ')); process.exit(1); }
-  console.log('VIRTUAL TEST: PASS (RU/EN, 8 ракурсов; default modular: 10 boards / 20 connectors / 10 cables / real Lapka-42 outlines / LED / POWER; legacy 4 boards 17/8; service view; screen; toggles; auto-rotate)');
+  console.log('VIRTUAL TEST: PASS (RU/EN, 9 views; modular: 10 boards / 20 connectors / 10 cables / real Lapka-42 outlines / LED / POWER; flat 0°; service; bottom labels; screen; toggles; auto-rotate)');
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -119,3 +119,11 @@ Lapka-42, Edge.Cuts; поворот ±18°; x 11…158 / 217…369, y 100…206)
   Blender/GLB сейчас legacy — B-196. Подробно: [docs/115](115-3d-modular-power-flat.md).
 - `test_virtual.js`: RU/EN, 8 ракурсов; default = 10 модулей/20 разъёмов/10 жгутов; real Lapka42 outlines;
   LED/POWER; legacy 17/8; service cards 10/4; 0 пересечений — PASS.
+
+
+## v0.71.0 — flat-light 0°/56 мм + аудит
+
+3D переведён на **flat-light F** (0°, 56 мм, body 53): модульные платы `z=40.2` (низ 39.4), CORE низ 12.0,
+PWR низ 6.0; 10 жгутов перетрассированы; 0 пересечений (trimesh/manifold3d, `tools/test_3d_assembly.py`).
+POWER-вырез в flat body; CORE/PWR на стойках; 4-платный legacy в flat-корпусе не показан. Текстуры плат
+повёрнуты на 180° (читаются со стороны фейдеров); ракурс «Снизу». Детали — [docs/117](117-3d-validation.md).

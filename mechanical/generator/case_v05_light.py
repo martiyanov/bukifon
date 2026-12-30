@@ -118,7 +118,7 @@ def build_body(v):
     # стойки PANEL-2 (6 × M3) — ось ∥ нормали панели, верх ∥ панели
     n2 = np.array([0.0, v["sin"], v["cos"]])
     post_top_flat = 60.0 - P.PANEL2_OFFSET - P.PANEL2_BOARD_T
-    for (x, yf) in P.PANEL1_POSTS:
+    for (x, yf) in v.get("panel_posts", P.PANEL1_POSTS):
         xw, yw = _panel_to_world(v, (x, yf))
         yt = yw + (post_top_flat - 60.0) * v["sin"]
         zt = _rim_z(v, yw) + (post_top_flat - 60.0) * v["cos"]
@@ -197,7 +197,7 @@ def build_body(v):
         top = (xw, yw, _rim_z(v, yw) + 0.1)
         cuts.append(_post_hole_along_normal(v, P.M3_INSERT_D / 2, top, 6.2))
     # PANEL-2: втулки M3 сверху стоек
-    for (x, yf) in P.PANEL1_POSTS:
+    for (x, yf) in v.get("panel_posts", P.PANEL1_POSTS):
         xw, yw = _panel_to_world(v, (x, yf))
         yt = yw + (post_top_flat - 60.0) * v["sin"]
         zt = _rim_z(v, yw) + (post_top_flat - 60.0) * v["cos"]
@@ -222,6 +222,9 @@ def build_body(v):
         cuts.append(C.box(150.0, 250.0, -1.0, 10.0, P.FLOOR_T, 12.0))
         for cx in (170.0, 230.0):
             cuts.append(C.cyl_z(2.0, -0.1, P.FLOOR_T + 0.1, cx, 6.0, 16))
+    # POWER: мастер-тумблер на задней стенке справа (B-190); вырез 18×13
+    if v.get("power_cutout"):
+        cuts.append(C.box(310.0, 328.0, -1.0, 4.0, 29.0, 43.0))
     # ---- вырезы разъёмов (docs/82, board-fit): задняя/левая стенки ---------
     cuts += conn_cuts_v05.cutters(LW)
 
@@ -335,7 +338,7 @@ def export_variant(v, stl_dir, parts):
     return meta
 
 
-def copy_shared(stl_dir):
+def copy_shared(stl_dir, src_dir=None):
     """Панель (v0.4 JSON), ножки, колпачок — копии без изменений.
 
     Панели с портом микрофона (D-94) уже лежат в stl_v05_B_light — их НЕ
@@ -347,25 +350,25 @@ def copy_shared(stl_dir):
             continue
         for ext in (".stl", ".3mf"):
             try:
-                shutil.copy2(os.path.join(STL_V04, part + ext),
+                shutil.copy2(os.path.join(src_dir or STL_V04, part + ext),
                              os.path.join(stl_dir, part + ext))
             except FileNotFoundError:
                 pass
 
 
-def main():
+def main(names=("B",)):
     t0 = time.time()
     print("=" * 78)
     print("Букифон v0.5 — 3 варианта корпуса (A flat / B 8° / C 12° + battery)")
     print("=" * 78)
-    for name in ("B",):          # B-light — облегчённый вариант
+    for name in names:          # B-light / F flat-light
         v = P.variant(name)
-        stl_dir = os.path.join(ROOT, "mechanical", "stl_v05_B_light")
+        stl_dir = os.path.join(ROOT, "mechanical", f"stl_v05_{name}_light")
         os.makedirs(stl_dir, exist_ok=True)
         print(f"\n=== Вариант {name}: {v['title']}  "
               f"(угол {v['angle_deg']}°, высоты: перед {v['h_front_total']:.2f}, "
               f"зад {v['h_rear_total']:.2f}) ===")
-        copy_shared(stl_dir)
+        copy_shared(stl_dir, src_dir=os.path.join(ROOT, "mechanical", "stl_v05_B_light") if name == "F" else None)
         parts = build_body(v)
         if v["battery"] == "bay":
             lid = build_battery_lid()
@@ -393,7 +396,7 @@ def main():
         M = (trimesh.transformations.translation_matrix([0, 105.0, v["center_rim"]])
              @ trimesh.transformations.rotation_matrix(-a, [1, 0, 0])
              @ trimesh.transformations.translation_matrix([0, -105.0, -60.0]))
-        asm_path = os.path.join(HERE, "assembly_v05_B_light.json")
+        asm_path = os.path.join(HERE, f"assembly_v05_{name}_light.json")
         try:
             _old = json.load(open(asm_path))
         except Exception:  # noqa: BLE001
@@ -426,15 +429,16 @@ def main():
             m.apply_translation(item["pos"])
             placed.append(m)
         _3mf(trimesh.util.concatenate(placed),
-             os.path.join(stl_dir, "bukifon_v05_B_light_assembly.3mf"))
-        try:
+             os.path.join(stl_dir, f"bukifon_v05_{name}_light_assembly.3mf"))
+        if name != "F":
+          try:
             import fitcheck_v05_light
             fitcheck_v05_light.run(name, meta, inst, parts)
-        except Exception:  # noqa: BLE001
+          except Exception:  # noqa: BLE001
             import traceback
             traceback.print_exc()
     print("\nГотово за %.1f c" % (time.time() - t0))
 
 
 if __name__ == "__main__":
-    main()
+    main(tuple(sys.argv[1:]) or ("B",))
