@@ -185,6 +185,7 @@ BLE HID, передача проектов). То есть Букифон — е
 | [docs/110-key-led-language.md](docs/110-key-led-language.md) | LED-язык: клавиши/ручки, режимы ШАГ/ГАММА, питание, per-key LED, вопросы |
 | [docs/108-board-interconnect.md](docs/108-board-interconnect.md) | платы/разъёмы/кабели: карта связей, открытый шов PANEL-2 right, Blender-сцена |
 | [docs/105-language-stack.md](docs/105-language-stack.md) | язык/стек: C++ vs Rust/Zig/Swift/Go/Ada; рекомендация и spike |
+| [docs/116-phone-display.md](docs/116-phone-display.md) | **телефон в держателе как второй экран / USB-C / MIDI; идея, не v1.0-rc** |
 | [docs/115-3d-modular-power-flat.md](docs/115-3d-modular-power-flat.md) | **3D v0.70.0: модульные платы (10), реальный контур Lapka-42, LED, POWER, наклон** |
 | [docs/114-virtual-test.md](docs/114-virtual-test.md) | **что смотреть/нажимать в 3D и демо; что напечатать и что купить для первого теста** |
 | [BLOCKS.md](BLOCKS.md) | **блоки работ, решения владельцу, карта ChatGPT→задачи; выбор следующего блока** |
